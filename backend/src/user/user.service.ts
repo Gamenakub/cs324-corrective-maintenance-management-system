@@ -14,7 +14,7 @@ export class UserService {
     return prisma.user.findUnique({ where: { email } });
   }
 
-  async createUser(data: { email: string; name: string; password: string }) {
+  async createUser(data: { email: string; username: string; password: string }) {
     const hashed = await bcrypt.hash(data.password, 10);
     return prisma.user.create({
       data: { ...data, password: hashed },

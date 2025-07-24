@@ -1,32 +1,32 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UserService } from '../user/user.service';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private userService: UserService,
-    private jwtService: JwtService,
+    private usersService: UserService,
+    private jwtService: JwtService
   ) {}
 
-  // เช็คความถูกต้องของ email, password
-  async validateUser(email: string, pass: string) {
-    const user = await this.userService.findByEmail(email);
-    if (!user) return null;
+  async signIn(
+    email: string,
+    pass: string,
+  ): Promise<{ access_token: string }> {
+    const user = await this.usersService.findByEmail(email);
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
 
-    const passwordValid = await bcrypt.compare(pass, user.password);
-    if (!passwordValid) return null;
+    const isPasswordMatching = await bcrypt.compare(pass, user.password);
+    if (!isPasswordMatching) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
 
-    const { password, ...result } = user; //นำ password ออกจาก result
-    return result;
-  }
-
-  //generate token
-  async login(user: any) {
-    const payload = { email: user.email, sub: user.id };
+    const payload = { sub: user.id, username: user.username };
     return {
-      access_token: this.jwtService.sign(payload),
+      access_token: await this.jwtService.signAsync(payload),
     };
   }
 }

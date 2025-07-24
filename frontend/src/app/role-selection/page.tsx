@@ -51,7 +51,7 @@ export default function RoleLoginPage() {
               className="flex flex-col items-center hover:scale-105 transition"
             >
               <Image
-                src="/icons/maintenance-manage-icon.png"
+                src="/icons/maintenance-manager-icon.png"
                 alt="หัวหน้าฝ่ายซ่อมบำรุง"
                 width={64}
                 height={64}

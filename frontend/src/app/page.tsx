@@ -1,9 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -22,6 +25,7 @@ export default function LoginPage() {
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
 
@@ -33,11 +37,27 @@ export default function LoginPage() {
       }
       setSuccess(true);
       setLoading(false);
+      router.replace('/maintenance-manager');
     } catch (err) {
       setError('Network error');
       setLoading(false);
     }
   };
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const res = await fetch('http://localhost:3001/auth/check', {
+          method: 'GET',
+          credentials: 'include',
+        });
+        if (res.ok) {
+          router.replace('/maintenance-manager'); // มี session แล้วให้ไปหน้าแรก
+        }
+      } catch {}
+    }
+    checkAuth();
+  }, [router]);
+
 
   return (
     <main
