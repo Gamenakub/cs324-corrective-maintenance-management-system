@@ -4,7 +4,40 @@ import { useState } from 'react';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 
 export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const handleLogin = async () => {
+    setError(null);
+    setLoading(true);
+    setSuccess(false);
+
+    try {
+      const res = await fetch('http://localhost:3001/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setError(data.message || 'Login failed');
+        setLoading(false);
+        return;
+      }
+      setSuccess(true);
+      setLoading(false);
+    } catch (err) {
+      setError('Network error');
+      setLoading(false);
+    }
+  };
 
   return (
     <main
@@ -15,9 +48,7 @@ export default function LoginPage() {
     >
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
         <h1 className="text-2xl font-bold text-gray-800 mb-4">เข้าสู่ระบบ</h1>
-        <p className="text-gray-600 mb-6">
-          ไม่มีบัญชีผู้ใช้? สมัครบัญชีผู้ใช้
-        </p>
+        <p className="text-gray-600 mb-6">ไม่มีบัญชีผู้ใช้? สมัครบัญชีผู้ใช้</p>
 
         {/* Email Input */}
         <div className="mb-4">
@@ -27,6 +58,8 @@ export default function LoginPage() {
           <input
             type="email"
             id="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             placeholder="your@example.com"
           />
@@ -41,6 +74,8 @@ export default function LoginPage() {
             <input
               type={showPassword ? 'text' : 'password'}
               id="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
               placeholder="••••••••"
             />
@@ -49,22 +84,21 @@ export default function LoginPage() {
               onClick={() => setShowPassword(!showPassword)}
               className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500"
             >
-              {showPassword ? (
-                <EyeSlashIcon className="h-5 w-5" />
-              ) : (
-                <EyeIcon className="h-5 w-5" />
-              )}
+              {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
             </button>
           </div>
         </div>
+        {error && <p className="mb-4 text-red-600">{error}</p>}
+        {success && <p className="mb-4 text-green-600">Login successful!</p>}
 
         {/* Login Button */}
-        <div
-          className="cursor-pointer rounded-lg bg-blue-600 px-4 py-3 text-center text-white font-semibold shadow-md hover:bg-blue-500 transition"
-          role="button"
+        <button
+          onClick={handleLogin}
+          disabled={loading}
+          className="w-full rounded-lg bg-blue-600 px-4 py-3 text-center text-white font-semibold shadow-md hover:bg-blue-500 transition disabled:opacity-50"
         >
-          เข้าสู่ระบบ
-        </div>
+          {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+        </button>
       </div>
     </main>
   );
