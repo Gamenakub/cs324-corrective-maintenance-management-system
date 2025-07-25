@@ -13,6 +13,20 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const roleRoutes: Record<string, string> = {
+    MT: '/maintenance-technician',
+    MM: '/maintenance-manager',
+    PM: '/production-manager',
+  };
+
+  function redirectToFirstPage(role: string, router: any) {
+    const path = roleRoutes[role];
+    if (path) {
+      router.replace(path);
+    } else {
+      router.replace('/');
+    }
+  }
 
   const handleLogin = async () => {
     setError(null);
@@ -28,16 +42,16 @@ export default function LoginPage() {
         credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
-
+      const data = await res.json();
       if (!res.ok) {
-        const data = await res.json();
-        setError(data.message || 'Login failed');
+        setError('Login failed');
         setLoading(false);
         return;
       }
       setSuccess(true);
       setLoading(false);
-      router.replace('/maintenance-manager');
+      redirectToFirstPage(data?.user?.role, router);
+
     } catch (err) {
       setError('Network error');
       setLoading(false);
@@ -50,10 +64,15 @@ export default function LoginPage() {
           method: 'GET',
           credentials: 'include',
         });
+        const data = await res.json();
         if (res.ok) {
-          router.replace('/maintenance-manager'); // มี session แล้วให้ไปหน้าแรก
+          redirectToFirstPage(data?.role, router); // มี cookie แล้วให้ไปหน้าแรก
+          console.log(data?.role)
         }
-      } catch {}
+        else {
+          
+        }
+      } catch { }
     }
     checkAuth();
   }, [router]);
