@@ -19,7 +19,7 @@ export default function LoginPage() {
     PM: '/production-manager',
   };
 
-  function redirectToFirstPage(role: string, router: any) {
+  function redirectToFirstPage(role: string) {
     const path = roleRoutes[role];
     if (path) {
       router.replace(path);
@@ -34,7 +34,7 @@ export default function LoginPage() {
     setSuccess(false);
 
     try {
-      const res = await fetch('http://localhost:3001/auth/login', {
+      const res = await fetch(`${process.env.API_URL}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -50,7 +50,7 @@ export default function LoginPage() {
       }
       setSuccess(true);
       setLoading(false);
-      redirectToFirstPage(data?.user?.role, router);
+      redirectToFirstPage(data?.user?.role);
 
     } catch (err) {
       setError('Network error');
@@ -60,13 +60,13 @@ export default function LoginPage() {
   useEffect(() => {
     async function checkAuth() {
       try {
-        const res = await fetch('http://localhost:3001/auth/check', {
+        const res = await fetch(`${process.env.API_URL}/auth/check`, {
           method: 'GET',
           credentials: 'include',
         });
         const data = await res.json();
         if (res.ok) {
-          redirectToFirstPage(data?.role, router); // มี cookie แล้วให้ไปหน้าแรก
+          redirectToFirstPage(data?.role); // มี cookie แล้วให้ไปหน้าแรก
           console.log(data?.role)
         }
         else {
