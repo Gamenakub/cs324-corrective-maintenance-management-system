@@ -10,14 +10,14 @@ export default function Home() {
     const formData = new FormData();
     formData.append('file', file);
 
-    const res = await fetch(`${process.env.API_URL}/upload`, {
+    const res = await fetch(`${process.env.API_URL}/upload/profile`, {
       method: 'POST',
       body: formData,
       credentials: 'include'
     });
 
     const data = await res.json();
-    setImagePath(`${process.env.API_URL}${data.path}`);
+    setImagePath(`${process.env.API_URL}${data.profilePath}`);
   };
 
   return (

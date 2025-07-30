@@ -19,4 +19,6 @@ model User {
   username String  @unique
   password String
   role String
+  profilePath   String?
+  signaturePath String?
 }

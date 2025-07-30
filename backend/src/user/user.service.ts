@@ -1,23 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-
-const prisma = new PrismaClient();
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class UserService {
+  constructor(private readonly prisma: PrismaService) {}
+
   async findAll() {
-    return prisma.user.findMany();
+    return this.prisma.user.findMany();
   }
 
   async findByEmail(email: string) {
-    return prisma.user.findUnique({ where: { email } });
+    return this.prisma.user.findUnique({ where: { email } });
   }
 
   async createUser(data: { email: string; username: string; password: string }) {
     const hashed = await bcrypt.hash(data.password, 10);
-    return prisma.user.create({
-      data: { ...data, password: hashed, role: "MT"},
+    return this.prisma.user.create({
+      data: { ...data, password: hashed, role: "MT" },
     });
   }
 }
