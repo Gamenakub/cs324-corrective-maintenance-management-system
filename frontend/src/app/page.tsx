@@ -14,9 +14,10 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const roleRoutes: Record<string, string> = {
-    MT: '/maintenance-technician',
-    MM: '/maintenance-manager',
-    PM: '/production-manager',
+    MT: '/role-page/maintenance-technician',
+    MM: '/role-page/maintenance-manager',
+    PM: '/role-page/production-manager',
+    S: '/role-page/storage',
   };
 
   function redirectToFirstPage(role: string) {

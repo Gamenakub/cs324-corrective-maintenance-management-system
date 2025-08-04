@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const rolePaths: Record<string, string> = {
-  '/maintenance-manager': 'MM',
-  '/maintenance-technician': 'MT',
-  '/production-manager': 'PM',
+  '/role-page/maintenance-manager': 'MM',
+  '/role-page/maintenance-technician': 'MT',
+  '/role-page/production-manager': 'PM',
+  '/role-page/storage': 'S',
 };
 
 export async function middleware(req: NextRequest) {
@@ -37,5 +38,10 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/maintenance-manager/:path*', '/maintenance-technician/:path*', '/production-manager/:path*'],
+  matcher: [
+    '/role-page/maintenance-manager/:path*', 
+    '/role-page/maintenance-technician/:path*', 
+    '/role-page/production-manager/:path*',
+    '/role-page/storage/:path*',
+  ],
 };

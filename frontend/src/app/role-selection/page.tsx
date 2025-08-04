@@ -2,10 +2,11 @@
 
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '../context/AuthContext';
 
 export default function RoleLoginPage() {
   const router = useRouter();
-
+  const { login } = useAuth();
   const handleLogin = async (role: string) => {
     try {
       const res = await fetch(`${process.env.API_URL}/auth/login`, {
@@ -25,9 +26,10 @@ export default function RoleLoginPage() {
       }
 
       const data = await res.json();
+      login(data.user);
       console.log('Login success:', data);
 
-      router.push(`/${role}`);
+      router.push(`/role-page/${role}`);
     } catch (error) {
       console.error('Login error:', error);
       alert('Login failed');
