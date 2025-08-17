@@ -46,13 +46,11 @@ async signIn(
     },
   };
 }
-  @UseGuards(AuthGuard)
   @Get('profile')
   getProfile(@Request() req) {
     return req.user;
   }
 
-  @UseGuards(AuthGuard)
   @Get('check')
   check(@Request() req) {
     return req.user;

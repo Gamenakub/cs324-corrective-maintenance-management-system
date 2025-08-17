@@ -34,14 +34,49 @@ export default function NewRequestPage() {
     setRequests(updated);
   };
 
-  const handleSubmit = async () => {
-    const hasEmpty = requests.some((r) => !r.machine || !r.description || !r.deadline);
-    if (hasEmpty) {
-      alert('กรุณากรอกข้อมูลให้ครบถ้วนทุกคำขอ');
+const handleSubmit = async () => {
+  const hasEmpty = requests.some((r) => !r.machine || !r.description || !r.deadline);
+  if (hasEmpty) {
+    alert('กรุณากรอกข้อมูลให้ครบถ้วนทุกคำขอ');
+    return;
+  }
+
+  try {
+    const payload = {
+      requests: requests.map((r) => ({
+        machineId: r.machine,
+        description: r.description.trim(),
+        deadline: r.deadline
+      })),
+    };
+
+    const res = await fetch(`${process.env.API_URL}/maintenance-request`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      let message = 'ส่งคำขอล้มเหลว';
+      try {
+        const t = await res.text();
+        if (t) message = t;
+      } catch {}
+      alert(message);
       return;
     }
-    // ดำเนินการ submit ที่นี่
-  };
+
+    const data = await res.json();
+    alert(`สร้างคำขอสำเร็จ จำนวน ${data.items?.length ?? 0} รายการ`);
+    setRequests([{ machine: '', description: '', deadline: '' }]);
+  } catch (err) {
+    console.error(err);
+    alert('มีปัญหาเครือข่าย');
+  }
+};
 
   return (
     <div className="min-h-screen bg-gray-100">

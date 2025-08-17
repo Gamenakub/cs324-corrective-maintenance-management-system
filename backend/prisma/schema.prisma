@@ -22,3 +22,11 @@ model User {
   profilePath   String?
   signaturePath String?
 }
+
+model Request {
+  id             Int            @id @default(autoincrement())
+  machineId      String
+  description    String
+  deadline       DateTime
+  status         String            @default("pending")
+}
