@@ -9,7 +9,8 @@ import {
   LogoutOutlined,
   AssignmentOutlined,
   Build,
-  Inventory2Outlined
+  Inventory2Outlined,
+  AccountCircleOutlined,
 } from '@mui/icons-material';
 
 export default function Sidebar() {
@@ -19,7 +20,7 @@ export default function Sidebar() {
   const role = user?.role as Role;
   if (!role || !menuByRole[role]) return null;
   return (
-    <aside className="w-[252px] h-screen bg-white shadow-sm flex flex-col justify-between py-4 sticky top-0">
+    <aside className="w-[200px] h-screen bg-white shadow-sm flex flex-col justify-between py-4 sticky top-0">
       {/* Logo + Menu */}
       <div>
         <div className="flex items-center px-6 pb-6">
@@ -43,12 +44,18 @@ export default function Sidebar() {
       </div>
 
       {/* Bottom Options */}
-      <div className="px-4 flex flex-col gap-2 pb-4">
-        <Link href="#" className="flex items-center gap-2 text-sm hover:text-blue-500">
+      <div className="px-4 flex flex-col gap-4 pb-4">
+        <Link href="/profile" className="flex items-center gap-2 text-sm hover:text-blue-500">
+          <AccountCircleOutlined fontSize="small" />
+          โปรไฟล์
+        </Link>
+
+        <Link href="/settings" className="flex items-center gap-2 text-sm hover:text-blue-500">
           <SettingsOutlined fontSize="small" />
           ตั้งค่า
         </Link>
 
+        <Link href={'/role-selection'} className="flex items-center gap-2 text-sm hover:text-blue-500">
         <button
           onClick={logout}
           className="flex items-center gap-2 text-sm text-left hover:text-blue-500"
@@ -56,6 +63,7 @@ export default function Sidebar() {
           <LogoutOutlined fontSize="small" />
           ออกจากระบบ
         </button>
+        </Link>
       </div>
     </aside>
   );
@@ -65,7 +73,7 @@ type Role = 'PM' | 'MT' | 'MM' | 'S';
 
 const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: string }[]> = {
   PM: [
-    { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/requests' },
+    { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager' },
   ],
   MT: [
     { label: 'งานซ่อมบำรุง', icon: <Build fontSize="small" />, href: '/my-tasks' },

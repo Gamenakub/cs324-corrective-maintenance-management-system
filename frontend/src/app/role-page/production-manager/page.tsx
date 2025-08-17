@@ -2,6 +2,7 @@ import React from "react";
 import { Button } from "../../components/ui/button";
 import { SearchInputWithIcon } from "../../components/ui/searchbar";
 import { CategoryOutlined, Sort , Add, NotificationsOutlined, AccountCircleOutlined} from "@mui/icons-material/";
+import Link from "next/link";
 
 type Request = {
   id: string;
@@ -60,18 +61,14 @@ export default function Dashboard() {
     mockRequests.filter((r) => r.status === status).length;
 
   return (
-    <div className="min-h-screen flex ml-4 mr-4">
+    <div className="min-h-screen flex">
       <main className="flex-1">
         {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4">
+        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
           <div className="flex justify-between items-center">
             <div>
               <h1 className="text-4xl font-bold">หัวหน้าฝ่ายผลิต</h1>
               <p className="text-lg text-gray-600">หน้าแสดงรายการซ่อมบำรุง</p>
-            </div>
-            <div className="flex items-center gap-4">
-            <Button><NotificationsOutlined/></Button>
-            <Button><AccountCircleOutlined/></Button>
             </div>
           </div>
 
@@ -79,10 +76,12 @@ export default function Dashboard() {
             <div className="flex-1">
               <SearchInputWithIcon placeholder="ค้นหารายการซ่อมบำรุง" />
             </div>
-              <Button className="flex items-center gap-1 h-10 px-4">
-                <Add className="w-4 h-4 text-black" />
-                สร้างคำขอ
-              </Button>
+              <Link href="/role-page/production-manager/create-request">  
+                <Button className="flex items-center gap-1 h-10 px-4">
+                  <Add className="w-4 h-4 text-black" />
+                  สร้างคำขอ
+                </Button>
+              </Link>
             <div className="flex items-center gap-4 ml-auto">
               <Button className="flex items-center gap-1">
                 <CategoryOutlined className="w-4 h-4 text-black" />ประเภทคำขอ
@@ -96,23 +95,23 @@ export default function Dashboard() {
         
 
         {/* Summary cards */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          <div className="bg-blue-200 p-4 rounded-lg text-center">
+        <div className="grid grid-cols-3 gap-4 mb-4 px-4 pt-4">
+          <div className="bg-blue-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Requests</h3>
             <p className="text-2xl font-bold">{mockRequests.length}</p>
           </div>
-          <div className="bg-yellow-200 p-4 rounded-lg text-center">
+          <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Pending</h3>
             <p className="text-2xl font-bold">{countByStatus("In Progress")}</p>
           </div>
-          <div className="bg-green-200 p-4 rounded-lg text-center">
+          <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Complete</h3>
             <p className="text-2xl font-bold">{countByStatus("Completed")}</p>
           </div>
         </div>
 
         {/* Table */}
-        <div className="overflow-auto border rounded-lg">
+        <div className="overflow-auto border rounded-lg mr-4 ml-4">
           <table className="min-w-full text-sm">
             <thead className="bg-gray-100 text-gray-700">
               <tr>

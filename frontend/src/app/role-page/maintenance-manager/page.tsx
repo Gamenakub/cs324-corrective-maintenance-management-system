@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "../../components/ui/button";
 import { SearchInputWithIcon } from "../../components/ui/searchbar";
-import { CategoryOutlined, Sort , NotificationsOutlined, AccountCircleOutlined} from "@mui/icons-material/";
+import { CategoryOutlined, Sort , Add, NotificationsOutlined, AccountCircleOutlined} from "@mui/icons-material/";
 
 type Request = {
   id: string;
@@ -60,10 +60,10 @@ export default function Dashboard() {
     mockRequests.filter((r) => r.status === status).length;
 
   return (
-    <div className="min-h-screen flex pl-4 pr-4">
+    <div className="min-h-screen flex">
       <main className="flex-1">
         {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4">
+        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
           <div className="flex justify-between items-center">
             <div>
               <h1 className="text-4xl font-bold">หัวหน้าฝ่ายซ่อมบำรุง</h1>
@@ -92,23 +92,23 @@ export default function Dashboard() {
         
 
         {/* Summary cards */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          <div className="bg-blue-200 p-4 rounded-lg text-center">
+        <div className="grid grid-cols-3 gap-4 mb-4 px-4 pt-4">
+          <div className="bg-blue-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Requests</h3>
             <p className="text-2xl font-bold">{mockRequests.length}</p>
           </div>
-          <div className="bg-yellow-200 p-4 rounded-lg text-center">
+          <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Pending</h3>
             <p className="text-2xl font-bold">{countByStatus("In Progress")}</p>
           </div>
-          <div className="bg-green-200 p-4 rounded-lg text-center">
+          <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Complete</h3>
             <p className="text-2xl font-bold">{countByStatus("Completed")}</p>
           </div>
         </div>
 
         {/* Table */}
-        <div className="overflow-auto border rounded-lg">
+        <div className="overflow-auto border rounded-lg mr-4 ml-4">
           <table className="min-w-full text-sm">
             <thead className="bg-gray-100 text-gray-700">
               <tr>
