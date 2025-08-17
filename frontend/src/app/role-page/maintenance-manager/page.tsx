@@ -2,6 +2,7 @@ import React from "react";
 import { Button } from "../../components/ui/button";
 import { SearchInputWithIcon } from "../../components/ui/searchbar";
 import { CategoryOutlined, Sort , Add, NotificationsOutlined, AccountCircleOutlined} from "@mui/icons-material/";
+import Link from "next/link";
 
 type Request = {
   id: string;
@@ -69,10 +70,6 @@ export default function Dashboard() {
               <h1 className="text-4xl font-bold">หัวหน้าฝ่ายซ่อมบำรุง</h1>
               <p className="text-lg text-gray-600">หน้าแสดงรายการซ่อมบำรุง</p>
             </div>
-            <div className="flex items-center gap-4">
-            <Button><NotificationsOutlined/></Button>
-            <Button><AccountCircleOutlined/></Button>
-            </div>
           </div>
 
           <div className="flex gap-4 items-center w-full pt-4">
@@ -118,6 +115,7 @@ export default function Dashboard() {
                 <th className="text-left p-3 font-semibold">Requested By</th>
                 <th className="text-left p-3 font-semibold">Deadline</th>
                 <th className="text-left p-3 font-semibold">Status</th>
+                <th className="text-left p-3 font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -136,6 +134,12 @@ export default function Dashboard() {
                         "bg-red-100 text-red-600"}`}>
                       {r.status}
                     </span>
+                  </td>
+                  <td className="p-3">
+                    <Link href={`/role-page/maintenance-manager/request-detail/`}>
+                                                                      {/* ${r.id} */}
+                      <Button className="text-blue-600 hover:underline"> ดูรายละเอียด</Button>
+                    </Link>
                   </td>
                 </tr>
               ))}

@@ -121,11 +121,17 @@ export default function Dashboard() {
                 <th className="text-left p-3 font-semibold">Requested By</th>
                 <th className="text-left p-3 font-semibold">Deadline</th>
                 <th className="text-left p-3 font-semibold">Status</th>
+                <th className="text-left p-3 font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody>
               {mockRequests.map((r) => (
-                <tr key={r.id} className="border-t">
+                // <Link key={r.id} href={`/role-page/production-manager/request/${r.id}`}>
+                <tr key={r.id} 
+                  // onClick={() =>
+                  //   router.push(`/role-page/production-manager/request/${r.id}`)
+                  // }
+                  className="border-t">
                   <td className="p-3">{r.id}</td>
                   <td className="p-3">{r.machine}</td>
                   <td className="p-3">{r.description}</td>
@@ -139,6 +145,12 @@ export default function Dashboard() {
                         "bg-red-100 text-red-600"}`}>
                       {r.status}
                     </span>
+                  </td>
+                  <td className="p-3">
+                    <Link href={`/role-page/production-manager/request-detail/`}>
+                                                                      {/* ${r.id} */}
+                      <Button className="text-blue-600 hover:underline"> ดูรายละเอียด</Button>
+                    </Link>
                   </td>
                 </tr>
               ))}
