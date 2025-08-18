@@ -73,7 +73,7 @@ type Role = 'PM' | 'MT' | 'MM' | 'S';
 
 const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: string }[]> = {
   PM: [
-    { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager' },
+    { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager/request-dashboard' },
   ],
   MT: [
     { label: 'งานซ่อมบำรุง', icon: <Build fontSize="small" />, href: '/my-tasks' },

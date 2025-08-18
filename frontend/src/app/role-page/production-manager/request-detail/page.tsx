@@ -10,6 +10,7 @@ const machines = [
 
 export default function RepairDetailPage() {
   const searchParams = useSearchParams();
+  const requestId = searchParams.get("requestId");
 
   // ดึงค่าที่ส่งมาจากหน้า NewRequestPage (ผ่าน query string)
   const machineId = searchParams.get('machine') || '';
@@ -25,13 +26,12 @@ export default function RepairDetailPage() {
             <div className="flex justify-between items-center">
             <div>
                 <h1 className="text-4xl font-bold">หัวหน้าฝ่ายผลิต
-                  <span className="pt-1 ml-2 text-4xl font-normal">/ รายละเอียดคำขอการซ่อมบำรุง</span>
+                  <span className="pt-1 ml-2 text-4xl font-normal">/ รายละเอียดคำขอการซ่อมบำรุง REQ-{String(requestId).padStart(3, '0')}</span>
                 </h1>
             </div>
             </div>
         </div>
-
-      <div className="max-w-3xl mx-auto bg-white shadow rounded-lg py-6 px-4 mt-6 ">
+      <div className="max-w-3xl mx-auto bg-white shadow rounded-lg py-4 px-4 mt-4">
         <h1 className="text-3xl font-bold mb-4">คำขอการซ่อมบำรุงส่วนที่ 1</h1>
 
         <div className="border-b pb-3">

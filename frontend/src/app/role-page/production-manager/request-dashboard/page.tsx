@@ -1,8 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Button } from "../../components/ui/button";
-import { Dropdown } from "../../components/ui/dropdown";
-import { SearchInputWithIcon } from "../../components/ui/searchbar";
+import { Button } from "../../../components/ui/button";
+import { Dropdown } from "../../../components/ui/dropdown";
+import { SearchInputWithIcon } from "../../../components/ui/searchbar";
 import { CategoryOutlined, Sort, Add } from "@mui/icons-material/";
 import Link from "next/link";
 
@@ -10,7 +10,7 @@ type Request = {
   id: number;
   machineId: string;
   description: string;
-  // requestedBy: string;
+  requestedBy: string;
   deadline: string;
   status: "Scheduled" | "In Progress" | "Completed";
 };
@@ -23,7 +23,7 @@ export default function Dashboard() {
   // filter state
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<"All" | "Scheduled" | "In Progress" | "Completed">("All");
-  const [sortBy, setSortBy] = useState<"id" | "deadline" | "machine" | "status">("deadline");
+  const [sortBy, setSortBy] = useState<"id" | "deadline" | "machine">("id");
 
   // ✅ fetch ข้อมูลจาก API
   useEffect(() => {
@@ -38,7 +38,7 @@ export default function Dashboard() {
         if (!res.ok) throw new Error("Failed to fetch requests");
 
         const data = await res.json();
-        setRequests(data || []); // assume API ส่ง { items: [...] }
+        setRequests(data || []);
       } catch (err) {
         console.error("Error fetching requests:", err);
       } finally {
@@ -57,20 +57,19 @@ export default function Dashboard() {
   const filteredRequests = requests
     .filter((r) => {
       const matchesSearch =
-        // r.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        r.id.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
         r.machineId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.description.toLowerCase().includes(searchTerm.toLowerCase());
-        // r.requestedBy.toLowerCase().includes(searchTerm.toLowerCase());
+        r.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        r.requestedBy.toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCategory = categoryFilter === "All" || r.status === categoryFilter;
 
       return matchesSearch && matchesCategory;
     })
     .sort((a, b) => {
-      // if (sortBy === "id") return a.id.localeCompare(b.id);
+      if (sortBy === "id") return a.id - b.id;
       if (sortBy === "deadline") return a.deadline.localeCompare(b.deadline);
       if (sortBy === "machine") return a.machineId.localeCompare(b.machineId);
-      if (sortBy === "status") return a.status.localeCompare(b.status);
       return 0;
     });
 
@@ -101,7 +100,7 @@ export default function Dashboard() {
                 label={
                   <>
                     <CategoryOutlined className="w-4 h-4 text-black" />
-                    ประเภทคำขอ
+                    สถานะคำขอ
                   </>
                 }
                 items={[
@@ -124,9 +123,8 @@ export default function Dashboard() {
                   { label: "ID", value: "id" },
                   { label: "Deadline", value: "deadline" },
                   { label: "Machine", value: "machine" },
-                  { label: "Status", value: "status" },
                 ]}
-                onSelect={(value: "id" | "deadline" | "machine" | "status") => setSortBy(value)}
+                onSelect={(value: "id" | "deadline" | "machine") => setSortBy(value)}
               />
             </div>
           </div>
@@ -171,7 +169,7 @@ export default function Dashboard() {
                     <td className="p-3">{r.id}</td>
                     <td className="p-3">{r.machineId}</td>
                     <td className="p-3">{r.description}</td>
-                    {/* <td className="p-3">{r.requestedBy}</td> */}
+                    <td className="p-3">{r.requestedBy}</td>
                     <td className="p-3">{r.deadline}</td>
                     <td className="p-3">
                       <span
@@ -190,7 +188,7 @@ export default function Dashboard() {
                       </span>
                     </td>
                     <td className="p-3">
-                      <Link href={`/role-page/production-manager/request-detail/${r.id}`}>
+                      <Link href={`/role-page/production-manager/request-detail?requestId=${r.id}`}>
                         <Button className="text-white bg-blue-400 hover:bg-500">ดูรายละเอียด</Button>
                       </Link>
                     </td>
