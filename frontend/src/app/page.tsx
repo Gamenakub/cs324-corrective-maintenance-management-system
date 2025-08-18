@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -87,13 +88,17 @@ export default function LoginPage() {
       }}
     >
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">เข้าสู่ระบบ</h1>
-        <p className="text-gray-600 mb-6">ไม่มีบัญชีผู้ใช้? สมัครบัญชีผู้ใช้</p>
+        <h1 className="text-3xl flex justify-center font-bold text-gray-800 mb-4">เข้าสู่ระบบ</h1>
+        <p className="flex justify-center text-gray-600 mb-6">ไม่มีบัญชีผู้ใช้ ?
+          <Link href="/register">
+            <span className='pl-2 underline cursor-pointer'>สมัครบัญชีผู้ใช้</span>
+          </Link>
+        </p>
 
         {/* Email Input */}
         <div className="mb-4">
           <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-            Email address
+            อีเมล
           </label>
           <input
             type="email"
@@ -108,7 +113,7 @@ export default function LoginPage() {
         {/* Password Input */}
         <div className="mb-6">
           <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-            Password
+            รหัสผ่าน
           </label>
           <div className="relative mt-1">
             <input

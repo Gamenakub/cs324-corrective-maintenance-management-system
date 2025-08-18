@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/app/components/ui/button';
 import { useSearchParams } from 'next/navigation';
 
 const machines = [
@@ -24,8 +25,9 @@ export default function RepairDetailPage() {
         <div className="sticky top-0 z-10 pb-4 pt-4 px-4 bg-white shadow-sm">
             <div className="flex justify-between items-center">
             <div>
-                <h1 className="text-4xl font-bold">หัวหน้าฝ่ายซ่อมบำรุง</h1>
-                <p className="text-lg text-gray-600">หน้ารายะเอียดคำขอการซ่อมบำรุง</p>
+                <h1 className="text-4xl font-bold">หัวหน้าฝ่ายซ่อมบำรุง
+                  <span className="pt-1 ml-2 text-4xl font-normal">/ รายละเอียดคำขอการซ่อมบำรุง</span>
+                </h1>
             </div>
             </div>
         </div>
@@ -48,6 +50,17 @@ export default function RepairDetailPage() {
           <p className="text-lg">
             {deadline ? new Date(deadline).toLocaleString() : '-'}
           </p>
+        </div>
+        <div className="flex border-b pb-3 mt-4 gap-4 items-center">
+          <p className="font-medium text-gray-700">ช่างซ่อมบำรุง</p>
+          <Button className='bg-green-400 text-white hover:bg-green-500'>
+            +
+          </Button>
+        </div>
+        <div className="flex mt-6 gap-4">
+          <Button className="w-full bg-blue-400 text-white hover:bg-blue-500">
+            มอบหมายให้ช่างซ่อมบำรุง
+          </Button>
         </div>
       </div>
     </div>

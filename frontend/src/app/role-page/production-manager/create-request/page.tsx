@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/app/components/ui/button';
 import { NotificationsOutlined, AccountCircleOutlined, DeleteOutline } from '@mui/icons-material';
+import { request } from 'http';
+import { useAuth } from '@/app/context/AuthContext';
 
 const machines = [
   { id: 'm1', name: 'เครื่องจักร A' },
@@ -13,6 +15,7 @@ const machines = [
 
 export default function NewRequestPage() {
   const router = useRouter();
+  const { user } = useAuth();
 
   const [requests, setRequests] = useState([{ machine: '', description: '', deadline: '' }]);
   const [showPreview, setShowPreview] = useState(true);
@@ -45,6 +48,7 @@ const handleSubmit = async () => {
     const payload = {
       requests: requests.map((r) => ({
         machineId: r.machine,
+        requestedBy: user?.id,
         description: r.description.trim(),
         deadline: r.deadline
       })),
@@ -84,8 +88,9 @@ const handleSubmit = async () => {
       <div className="sticky top-0 z-10 pb-4 pt-4 px-4 bg-white shadow-sm">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-4xl font-bold">หัวหน้าฝ่ายผลิต</h1>
-            <p className="text-lg text-gray-600">หน้าสร้างคำขอการซ่อมบำรุง</p>
+            <h1 className="text-4xl font-bold">หัวหน้าฝ่ายผลิต
+              <span className="pt-1 ml-2 text-4xl font-normal">/ สร้างคำขอการซ่อมบำรุง</span>
+            </h1>
           </div>
         </div>
       </div>
@@ -95,7 +100,7 @@ const handleSubmit = async () => {
         {/* Left: Form */}
         <div className="flex-1 space-y-6">
           <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold">สร้างคำขอการซ่อมบำรุง</h1>
+            <h1 className="text-3xl font-bold">คำขอการซ่อมบำรุง</h1>
             <Button
               className="bg-yellow-200 hover:bg-yellow-300 text-black font-medium"
               onClick={() => setShowPreview(!showPreview)}
@@ -177,6 +182,7 @@ const handleSubmit = async () => {
                     return;
                   }
                   handleSubmit();
+                  console.log('Requests submitted:', requests);
                 }}
                 className="px-6 py-2 bg-green-200 hover:bg-green-300 text-black font-medium rounded-lg transition"
                 type="button"
