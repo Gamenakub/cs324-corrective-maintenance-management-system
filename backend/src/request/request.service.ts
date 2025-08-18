@@ -19,6 +19,7 @@ export class RequestService {
           data: {
             machineId: r.machineId,
             description: r.description.trim(),
+            requestedBy: r.requestedBy,
             deadline: new Date(r.deadline),
             status: 'pending',
           },
@@ -31,13 +32,14 @@ export class RequestService {
         id: it.id,
         machineId: it.machineId,
         description: it.description,
+        requestedBy: it.requestedBy,
         deadline: it.deadline.toISOString(),
         status: it.status,
       })),
     };
   }
 
-  async list(params?: { status?: string; machineId?: string }) {
+  async list(params?: { status?: string; machineId?: string, requestedBy?: number }) {
     return this.prisma.request.findMany({
       where: {
         status: params?.status,

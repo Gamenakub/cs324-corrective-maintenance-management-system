@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 type User = {
-  id: string;
+  id: number;
   email: string;
   role: string;
 };

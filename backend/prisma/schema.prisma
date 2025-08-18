@@ -27,6 +27,7 @@ model Request {
   id             Int            @id @default(autoincrement())
   machineId      String
   description    String
+  requestedBy    Int
   deadline       DateTime
   status         String            @default("pending")
 }
