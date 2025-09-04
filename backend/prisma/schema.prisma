@@ -19,15 +19,39 @@ model User {
   username String  @unique
   password String
   role String
-  profilePath   String?
-  signaturePath String?
+  profile_path   String?
+  signature_path String?
+  status        String   @default("active")
 }
 
 model Request {
   id             Int            @id @default(autoincrement())
-  machineId      String
+  machine_id      String
   description    String
-  requestedBy    Int
+  requested_by    Int
   deadline       DateTime
   status         String            @default("pending")
+}
+
+model Machine {
+  serial_no      String    @id
+  name          String
+  status        String    @default("active")
+  machine_type   String
+  description   String?
+}
+
+model MachineType {
+  machine_type      String    @id
+  description       String
+  status            String    @default("active")
+}
+
+model SparePart {
+  part_id        Int          @id @default(autoincrement())
+  part_name      String
+  unit           Int
+  quantity       Int
+  available      Int
+  status         String       @default("active")
 }

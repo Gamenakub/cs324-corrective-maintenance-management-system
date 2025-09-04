@@ -5,19 +5,19 @@ import { PrismaService } from 'src/prisma/prisma.service';
 export class UploadService {
   constructor(private prisma: PrismaService) {}
 
-  async saveProfilePath(userId: number, filename: string) {
-    const updated = await this.prisma.user.update({
-      where: { id: userId },
-      data: { profilePath: filename },
-    });
-    return `/uploads/${updated.profilePath}`;
-  }
+  // async saveProfilePath(userId: number, filename: string) {
+  //   const updated = await this.prisma.user.update({
+  //     where: { id: userId },
+  //     data: { profilePath: filename },
+  //   });
+  //   return `/uploads/${updated.profilePath}`;
+  // }
 
   async saveSignaturePath(userId: number, filename: string) {
     const updated = await this.prisma.user.update({
       where: { id: userId },
-      data: { signaturePath: filename },
+      data: { signature_path: filename },
     });
-    return `/uploads/${updated.signaturePath}`;
+    return `/uploads/${updated.signature_path}`;
   }
 }

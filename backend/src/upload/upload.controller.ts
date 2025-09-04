@@ -43,16 +43,16 @@ const signatureStorageConfig = storageConfig('signature');
 export class UploadController {
   constructor(private readonly uploadService: UploadService) { }
 
-  @Post('profile')
-  @UseInterceptors(FileInterceptor('file', { storage: profileStorageConfig.storage }))
-  async uploadProfile(@UploadedFile() file: Express.Multer.File, @Request() req) {
-    const user = req.user;
-    console.log('req user', user.sub)
+  // @Post('profile')
+  // @UseInterceptors(FileInterceptor('file', { storage: profileStorageConfig.storage }))
+  // async uploadProfile(@UploadedFile() file: Express.Multer.File, @Request() req) {
+  //   const user = req.user;
+  //   console.log('req user', user.sub)
 
-    const relativePath = `${profileStorageConfig.folder}/${file.filename}`;
-    const url = await this.uploadService.saveProfilePath(Number(user.sub), relativePath);
-    return { message: 'Profile uploaded', profilePath: url };
-  }
+  //   const relativePath = `${profileStorageConfig.folder}/${file.filename}`;
+  //   const url = await this.uploadService.saveProfilePath(Number(user.sub), relativePath);
+  //   return { message: 'Profile uploaded', profilePath: url };
+  // }
 
   @Post('signature')
   @UseInterceptors(FileInterceptor('file', { storage: signatureStorageConfig.storage }))

@@ -11,9 +11,19 @@ import { PrismaModule } from './prisma/prisma.module';
 import { RequestService } from './request/request.service';
 import { RequestController } from './request/request.controller';
 import { RequestModule } from './request/request.module';
+import { MaintenanceTechnicianModule } from './maintenance-technician/maintenance-technician.module';
+import { MachineController } from './machine/machine.controller';
+import { MachineService } from './machine/machine.service';
+import { MachineModule } from './machine/machine.module';
+import { MachineTypeController } from './machine-type/machine-type.controller';
+import { MachineTypeService } from './machine-type/machine-type.service';
+import { MachineTypeModule } from './machine-type/machine-type.module';
+import { SparePartController } from './spare-part/spare-part.controller';
+import { SparePartService } from './spare-part/spare-part.service';
+import { SparePartModule } from './spare-part/spare-part.module';
 @Module({
-  imports: [UserModule, AuthModule, UploadModule, PrismaModule, RequestModule],
-  controllers: [AppController, UploadController, RequestController],
-  providers: [AppService, UploadService, PrismaService, RequestService],
+  imports: [UserModule, AuthModule, UploadModule, PrismaModule, RequestModule, MaintenanceTechnicianModule, MachineModule, MachineTypeModule, SparePartModule],
+  controllers: [AppController, UploadController, RequestController, MachineController, MachineTypeController, SparePartController],
+  providers: [AppService, UploadService, PrismaService, RequestService, MachineService, MachineTypeService, SparePartService],
 })
 export class AppModule {}

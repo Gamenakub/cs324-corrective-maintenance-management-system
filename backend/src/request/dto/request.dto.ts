@@ -8,7 +8,7 @@ export class RequestItemDto {
   @IsString()
   @MinLength(1)
   @Type(() => String)
-  machineId!: string;
+  machine_id!: string;
 
   @IsString()
   @MinLength(1)
@@ -21,7 +21,7 @@ export class RequestItemDto {
 
   @IsInt()
   @Type(() => Number)
-  requestedBy!: number;
+  requested_by!: number;
 }
 
 export class CreateMaintenanceRequestsDto {
@@ -35,9 +35,9 @@ export class CreateMaintenanceRequestsDto {
 export class CreateMaintenanceRequestsResponseDto {
   items!: Array<{
     id: string | number;
-    machineId: string;
+    machine_id: string;
     description: string;
-    requestedBy: number;
+    requested_by: number;
     deadline: string;
     status?: string;
   }>;
