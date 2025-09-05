@@ -69,7 +69,7 @@ export default function Sidebar() {
   );
 }
 
-type Role = 'PM' | 'MT' | 'MM' | 'S';
+type Role = 'PM' | 'MT' | 'MM' | 'ST';
 
 const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: string }[]> = {
   PM: [
@@ -82,7 +82,7 @@ const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: str
     { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/summary' },
     { label: 'วางแผนซ่อมบำรุง', icon: <AssignmentOutlined fontSize="small" />, href: '/assignment' },
   ],
-  S: [
+  ST: [
     { label: 'จัดการคลัง', icon: <Inventory2Outlined fontSize="small" />, href: '/inventory' },
   ],
 };

@@ -4,7 +4,7 @@ const roleConfigs: Record<string, { role: string; root: string; default: string 
   'maintenance-manager': {
     role: 'MM',
     root: '/role-page/maintenance-manager',
-    default: '/role-page/maintenance-manager',
+    default: '/role-page/maintenance-manager/request-dashboard',
   },
   'maintenance-technician': {
     role: 'MT',
@@ -16,10 +16,10 @@ const roleConfigs: Record<string, { role: string; root: string; default: string 
     root: '/role-page/production-manager',
     default: '/role-page/production-manager/request-dashboard',
   },
-  storage: {
-    role: 'S',
+  'storage': {
+    role: 'ST',
     root: '/role-page/storage',
-    default: '/role-page/storage',
+    default: '/role-page/storage/part-dashboard',
   },
 };
 

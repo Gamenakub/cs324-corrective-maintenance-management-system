@@ -1,9 +1,7 @@
-"use client";
+'use client';
 import React, { useState, useEffect } from "react";
 import { Button } from "../../../components/ui/button";
-import { Dropdown } from "../../../components/ui/dropdown";
-import { SearchInputWithIcon } from "../../../components/ui/searchbar";
-import { CategoryOutlined, Sort, Add } from "@mui/icons-material/";
+import { Add } from "@mui/icons-material/";
 import Link from "next/link";
 
 type Request = {
@@ -16,16 +14,9 @@ type Request = {
 };
 
 export default function Dashboard() {
-  // ✅ state สำหรับเก็บ request
   const [requests, setRequests] = useState<Request[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // filter state
-  const [searchTerm, setSearchTerm] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<"All" | "Scheduled" | "In Progress" | "Completed">("All");
-  const [sortBy, setSortBy] = useState<"id" | "deadline" | "machine">("id");
-
-  // ✅ fetch ข้อมูลจาก API
   useEffect(() => {
     const fetchRequests = async () => {
       try {
@@ -49,85 +40,18 @@ export default function Dashboard() {
     fetchRequests();
   }, []);
 
-  // ฟังก์ชันนับจำนวนตามสถานะ
   const countByStatus = (status: Request["status"]) =>
     requests.filter((r) => r.status === status).length;
 
-  // filter + sort
-  const filteredRequests = requests
-    .filter((r) => {
-      const matchesSearch =
-        r.id.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.machineId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.requestedBy.toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchesCategory = categoryFilter === "All" || r.status === categoryFilter;
-
-      return matchesSearch && matchesCategory;
-    })
-    .sort((a, b) => {
-      if (sortBy === "id") return a.id - b.id;
-      if (sortBy === "deadline") return a.deadline.localeCompare(b.deadline);
-      if (sortBy === "machine") return a.machineId.localeCompare(b.machineId);
-      return 0;
-    });
-
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex relative">
       <main className="flex-1">
         {/* Header */}
         <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
-          <div className="flex justify-between items-center">
-            <h1 className="text-4xl font-bold">
-              หัวหน้าฝ่ายผลิต
-              <span className="pt-1 ml-2 text-4xl font-normal">/ รายการซ่อมบำรุง</span>
-            </h1>
-          </div>
-
-          <div className="flex gap-4 items-center w-full pt-4">
-            <div className="flex-1">
-              <SearchInputWithIcon placeholder="ค้นหารายการซ่อมบำรุง" />
-            </div>
-            <Link href="/role-page/production-manager/create-request">
-              <Button className="flex items-center bg-white gap-1 h-10 px-4 hover:bg-green-200 text-black font-medium">
-                <Add className="w-4 h-4 text-black" />
-                สร้างคำขอ
-              </Button>
-            </Link>
-            <div className="flex items-center gap-4 ml-auto">
-              <Dropdown
-                label={
-                  <>
-                    <CategoryOutlined className="w-4 h-4 text-black" />
-                    สถานะคำขอ
-                  </>
-                }
-                items={[
-                  { label: "ทั้งหมด", value: "All" },
-                  { label: "Scheduled", value: "Scheduled" },
-                  { label: "In Progress", value: "In Progress" },
-                  { label: "Completed", value: "Completed" },
-                ]}
-                onSelect={(value: "All" | "Scheduled" | "In Progress" | "Completed") => setCategoryFilter(value)}
-              />
-
-              <Dropdown
-                label={
-                  <>
-                    <Sort className="w-4 h-4 text-black" />
-                    เรียงตาม
-                  </>
-                }
-                items={[
-                  { label: "ID", value: "id" },
-                  { label: "Deadline", value: "deadline" },
-                  { label: "Machine", value: "machine" },
-                ]}
-                onSelect={(value: "id" | "deadline" | "machine") => setSortBy(value)}
-              />
-            </div>
-          </div>
+          <h1 className="text-4xl font-bold">
+            หัวหน้าฝ่ายผลิต
+            <span className="pt-1 ml-2 text-4xl font-normal">/ รายการซ่อมบำรุง</span>
+          </h1>
         </div>
 
         {/* Summary cards */}
@@ -164,7 +88,7 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {filteredRequests.map((r) => (
+                {requests.map((r) => (
                   <tr key={r.id} className="border-t">
                     <td className="p-3">{r.id}</td>
                     <td className="p-3">{r.machineId}</td>
@@ -173,15 +97,12 @@ export default function Dashboard() {
                     <td className="p-3">{r.deadline}</td>
                     <td className="p-3">
                       <span
-                        className={`px-2 py-1 rounded text-xs font-medium
-                        ${
+                        className={`px-2 py-1 rounded text-xs font-medium ${
                           r.status === "Scheduled"
                             ? "bg-blue-100 text-blue-600"
                             : r.status === "In Progress"
                             ? "bg-yellow-100 text-yellow-700"
-                            : r.status === "Completed"
-                            ? "bg-green-100 text-green-600"
-                            : "bg-red-100 text-red-600"
+                            : "bg-green-100 text-green-600"
                         }`}
                       >
                         {r.status}
@@ -189,7 +110,7 @@ export default function Dashboard() {
                     </td>
                     <td className="p-3">
                       <Link href={`/role-page/production-manager/request-detail?requestId=${r.id}`}>
-                        <Button className="text-white bg-blue-400 hover:bg-500">ดูรายละเอียด</Button>
+                        <Button className="text-white bg-blue-400 hover:bg-blue-500">ดูรายละเอียด</Button>
                       </Link>
                     </td>
                   </tr>
@@ -199,6 +120,18 @@ export default function Dashboard() {
           )}
         </div>
       </main>
+
+      {/* Floating Action Button */}
+      <div className="fixed bottom-8 right-8">
+        <Link href="/role-page/production-manager/create-request">
+          <button
+            className="flex items-center justify-center bg-green-400 hover:bg-green-500 text-white w-14 h-14 rounded-full shadow-lg p-0"
+            style={{ minWidth: 0 }}
+          >
+            <Add className="w-6 h-6" />
+          </button>
+        </Link>
+      </div>
     </div>
   );
 }
