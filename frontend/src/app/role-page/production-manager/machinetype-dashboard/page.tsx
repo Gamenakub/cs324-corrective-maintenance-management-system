@@ -71,7 +71,7 @@ export default function MachineTypeDashboard() {
 
       {/* Floating Action Button */}
       <div className="fixed bottom-8 right-8">
-        <Link href="/role-page/production-manager/manage-machine-types">
+        <Link href="/role-page/production-manager/manage-machinetype">
           <button
             className="flex items-center justify-center bg-green-400 hover:bg-green-500 text-white w-14 h-14 rounded-full shadow-lg p-0"
             style={{ minWidth: 0 }}

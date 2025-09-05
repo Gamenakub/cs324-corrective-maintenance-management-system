@@ -4,44 +4,31 @@ import { Button } from "../../../components/ui/button";
 import { Add } from "@mui/icons-material/";
 import Link from "next/link";
 
-type Request = {
-  id: number;
-  machineId: string;
+type Machine = {
+  serialNo: string;
+  name: string;
+  type: string;
   description: string;
-  requestedBy: string;
-  deadline: string;
-  status: "Scheduled" | "In Progress" | "Completed";
+  status: "Operational" | "In Maintenance" | "Out of Service";
 };
 
-export default function Dashboard() {
-  const [requests, setRequests] = useState<Request[]>([]);
-  const [loading, setLoading] = useState(true);
+// Mock data
+const mockMachines: Machine[] = [
+  { serialNo: "M-001", name: "Injection Molder 1", type: "Injection Molder", description: "Hydraulic system", status: "Operational" },
+  { serialNo: "M-002", name: "Assembly Line 1", type: "Assembly Line", description: "Conveyor belt motor issue", status: "In Maintenance" },
+  { serialNo: "M-003", name: "Packaging Machine 2", type: "Packaging Machine", description: "Sensor calibration", status: "Operational" },
+  { serialNo: "M-004", name: "Cutting Machine 1", type: "Cutting Machine", description: "Blade replacement needed", status: "Out of Service" },
+];
+
+export default function MachineDashboard() {
+  const [machines, setMachines] = useState<Machine[]>([]);
 
   useEffect(() => {
-    const fetchRequests = async () => {
-      try {
-        const res = await fetch(`${process.env.API_URL}/maintenance-request`, {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-        });
-
-        if (!res.ok) throw new Error("Failed to fetch requests");
-
-        const data = await res.json();
-        setRequests(data || []);
-      } catch (err) {
-        console.error("Error fetching requests:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchRequests();
+    setTimeout(() => setMachines(mockMachines), 300);
   }, []);
 
-  const countByStatus = (status: Request["status"]) =>
-    requests.filter((r) => r.status === status).length;
+  const countByStatus = (status: Machine["status"]) =>
+    machines.filter((m) => m.status === status).length;
 
   return (
     <div className="min-h-screen flex relative">
@@ -57,67 +44,61 @@ export default function Dashboard() {
         {/* Summary cards */}
         <div className="grid grid-cols-3 gap-4 mb-4 px-4 pt-4">
           <div className="bg-blue-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Requests</h3>
-            <p className="text-2xl font-bold">{requests.length}</p>
+            <h3 className="text-sm text-gray-500">Total Machines</h3>
+            <p className="text-2xl font-bold">{machines.length}</p>
           </div>
           <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Pending</h3>
-            <p className="text-2xl font-bold">{countByStatus("In Progress")}</p>
+            <h3 className="text-sm text-gray-500">In Maintenance</h3>
+            <p className="text-2xl font-bold">{countByStatus("In Maintenance")}</p>
           </div>
           <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Complete</h3>
-            <p className="text-2xl font-bold">{countByStatus("Completed")}</p>
+            <h3 className="text-sm text-gray-500">Operational</h3>
+            <p className="text-2xl font-bold">{countByStatus("Operational")}</p>
           </div>
         </div>
 
         {/* Table */}
-        <div className="overflow-auto border rounded-lg mr-4 ml-4">
-          {loading ? (
-            <p className="p-4 text-center text-gray-500">Loading...</p>
-          ) : (
-            <table className="min-w-full text-sm">
-              <thead className="bg-gray-100 text-gray-700">
-                <tr>
-                  <th className="text-left p-3 font-semibold">ID</th>
-                  <th className="text-left p-3 font-semibold">Machine</th>
-                  <th className="text-left p-3 font-semibold">Description</th>
-                  <th className="text-left p-3 font-semibold">Requested By</th>
-                  <th className="text-left p-3 font-semibold">Deadline</th>
-                  <th className="text-left p-3 font-semibold">Status</th>
-                  <th className="text-left p-3 font-semibold">Actions</th>
+        <div className="overflow-auto border rounded-lg mr-4 ml-4 mt-4">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-100 text-gray-700">
+              <tr>
+                <th className="text-left p-3 font-semibold">Serial No</th>
+                <th className="text-left p-3 font-semibold">Machine Name</th>
+                <th className="text-left p-3 font-semibold">Type</th>
+                <th className="text-left p-3 font-semibold">Description</th>
+                <th className="text-left p-3 font-semibold">Status</th>
+                <th className="text-left p-3 font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {machines.map((m) => (
+                <tr key={m.serialNo} className="border-t">
+                  <td className="p-3">{m.serialNo}</td>
+                  <td className="p-3">{m.name}</td>
+                  <td className="p-3">{m.type}</td>
+                  <td className="p-3">{m.description}</td>
+                  <td className="p-3">
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-medium ${
+                        m.status === "Operational"
+                          ? "bg-green-100 text-green-600"
+                          : m.status === "In Maintenance"
+                          ? "bg-yellow-100 text-yellow-700"
+                          : "bg-red-100 text-red-600"
+                      }`}
+                    >
+                      {m.status}
+                    </span>
+                  </td>
+                  <td className="p-3">
+                    <Link href={`/role-page/production-manager/machine-detail?serialNo=${m.serialNo}`}>
+                      <Button className="text-white bg-blue-400 hover:bg-blue-500">ดูรายละเอียด</Button>
+                    </Link>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {requests.map((r) => (
-                  <tr key={r.id} className="border-t">
-                    <td className="p-3">{r.id}</td>
-                    <td className="p-3">{r.machineId}</td>
-                    <td className="p-3">{r.description}</td>
-                    <td className="p-3">{r.requestedBy}</td>
-                    <td className="p-3">{r.deadline}</td>
-                    <td className="p-3">
-                      <span
-                        className={`px-2 py-1 rounded text-xs font-medium ${
-                          r.status === "Scheduled"
-                            ? "bg-blue-100 text-blue-600"
-                            : r.status === "In Progress"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-green-100 text-green-600"
-                        }`}
-                      >
-                        {r.status}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      <Link href={`/role-page/production-manager/request-detail?requestId=${r.id}`}>
-                        <Button className="text-white bg-blue-400 hover:bg-blue-500">ดูรายละเอียด</Button>
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+              ))}
+            </tbody>
+          </table>
         </div>
       </main>
 

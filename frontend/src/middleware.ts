@@ -9,7 +9,7 @@ const roleConfigs: Record<string, { role: string; root: string; default: string 
   'maintenance-technician': {
     role: 'MT',
     root: '/role-page/maintenance-technician',
-    default: '/role-page/maintenance-technician',
+    default: '/role-page/maintenance-technician/task-dashboard',
   },
   'production-manager': {
     role: 'PM',

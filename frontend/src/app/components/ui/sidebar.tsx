@@ -74,15 +74,17 @@ type Role = 'PM' | 'MT' | 'MM' | 'ST';
 const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: string }[]> = {
   PM: [
     { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager/request-dashboard' },
+    { label: 'รายการเครื่องจักร', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager/machine-dashboard' },
+    { label: 'ประเภทเครื่องจักร', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager/machinetype-dashboard' },
   ],
   MT: [
-    { label: 'งานซ่อมบำรุง', icon: <Build fontSize="small" />, href: '/my-tasks' },
+    { label: 'งานซ่อมบำรุง', icon: <Build fontSize="small" />, href: '/role-page/maintenance-technician/task-dashboard' },
   ],
   MM: [
-    { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/summary' },
-    { label: 'วางแผนซ่อมบำรุง', icon: <AssignmentOutlined fontSize="small" />, href: '/assignment' },
+    { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/maintenance-manager/request-dashboard' },
+    { label: 'รายการช่างซ่อมบำรุง', icon: <AssignmentOutlined fontSize="small" />, href: '/role-page/maintenance-manager/technician-dashboard' },
   ],
   ST: [
-    { label: 'จัดการคลัง', icon: <Inventory2Outlined fontSize="small" />, href: '/inventory' },
+    { label: 'รายการอะไหล่', icon: <Inventory2Outlined fontSize="small" />, href: '/role-page/storage/part-dashboard' },
   ],
 };
