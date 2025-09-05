@@ -4,7 +4,6 @@ import {
   DefaultValuePipe,
   Delete,
   Get,
-  Param,
   ParseIntPipe,
   Patch,
   Post,
@@ -27,8 +26,8 @@ export class MachineController {
     return this.service.list(q, page!, pageSize!);
   }
 
-  @Get(':serialNo')
-  async get(@Param('serialNo') serialNo: string) {
+  @Get('detail')
+  async get(@Query('serialNo') serialNo: string) {
     return this.service.get(serialNo);
   }
 
@@ -37,16 +36,16 @@ export class MachineController {
     return this.service.create(dto);
   }
 
-  @Patch(':serialNo')
+  @Patch()
   async update(
-    @Param('serialNo') serialNo: string,
+    @Query('serialNo') serialNo: string,
     @Body() dto: UpdateMachineDto,
   ) {
     return this.service.update(serialNo, dto);
   }
 
-  @Delete(':serialNo')
-  async remove(@Param('serialNo') serialNo: string) {
+  @Delete()
+  async remove(@Query('serialNo') serialNo: string) {
     return this.service.remove(serialNo);
   }
 }

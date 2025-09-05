@@ -14,23 +14,28 @@ datasource db {
 }
 
 model User {
-  id       Int     @id @default(autoincrement())
+  user_id       Int     @id @default(autoincrement())
   email    String  @unique
   username String  @unique
   password String
   role String
-  profile_path   String?
   signature_path String?
   status        String   @default("active")
+
+  repairRequests   RepairRequest[] @relation("Requester")
+  assignedTasks    RepairTask[]    @relation("Technician")
 }
 
-model Request {
-  id             Int            @id @default(autoincrement())
+model RepairRequest {
+  repair_request_id             Int            @id @default(autoincrement())
   machine_id      String
   description    String
   requested_by    Int
   deadline       DateTime
   status         String            @default("pending")
+  
+  requester   User        @relation("Requester", fields: [requested_by], references: [user_id])
+  repairTasks RepairTask[]
 }
 
 model Machine {
@@ -54,4 +59,17 @@ model SparePart {
   quantity       Int
   available      Int
   status         String       @default("active")
+}
+
+model RepairTask {
+  task_no          Int       @id @default(autoincrement())
+  repair_request_id Int
+  technician_id     Int?
+  task_status       String
+  description       String?
+  start_time        DateTime
+  end_time          DateTime?
+
+  repairRequest RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id])
+  technician    User?          @relation("Technician", fields: [technician_id], references: [user_id])
 }

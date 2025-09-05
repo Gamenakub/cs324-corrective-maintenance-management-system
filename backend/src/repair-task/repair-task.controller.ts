@@ -1,0 +1,55 @@
+// src/repair-task/repair-task.controller.ts
+import {
+  Controller,
+  Post,
+  Body,
+  Patch,
+  Get,
+  Query,
+  Request,
+} from '@nestjs/common';
+import { RepairTaskService } from './repair-task.service';
+import { CreateRepairTasksDto } from './dto/create-repair-task.dto';
+import { AcceptTaskDto } from './dto/accept-task.dto';
+import { UpdateRepairTaskDto } from './dto/update-repair-task.dto';
+import { Roles } from '../auth/decorators/role.decorator';
+import { Role } from '../auth/enums/roles.enum';
+
+@Controller('repair-tasks')
+export class RepairTaskController {
+  constructor(private readonly service: RepairTaskService) {}
+
+  @Roles(Role.MaintenanceManager)
+  @Post('assign')
+  assign(@Body() dto: CreateRepairTasksDto, @Request() req) {
+    const managerUserId = req.user['user_id'];
+    return this.service.assign(dto, managerUserId);
+  }
+
+  @Roles(Role.MaintenanceTech)
+  @Patch('accept')
+  accept(@Body() dto: AcceptTaskDto, @Request() req) {
+    const technicianUserId = req.user['user_id'];
+    return this.service.acceptTask(dto, technicianUserId);
+  }
+
+  @Roles(Role.MaintenanceTech)
+  @Patch('status')
+  updateStatus(@Body() dto: UpdateRepairTaskDto, @Request() req) {
+    const actorUserId = req.user['user_id'];
+    return this.service.updateStatus(dto, actorUserId);
+  }
+
+  @Roles(Role.MaintenanceManager)
+  @Get('by-request')
+  listByRequest(@Query('requestId') requestId: string) {
+    return this.service.listByRequest(Number(requestId));
+  }
+
+  @Roles(Role.MaintenanceTech)
+  @Get('my-task')
+  myTasks(@Query('status') status: string | undefined, @Request() req) {
+    const technicianUserId = req.user['user_id'];
+    return this.service.myTasks(technicianUserId, status);
+  }
+}

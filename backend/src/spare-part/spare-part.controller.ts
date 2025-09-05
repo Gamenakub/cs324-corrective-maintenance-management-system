@@ -4,7 +4,6 @@ import {
   DefaultValuePipe,
   Delete,
   Get,
-  Param,
   ParseIntPipe,
   Patch,
   Post,
@@ -27,8 +26,8 @@ export class SparePartController {
     return this.service.list(query, page!, pageSize!);
   }
 
-  @Get(':part_id')
-  async get(@Param('part_id', ParseIntPipe) part_id: number) {
+  @Get('detail')
+  async get(@Query('part_id', ParseIntPipe) part_id: number) {
     return this.service.get(part_id);
   }
 
@@ -37,16 +36,16 @@ export class SparePartController {
     return this.service.create(dto);
   }
 
-  @Patch(':part_id')
+  @Patch()
   async update(
-    @Param('part_id', ParseIntPipe) part_id: number,
+    @Query('part_id', ParseIntPipe) part_id: number,
     @Body() dto: UpdateSparePartDto,
   ) {
     return this.service.update(part_id, dto);
   }
 
-  @Delete(':part_id')
-  async remove(@Param('part_id', ParseIntPipe) part_id: number) {
+  @Delete()
+  async remove(@Query('part_id', ParseIntPipe) part_id: number) {
     return this.service.remove(part_id);
   }
 }

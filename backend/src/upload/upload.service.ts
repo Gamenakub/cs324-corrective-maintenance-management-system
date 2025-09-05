@@ -15,7 +15,7 @@ export class UploadService {
 
   async saveSignaturePath(userId: number, filename: string) {
     const updated = await this.prisma.user.update({
-      where: { id: userId },
+      where: { user_id: userId },
       data: { signature_path: filename },
     });
     return `/uploads/${updated.signature_path}`;

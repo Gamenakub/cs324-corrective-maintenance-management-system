@@ -35,7 +35,7 @@ export class MaintenanceTechnicianService {
         where,
         skip: (page - 1) * pageSize,
         take: pageSize,
-        orderBy: { id: 'desc' },
+        orderBy: { user_id: 'desc' },
       }),
       this.prisma.user.count({ where }),
     ]);
@@ -48,9 +48,9 @@ export class MaintenanceTechnicianService {
     };
   }
 
-  async get(id: number) {
+  async get(user_id: number) {
     const user = await this.prisma.user.findUnique({
-      where: { id },
+      where: { user_id },
     });
     if (!user || user.role !== 'MT') {
       throw new NotFoundException('Technician not found');
@@ -79,8 +79,8 @@ export class MaintenanceTechnicianService {
     }
   }
 
-  async update(id: number, dto: UpdateTechnicianDto) {
-    const existing = await this.prisma.user.findUnique({ where: { id } });
+  async update(user_id: number, dto: UpdateTechnicianDto) {
+    const existing = await this.prisma.user.findUnique({ where: { user_id } });
     if (!existing || existing.role !== 'MT') {
       throw new NotFoundException('Technician not found');
     }
@@ -92,7 +92,7 @@ export class MaintenanceTechnicianService {
 
     try {
       const user = await this.prisma.user.update({
-        where: { id },
+        where: { user_id },
         data: {
           email: dto.email ?? undefined,
           username: dto.username ?? undefined,
@@ -110,14 +110,14 @@ export class MaintenanceTechnicianService {
     }
   }
 
-async remove(id: number) {
-  const existing = await this.prisma.user.findUnique({ where: { id } });
+async remove(user_id: number) {
+  const existing = await this.prisma.user.findUnique({ where: { user_id } });
   if (!existing || existing.role !== 'MT') {
     throw new NotFoundException('Technician not found');
   }
 
   const user = await this.prisma.user.update({
-    where: { id },
+    where: { user_id },
     data: { status: 'inactive' },
   });
 

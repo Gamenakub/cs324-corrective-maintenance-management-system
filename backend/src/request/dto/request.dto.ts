@@ -34,7 +34,7 @@ export class CreateMaintenanceRequestsDto {
 
 export class CreateMaintenanceRequestsResponseDto {
   items!: Array<{
-    id: string | number;
+    repair_request_id: string | number;
     machine_id: string;
     description: string;
     requested_by: number;

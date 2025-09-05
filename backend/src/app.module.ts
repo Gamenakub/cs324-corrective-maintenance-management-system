@@ -21,9 +21,12 @@ import { MachineTypeModule } from './machine-type/machine-type.module';
 import { SparePartController } from './spare-part/spare-part.controller';
 import { SparePartService } from './spare-part/spare-part.service';
 import { SparePartModule } from './spare-part/spare-part.module';
+import { RepairTaskController } from './repair-task/repair-task.controller';
+import { RepairTaskService } from './repair-task/repair-task.service';
+import { RepairTaskModule } from './repair-task/repair-task.module';
 @Module({
-  imports: [UserModule, AuthModule, UploadModule, PrismaModule, RequestModule, MaintenanceTechnicianModule, MachineModule, MachineTypeModule, SparePartModule],
-  controllers: [AppController, UploadController, RequestController, MachineController, MachineTypeController, SparePartController],
-  providers: [AppService, UploadService, PrismaService, RequestService, MachineService, MachineTypeService, SparePartService],
+  imports: [UserModule, AuthModule, UploadModule, PrismaModule, RequestModule, MaintenanceTechnicianModule, MachineModule, MachineTypeModule, SparePartModule, RepairTaskModule],
+  controllers: [AppController, UploadController, RequestController, MachineController, MachineTypeController, SparePartController, RepairTaskController],
+  providers: [AppService, UploadService, PrismaService, RequestService, MachineService, MachineTypeService, SparePartService, RepairTaskService],
 })
 export class AppModule {}

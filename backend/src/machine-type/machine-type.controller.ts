@@ -3,7 +3,6 @@ import {
   Controller,
   Delete,
   Get,
-  Param,
   Patch,
   Post,
   Query,
@@ -21,8 +20,8 @@ export class MachineTypeController {
     return this.service.list(q);
   }
 
-  @Get(':machine_type')
-  async get(@Param('machine_type') machine_type: string) {
+  @Get('detail')
+  async get(@Query('machine_type') machine_type: string) {
     return this.service.get(machine_type);
   }
 
@@ -31,16 +30,16 @@ export class MachineTypeController {
     return this.service.create(dto);
   }
 
-  @Patch(':machine_type')
+  @Patch()
   async update(
-    @Param('machine_type') machine_type: string,
+    @Query('machine_type') machine_type: string,
     @Body() dto: UpdateMachineTypeDto,
   ) {
     return this.service.update(machine_type, dto);
   }
 
-  @Delete(':machine_type')
-  async remove(@Param('machine_type') machine_type: string) {
+  @Delete()
+  async remove(@Query('machine_type') machine_type: string) {
     return this.service.remove(machine_type);
   }
 }

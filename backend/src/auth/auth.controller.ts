@@ -6,7 +6,6 @@ import {
   HttpStatus,
   Post,
   Request,
-  UseGuards,
   Res,
 } from '@nestjs/common';
 import { Response } from 'express';
