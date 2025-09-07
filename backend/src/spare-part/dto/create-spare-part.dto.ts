@@ -6,7 +6,7 @@ export class CreateSparePartDto {
 
   @IsInt()
   @Min(1)
-  unit: number;
+  unit: string;
 
   @IsInt()
   @Min(0)

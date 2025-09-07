@@ -22,6 +22,10 @@ export class RequestItemDto {
   @IsInt()
   @Type(() => Number)
   requested_by!: number;
+
+  @IsInt()
+  @Type(() => Number)
+  requested_to!: number;
 }
 
 export class CreateMaintenanceRequestsDto {

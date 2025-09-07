@@ -13,6 +13,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// User
 model User {
   user_id       Int     @id @default(autoincrement())
   email    String  @unique
@@ -23,21 +24,51 @@ model User {
   status        String   @default("active")
 
   repairRequests   RepairRequest[] @relation("Requester")
+  receivedRequests RepairRequest[] @relation("Receiver")
   assignedTasks    RepairTask[]    @relation("Technician")
+
+  sparePartRequestsRequested SparePartRequest[] @relation("SparePartReqRequester")
+  sparePartRequestsApproved  SparePartRequest[] @relation("SparePartReqApprover")
+
+  purchaseRequestsRequested  PurchaseRequest[]  @relation("PurchaseReqRequester")
+  purchaseRequestsApproved   PurchaseRequest[]  @relation("PurchaseReqApprover")
 }
 
+// Repair
 model RepairRequest {
   repair_request_id             Int            @id @default(autoincrement())
   machine_id      String
   description    String
   requested_by    Int
+  requested_to    Int
   deadline       DateTime
   status         String            @default("pending")
   
   requester   User        @relation("Requester", fields: [requested_by], references: [user_id])
+  receiver    User   @relation("Receiver", fields: [requested_to], references: [user_id])
+  
   repairTasks RepairTask[]
+  sparePartRequests SparePartRequest[]
+  purchaseRequests  PurchaseRequest[]
 }
 
+model RepairTask {
+  task_no          Int       @id @default(autoincrement())
+  repair_request_id Int
+  technician_id     Int?
+  task_status       String
+  description       String?
+  start_time        DateTime
+  end_time          DateTime?
+
+  repairRequest RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id])
+  technician    User?          @relation("Technician", fields: [technician_id], references: [user_id])
+
+  sparePartRequests SparePartRequest[]
+  purchaseRequests  PurchaseRequest[]
+}
+
+// Machine
 model Machine {
   serial_no      String    @id
   name          String
@@ -52,24 +83,72 @@ model MachineType {
   status            String    @default("active")
 }
 
+// Spare Part
 model SparePart {
   part_id        Int          @id @default(autoincrement())
   part_name      String
-  unit           Int
-  quantity       Int
-  available      Int
+  unit           String
+  quantity       Int          @default(0)
+  available      Int          @default(0)
   status         String       @default("active")
+  
+  sparePartRequestLists SparePartRequestList[]
+  purchaseRequestLists  PurchaseRequestList[]
 }
 
-model RepairTask {
-  task_no          Int       @id @default(autoincrement())
-  repair_request_id Int
-  technician_id     Int?
-  task_status       String
-  description       String?
-  start_time        DateTime
-  end_time          DateTime?
+model SparePartRequest {
+  spare_part_request_id Int       @id @default(autoincrement())
+  request_date          DateTime  @default(now())
+  status                String    @default("new")
+  requested_by          Int
+  approved_by           Int?
+  task_no               Int
+  repair_request_id     Int
 
+  requester     User         @relation("SparePartReqRequester", fields: [requested_by], references: [user_id])
+  approver      User?        @relation("SparePartReqApprover",  fields: [approved_by],  references: [user_id])
+  task          RepairTask   @relation(fields: [task_no], references: [task_no])
   repairRequest RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id])
-  technician    User?          @relation("Technician", fields: [technician_id], references: [user_id])
+
+  items              SparePartRequestList[]
+  purchaseRequests   PurchaseRequest[]
+}
+
+model SparePartRequestList {
+  id                    Int    @id @default(autoincrement())
+  spare_part_request_id Int
+  part_id               Int
+  quantity              Int
+
+  part             SparePart @relation(fields: [part_id], references: [part_id])
+  request          SparePartRequest @relation(fields: [spare_part_request_id], references: [spare_part_request_id])
+}
+
+model PurchaseRequest {
+  purchase_request_id  Int      @id @default(autoincrement())
+  requested_by         Int
+  request_date         DateTime @default(now())
+  status               String   @default("new")
+  approved_by          Int?
+  task_no              Int
+  repair_request_id    Int
+  spare_part_request_id Int
+
+  requester       User          @relation("PurchaseReqRequester", fields: [requested_by], references: [user_id])
+  approver        User?         @relation("PurchaseReqApprover",  fields: [approved_by],  references: [user_id])
+  task            RepairTask    @relation(fields: [task_no], references: [task_no])
+  repairRequest   RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id])
+  
+  sparePartRequest SparePartRequest @relation(fields: [spare_part_request_id], references: [spare_part_request_id])
+  items            PurchaseRequestList[]
+}
+
+model PurchaseRequestList {
+  id             Int @id @default(autoincrement())
+  purchase_req_id Int
+  part_id         Int
+  quantity        Int
+
+  purchaseRequest PurchaseRequest @relation(fields: [purchase_req_id], references: [purchase_request_id])
+  part            SparePart       @relation(fields: [part_id], references: [part_id])
 }
