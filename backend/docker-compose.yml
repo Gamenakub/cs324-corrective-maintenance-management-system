@@ -22,6 +22,8 @@ services:
     environment:
       MARIADB_ROOT_PASSWORD: password
       MARIADB_DATABASE: mydb
+    ports:
+      - "3306:3306"
 
     volumes:
       - mariadbdata:/var/lib/mysql

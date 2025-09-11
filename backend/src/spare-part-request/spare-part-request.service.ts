@@ -4,6 +4,7 @@ import { CreateSparePartRequestDto, DecideSparePartRequestDto } from './dto/crea
 import { SparePartRequestStatus } from './enums/spare-part-request-status.enum';
 import { RepairTaskStatus } from '../repair-task/enums/repair-task-status.enum';
 import { ReceiveSparePartRequestDto } from './dto/receive-spare-part.dto';
+import { PurchaseRequestStatus } from 'src/purchase-request/enums/purchase-request.enum';
 
 
 @Injectable()
@@ -23,7 +24,7 @@ export class SparePartRequestService {
     if (task.technician_id !== technicianUserId) {
       throw new ForbiddenException('You do not have permission for this task');
     }
-    if (task.task_status !== 'IN_PROGRESS') {
+    if (task.task_status !== RepairTaskStatus.IN_PROGRESS) {
       throw new BadRequestException('You can not request spare part for this task now');
     }
 
@@ -72,7 +73,7 @@ export class SparePartRequestService {
         const pr = await ts.purchaseRequest.create({
           data: {
             requested_by: technicianUserId,
-            status: 'in progress',
+            status: PurchaseRequestStatus.WAITING_FOR_APPROVE,
             task_no: dto.task_no,
             repair_request_id: dto.repair_request_id,
             spare_part_request_id: spr.spare_part_request_id,
@@ -130,11 +131,14 @@ export class SparePartRequestService {
     });
   }
 
-  // คลังปฏิเสธใบขอเบิก
   async reject(dto: DecideSparePartRequestDto, storageUserId: number) {
     return this.prisma.sparePartRequest.update({
       where: { spare_part_request_id: dto.spare_part_request_id },
-      data: { status: SparePartRequestStatus.REJECT, approved_by: storageUserId },
+      data: {
+        status: SparePartRequestStatus.REJECT,
+        approved_by: storageUserId,
+        reject_reason: dto.reject_reason ?? null,
+      },
     });
   }
 
@@ -173,7 +177,7 @@ async receive(dto: ReceiveSparePartRequestDto, technicianUserId: number) {
       throw new ForbiddenException('Only the requester technician can receive parts');
     }
 
-    if (spr.status !== 'approved') {
+    if (spr.status !== SparePartRequestStatus.APPROVE) {
       throw new BadRequestException('Request must be approved by storage before receiving');
     }
 

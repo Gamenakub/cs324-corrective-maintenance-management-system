@@ -1,4 +1,4 @@
-import { IsArray, IsInt, Min, ValidateNested, IsBoolean, IsOptional } from 'class-validator';
+import { IsArray, IsInt, Min, ValidateNested, IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
 import { Type } from 'class-transformer';
 
 class ItemDto {
@@ -18,4 +18,9 @@ export class CreateSparePartRequestDto {
 
 export class DecideSparePartRequestDto {
   @IsInt() spare_part_request_id: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reject_reason?: string;
 }

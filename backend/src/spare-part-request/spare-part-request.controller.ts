@@ -16,14 +16,14 @@ export class SparePartRequestController {
     return this.service.create(dto, userId);
   }
 
-  @Roles(Role.Storage)
+  @Roles(Role.MaintenanceManager)
   @Patch('approve')
   approve(@Body() dto: DecideSparePartRequestDto, @Req() req: Request) {
     const userId = (req.user as any).user_id;
     return this.service.approve(dto, userId);
   }
 
-  @Roles(Role.Storage)
+  @Roles(Role.MaintenanceManager)
   @Patch('reject')
   reject(@Body() dto: DecideSparePartRequestDto, @Req() req: Request) {
     const userId = (req.user as any).user_id;

@@ -27,9 +27,12 @@ import { RepairTaskModule } from './repair-task/repair-task.module';
 import { SparePartRequestController } from './spare-part-request/spare-part-request.controller';
 import { SparePartRequestService } from './spare-part-request/spare-part-request.service';
 import { SparePartRequestModule } from './spare-part-request/spare-part-request.module';
+import { PurchaseRequestController } from './purchase-request/purchase-request.controller';
+import { PurchaseRequestService } from './purchase-request/purchase-request.service';
+import { PurchaseRequestModule } from './purchase-request/purchase-request.module';
 @Module({
-  imports: [UserModule, AuthModule, UploadModule, PrismaModule, RequestModule, MaintenanceTechnicianModule, MachineModule, MachineTypeModule, SparePartModule, RepairTaskModule, SparePartRequestModule],
-  controllers: [AppController, UploadController, RequestController, MachineController, MachineTypeController, SparePartController, RepairTaskController, SparePartRequestController],
-  providers: [AppService, UploadService, PrismaService, RequestService, MachineService, MachineTypeService, SparePartService, RepairTaskService, SparePartRequestService],
+  imports: [UserModule, AuthModule, UploadModule, PrismaModule, RequestModule, MaintenanceTechnicianModule, MachineModule, MachineTypeModule, SparePartModule, RepairTaskModule, SparePartRequestModule, PurchaseRequestModule],
+  controllers: [AppController, UploadController, RequestController, MachineController, MachineTypeController, SparePartController, RepairTaskController, SparePartRequestController, PurchaseRequestController],
+  providers: [AppService, UploadService, PrismaService, RequestService, MachineService, MachineTypeService, SparePartService, RepairTaskService, SparePartRequestService, PurchaseRequestService],
 })
 export class AppModule {}

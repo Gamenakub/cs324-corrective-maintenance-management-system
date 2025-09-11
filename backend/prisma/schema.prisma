@@ -104,6 +104,7 @@ model SparePartRequest {
   approved_by           Int?
   task_no               Int
   repair_request_id     Int
+  reject_reason         String?
 
   requester     User         @relation("SparePartReqRequester", fields: [requested_by], references: [user_id])
   approver      User?        @relation("SparePartReqApprover",  fields: [approved_by],  references: [user_id])
@@ -133,6 +134,8 @@ model PurchaseRequest {
   task_no              Int
   repair_request_id    Int
   spare_part_request_id Int
+  comment               String?
+  reject_reason         String?
 
   requester       User          @relation("PurchaseReqRequester", fields: [requested_by], references: [user_id])
   approver        User?         @relation("PurchaseReqApprover",  fields: [approved_by],  references: [user_id])
