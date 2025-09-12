@@ -1,85 +1,97 @@
 'use client';
 
-import { Button } from '@/app/components/ui/button';
-import { PrintOutlined } from '@mui/icons-material';
-import { useSearchParams } from 'next/navigation';
-import router from 'next/router';
+import { RequestDetail, statusMap } from "../../../components/ui/requestdetail";
 
-const machines = [
-  { id: 'm1', name: 'เครื่องจักร A' },
-  { id: 'm2', name: 'เครื่องจักร B' },
-  { id: 'm3', name: 'เครื่องจักร C' },
+const technicians = [
+  { id: 1, name: "นาย ก ช่างไฟ" },
+  { id: 2, name: "นางสาว ข ช่างเครื่อง" },
+  { id: 3, name: "นาย ค ช่างเชื่อม" },
 ];
 
-export default function RepairDetailPage() {
-  const searchParams = useSearchParams();
-  const requestId = searchParams.get("requestId");
+const dummyRequests = [
+  {
+    id: 1,
+    requestedBy: "Emily Carter",
+    status: 0, // New
+    machines: [
+      { machineId: "MCH-001", description: "Routine maintenance check", deadline: "2024-03-15T10:00:00Z" },
+      { machineId: "MCH-002", description: "Lubricate conveyor belt", deadline: "2024-03-16T14:00:00Z" },
+    ],
+  },
+  {
+    id: 2,
+    requestedBy: "David Lee",
+    status: 1, // Accepted
+    machines: [
+      { machineId: "MCH-003", description: "Replace broken belt", deadline: "2024-03-12T09:00:00Z" },
+      { machineId: "MCH-004", description: "Check motor alignment", deadline: "2024-03-12T15:00:00Z" },
+    ],
+  },
+  {
+    id: 3,
+    requestedBy: "Sophia Clark",
+    status: 2, // Assigned
+    machines: [
+      { machineId: "MCH-005", description: "Calibrate sensor", deadline: "2024-03-10T11:00:00Z" },
+      { machineId: "MCH-006", description: "Clean machine parts", deadline: "2024-03-10T14:00:00Z" },
+    ],
+  },
+  {
+    id: 4,
+    requestedBy: "Michael Brown",
+    status: 3, // In Progress
+    machines: [
+      { machineId: "MCH-007", description: "Fix hydraulic leak", deadline: "2024-03-18T10:00:00Z" },
+      { machineId: "MCH-008", description: "Replace worn gears", deadline: "2024-03-18T15:00:00Z" },
+    ],
+  },
+  {
+    id: 5,
+    requestedBy: "Olivia Davis",
+    status: 4, // Waiting for Approve
+    machines: [
+      { machineId: "MCH-009", description: "Upgrade firmware", deadline: "2024-03-20T09:00:00Z" },
+      { machineId: "MCH-010", description: "Check sensor accuracy", deadline: "2024-03-20T13:00:00Z" },
+    ],
+  },
+  {
+    id: 6,
+    requestedBy: "James Wilson",
+    status: 5, // Rework
+    machines: [
+      { machineId: "MCH-011", description: "Redo welding alignment", deadline: "2024-03-22T10:00:00Z" },
+      { machineId: "MCH-012", description: "Inspect weld quality", deadline: "2024-03-22T14:00:00Z" },
+    ],
+  },
+  {
+    id: 7,
+    requestedBy: "Emma Johnson",
+    status: 6, // Complete
+    machines: [
+      { machineId: "MCH-013", description: "Final inspection", deadline: "2024-03-25T09:00:00Z" },
+      { machineId: "MCH-014", description: "Clean and lubricate", deadline: "2024-03-25T12:00:00Z" },
+    ],
+  },
+];
 
-  // ดึงค่าที่ส่งมาจากหน้า NewRequestPage (ผ่าน query string)
-  const machineId = searchParams.get('machine') || '';
-  const description = searchParams.get('description') || '';
-  const deadline = searchParams.get('deadline') || '';
-
-  const machineName = machines.find((m) => m.id === machineId)?.name || '-';
-
-  const goToRequisitionForm = () => {
-    window.open(
-    `/form/requisition-form`,"_blank"
-  );
-  };
-
-  const goToPurchaseOrder = () => {
-    window.open(`/form/purchase-order`,"_blank");
-  };
-
-  const goToMaintenanceReport = () => {
-    window.open(`/form/maintenance-report`,"_blank");
-  };
-
+export default function Page() {
   return (
-    <div className="min-h-screen bg-gray-100">
-        {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4 px-4 bg-white shadow-sm">
-            <div className="flex justify-between items-center">
-            <div>
-                <h1 className="text-4xl font-bold">หัวหน้าฝ่ายผลิต
-                  <span className="pt-1 ml-2 text-4xl font-normal">/ รายละเอียดคำขอการซ่อมบำรุง REQ-{String(requestId).padStart(3, '0')}</span>
-                </h1>
-            </div>
-            </div>
-        </div>
-      <div className="max-w-3xl mx-auto bg-white shadow rounded-lg py-4 px-4 mt-4">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-3xl font-bold">คำขอการซ่อมบำรุงส่วนที่ 1</h1>
-          <Button onClick={goToRequisitionForm} className="flex items-center bg-white gap-1 h-10 px-4 hover:bg-green-200 text-black font-medium">
-            <PrintOutlined className="w-4 h-4 text-black ml-2" />
-          </Button>
-          <Button onClick={goToPurchaseOrder} className="flex items-center bg-white gap-1 h-10 px-4 hover:bg-green-200 text-black font-medium">
-            <PrintOutlined className="w-4 h-4 text-black ml-2" />
-          </Button>
-          <Button onClick={goToMaintenanceReport} className="flex items-center bg-white gap-1 h-10 px-4 hover:bg-green-200 text-black font-medium">
-            <PrintOutlined className="w-4 h-4 text-black ml-2" />
-          </Button> 
-        </div>
+    <div className="min-h-screen bg-gray-100 ">
+      {/* Header */}
+      <div className="sticky top-0 z-10 pb-4 pt-4 px-4 bg-white shadow-sm">
+        <h1 className="text-4xl font-bold">
+          หัวหน้าฝ่ายผลิต
+          <span className="pt-1 ml-2 text-4xl font-normal">
+            / รายละเอียดคำขอการซ่อมบำรุง
+          </span>
+        </h1>
+      </div>
 
-
-
-        <div className="border-b pb-3">
-          <p className="font-medium text-gray-700">เครื่องจักร</p>
-          <p className="text-lg">{machineName}</p>
-        </div>
-
-        <div className="border-b pb-3">
-          <p className="font-medium text-gray-700">รายละเอียด</p>
-          <p className="text-lg whitespace-pre-line">{description}</p>
-        </div>
-
-        <div>
-          <p className="font-medium text-gray-700">Deadline</p>
-          <p className="text-lg">
-            {deadline ? new Date(deadline).toLocaleString() : '-'}
-          </p>
-        </div>
+      {/* Request Details */}
+      <div className="mt-6 space-y-6">
+        {dummyRequests.map(req => (
+          <RequestDetail key={req.id} request={req} technicians={technicians} />
+        ))}
       </div>
     </div>
   );

@@ -30,7 +30,7 @@ export default function TechnicianDashboard() {
         <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
           <h1 className="text-4xl font-bold">
             หัวหน้าฝ่ายซ่อมบำรุง
-            <span className="pt-1 ml-2 text-4xl font-normal">/ รายชื่อช่างเทคนิค</span>
+            <span className="pt-1 ml-2 text-4xl font-normal">/ รายชื่อช่างซ่อมบำรุง</span>
           </h1>
         </div>
 

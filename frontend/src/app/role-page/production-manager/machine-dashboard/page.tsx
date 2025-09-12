@@ -91,7 +91,7 @@ export default function MachineDashboard() {
                     </span>
                   </td>
                   <td className="p-3">
-                    <Link href={`/role-page/production-manager/machine-detail?serialNo=${m.serialNo}`}>
+                    <Link href={`/role-page/production-manager/manage-machine?serialNo=${m.serialNo}`}>
                       <Button className="text-white bg-blue-400 hover:bg-blue-500">ดูรายละเอียด</Button>
                     </Link>
                   </td>

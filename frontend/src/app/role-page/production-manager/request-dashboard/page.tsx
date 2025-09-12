@@ -10,14 +10,89 @@ type Request = {
   description: string;
   requestedBy: string;
   deadline: string;
-  status: "Scheduled" | "In Progress" | "Completed";
+  status:
+    | "New"
+    | "Accepted"
+    | "Assigned"
+    | "In Progress"
+    | "Waiting for Approve"
+    | "Rework"
+    | "Complete";
 };
+
+// 🔹 Dummy data 7 statuses
+const mockRequests: Request[] = [
+  {
+    id: 1,
+    machineId: "MCH-001",
+    description: "Initial checkup",
+    requestedBy: "Emily Carter",
+    deadline: "2024-03-15",
+    status: "New",
+  },
+  {
+    id: 2,
+    machineId: "MCH-002",
+    description: "Replace broken belt",
+    requestedBy: "David Lee",
+    deadline: "2024-03-12",
+    status: "Accepted",
+  },
+  {
+    id: 3,
+    machineId: "MCH-003",
+    description: "Calibrate sensor",
+    requestedBy: "Sophia Clark",
+    deadline: "2024-03-10",
+    status: "Assigned",
+  },
+  {
+    id: 4,
+    machineId: "MCH-004",
+    description: "Fix hydraulic leak",
+    requestedBy: "Michael Brown",
+    deadline: "2024-03-18",
+    status: "In Progress",
+  },
+  {
+    id: 5,
+    machineId: "MCH-005",
+    description: "Upgrade firmware",
+    requestedBy: "Olivia Davis",
+    deadline: "2024-03-20",
+    status: "Waiting for Approve",
+  },
+  {
+    id: 6,
+    machineId: "MCH-006",
+    description: "Redo welding alignment",
+    requestedBy: "James Wilson",
+    deadline: "2024-03-22",
+    status: "Rework",
+  },
+  {
+    id: 7,
+    machineId: "MCH-007",
+    description: "Final inspection",
+    requestedBy: "Emma Johnson",
+    deadline: "2024-03-25",
+    status: "Complete",
+  },
+];
 
 export default function Dashboard() {
   const [requests, setRequests] = useState<Request[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // 🔹 ใช้ mockRequests แทนการ fetch API
+    setTimeout(() => {
+      setRequests(mockRequests);
+      setLoading(false);
+    }, 500);
+
+    /*
+    // ถ้าจะใช้ API จริง ค่อยเปิดอันนี้แทน
     const fetchRequests = async () => {
       try {
         const res = await fetch(`${process.env.API_URL}/maintenance-request`, {
@@ -38,6 +113,7 @@ export default function Dashboard() {
     };
 
     fetchRequests();
+    */
   }, []);
 
   const countByStatus = (status: Request["status"]) =>
@@ -61,12 +137,12 @@ export default function Dashboard() {
             <p className="text-2xl font-bold">{requests.length}</p>
           </div>
           <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Pending</h3>
+            <h3 className="text-sm text-gray-500">In Progress</h3>
             <p className="text-2xl font-bold">{countByStatus("In Progress")}</p>
           </div>
           <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Complete</h3>
-            <p className="text-2xl font-bold">{countByStatus("Completed")}</p>
+            <p className="text-2xl font-bold">{countByStatus("Complete")}</p>
           </div>
         </div>
 
@@ -97,20 +173,23 @@ export default function Dashboard() {
                     <td className="p-3">{r.deadline}</td>
                     <td className="p-3">
                       <span
-                        className={`px-2 py-1 rounded text-xs font-medium ${
-                          r.status === "Scheduled"
-                            ? "bg-blue-100 text-blue-600"
-                            : r.status === "In Progress"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : "bg-green-100 text-green-600"
-                        }`}
+                        className={`px-2 py-1 rounded text-xs font-medium
+                          ${r.status === "New" ? "bg-gray-100 text-gray-600" :
+                          r.status === "Accepted" ? "bg-blue-100 text-blue-600" :
+                          r.status === "Assigned" ? "bg-purple-100 text-purple-600" :
+                          r.status === "In Progress" ? "bg-yellow-100 text-yellow-700" :
+                          r.status === "Waiting for Approve" ? "bg-orange-100 text-orange-600" :
+                          r.status === "Rework" ? "bg-red-100 text-red-600" :
+                          "bg-green-100 text-green-600"}`}
                       >
                         {r.status}
                       </span>
                     </td>
                     <td className="p-3">
                       <Link href={`/role-page/production-manager/request-detail?requestId=${r.id}`}>
-                        <Button className="text-white bg-blue-400 hover:bg-blue-500">ดูรายละเอียด</Button>
+                        <Button className="text-white bg-blue-400 hover:bg-blue-500">
+                          ดูรายละเอียด
+                        </Button>
                       </Link>
                     </td>
                   </tr>
