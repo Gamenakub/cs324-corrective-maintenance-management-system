@@ -46,7 +46,7 @@ export class RepairTaskService {
             data: {
               repair_request_id: dto.repair_request_id,
               technician_id: it.technician_id,
-              task_status: 'ASSIGNED',
+              task_status: 'assigned',
               description: it.description ?? null,
               start_time: new Date(it.start_time ?? nowIso),
             },

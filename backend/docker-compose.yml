@@ -7,17 +7,46 @@ services:
     ports:
       - '3001:3000'
     environment:
-      DATABASE_URL: mysql://root:password@mysql:3306/mydb
+      DATABASE_URL: mysql://root:password@mariadb:3306/mydb
     depends_on:
-      - mysql
+      mariadb:
+        condition: service_healthy
     volumes:
       - ./uploads:/app/uploads
+    restart: unless-stopped
 
-  mysql:
-    image: mysql:8
-    container_name: mysql
-    ports:
-      - '3306:3306'
+  mariadb:
+    image: mariadb:10.11
+    container_name: mariadb
+    restart: unless-stopped
     environment:
+      MARIADB_ROOT_PASSWORD: password
+      MARIADB_DATABASE: mydb
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mariadbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ppassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
       MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: mydb
+      UPLOAD_LIMIT: 128M
+    ports:
+      - '8080:80'
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+volumes:
+  mariadbdata:

@@ -8,7 +8,7 @@ export class UpdateSparePartDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  unit?: number;
+  unit?: string;
 
   @IsOptional()
   @IsInt()
