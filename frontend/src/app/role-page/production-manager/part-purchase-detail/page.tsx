@@ -13,7 +13,7 @@ type PartRequest = {
   id: number;
   requestedBy: string;
   approvedBy?: string;
-  status: "New" | "Approved" | "Rejected" | "Done";
+  status: "New" | "Waiting for Approval" | "Approved" | "Rejected" | "Done";
   requestDate: string;
   taskNo: string;
   repairRequestId: string;
@@ -36,8 +36,22 @@ const mockPartRequests: PartRequest[] = [
       { id: "p2", name: "Belt", qty: 4 },
     ],
   },
-  {
+    {
     id: 2,
+    requestedBy: "Emily Carter",
+    approvedBy: undefined,
+    status: "Waiting for Approval",
+    requestDate: "2024-03-01",
+    taskNo: "T-101",
+    repairRequestId: "REQ-001",
+    operatedBy: "John Smith",
+    parts: [
+      { id: "p1", name: "Motor", qty: 2 },
+      { id: "p2", name: "Belt", qty: 4 },
+    ],
+  },
+  {
+    id: 3,
     requestedBy: "David Lee",
     approvedBy: "Manager A",
     status: "Approved",
@@ -48,7 +62,7 @@ const mockPartRequests: PartRequest[] = [
     parts: [{ id: "p3", name: "Gear", qty: 1 }],
   },
   {
-    id: 3,
+    id: 4,
     requestedBy: "Sophia Clark",
     approvedBy: "Manager B",
     status: "Rejected",
@@ -59,7 +73,7 @@ const mockPartRequests: PartRequest[] = [
     parts: [{ id: "p4", name: "Sensor", qty: 2 }],
   },
   {
-    id: 4,
+    id: 5,
     requestedBy: "Olivia Davis",
     approvedBy: "Manager C",
     status: "Done",
@@ -87,14 +101,13 @@ export default function PartRequestDetailPage() {
 
       {mockPartRequests.map((pr) => (
         <PartItem
-          key={pr.id}
-          id={pr.id}
-          requestedBy={pr.requestedBy}
-          status={pr.status}
-          requestedDate={pr.requestDate}
-          parts={pr.parts}
-          mode="purchase"
-        />
+              key={pr.id}
+              id={pr.id}
+              requestedBy={pr.requestedBy}
+              status={pr.status}
+              requestedDate={pr.requestDate}
+              parts={pr.parts}
+              mode="purchase" role={"production manager"}        />
       ))}
     </div>
   );

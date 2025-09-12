@@ -13,7 +13,7 @@ type PartRequest = {
   id: number;
   requestedBy: string;
   approvedBy?: string;
-  status: "New" | "Approved" | "Rejected" | "Done";
+  status: "New" | "Approved" | "Rejected" | "Waiting for Approval" | "Done";
   requestDate: string;
   taskNo: string;
   repairRequestId: string;
@@ -40,7 +40,7 @@ const mockPartRequests: PartRequest[] = [
     id: 2,
     requestedBy: "David Lee",
     approvedBy: "Manager A",
-    status: "Approved",
+    status: "Waiting for Approval",
     requestDate: "2024-03-02",
     taskNo: "T-102",
     repairRequestId: "REQ-002",
@@ -49,6 +49,17 @@ const mockPartRequests: PartRequest[] = [
   },
   {
     id: 3,
+    requestedBy: "David Lee",
+    approvedBy: "Manager A",
+    status: "Approved",
+    requestDate: "2024-03-02",
+    taskNo: "T-102",
+    repairRequestId: "REQ-002",
+    operatedBy: "Alice Johnson",
+    parts: [{ id: "p3", name: "Gear", qty: 1 }],
+  },
+  {
+    id: 4,
     requestedBy: "Sophia Clark",
     approvedBy: "Manager B",
     status: "Rejected",
@@ -59,7 +70,7 @@ const mockPartRequests: PartRequest[] = [
     parts: [{ id: "p4", name: "Sensor", qty: 2 }],
   },
   {
-    id: 4,
+    id: 5,
     requestedBy: "Olivia Davis",
     approvedBy: "Manager C",
     status: "Done",
@@ -93,8 +104,7 @@ export default function PartRequestDetailPage() {
           status={pr.status}
           requestedDate={pr.requestDate}
           parts={pr.parts}
-          mode="purchase"
-        />
+          mode="purchase" role={"maintenance manager"}        />
       ))}
     </div>
   );

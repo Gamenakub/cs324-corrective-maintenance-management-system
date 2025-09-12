@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog } from "../ui/dialog"; // ใช้ Dialog component ของคุณ
+import { Dialog } from "../ui/dialog";
 import { Button } from "../ui/button";
 
 type Part = {
@@ -10,6 +10,8 @@ type Part = {
   qty: number;
 };
 
+type Role = "production manager" | "maintenance manager" | "storage staff";
+
 type PartItemProps = {
   id: number;
   requestedBy: string;
@@ -17,6 +19,7 @@ type PartItemProps = {
   requestedDate: string;
   parts: Part[];
   mode: "request" | "purchase";
+  role: "maintenance manager" | "production manager" | "storage staff";
 };
 
 export function PartItem({
@@ -26,10 +29,12 @@ export function PartItem({
   requestedDate,
   parts,
   mode,
+  role,
 }: PartItemProps) {
   const [status, setStatus] = useState(initialStatus);
   const [rejectReason, setRejectReason] = useState<string>("");
   const [openRejectDialog, setOpenRejectDialog] = useState(false);
+  const [purchaseComment, setPurchaseComment] = useState("");
 
   const labelPrefix = mode === "request" ? "REQ" : "PUR";
   const labelBg =
@@ -52,11 +57,21 @@ export function PartItem({
     setOpenRejectDialog(false);
   };
 
+  const handleSendToManager = () => {
+    if (purchaseComment.trim() === "") {
+      alert("กรุณากรอกความเห็นก่อนส่ง");
+      return;
+    }
+    setStatus("Waiting for Approval");
+  };
+
   return (
     <div className="border rounded-lg p-4 mb-4 shadow-sm bg-white">
       {/* Header */}
       <div className="flex justify-between items-center border-b pb-2 mb-2">
-        <h2 className="text-lg font-bold">{labelPrefix}-{id}</h2>
+        <h2 className="text-lg font-bold">
+          {labelPrefix}-{id}
+        </h2>
         <span className={`px-3 py-1 text-sm rounded ${labelBg}`}>{status}</span>
       </div>
 
@@ -80,8 +95,9 @@ export function PartItem({
         </ul>
       </div>
 
-      {/* Action buttons for New status */}
-      {status === "New" && (
+      {/* Actions */}
+      {/* Maintenance manager: อนุมัติ/ปฏิเสธ request ใหม่ */}
+      {mode === "request" && status === "New" && role === "maintenance manager" && (
         <div className="mt-4 flex gap-2">
           <Button
             className="bg-green-500 hover:bg-green-600 text-white"
@@ -97,6 +113,45 @@ export function PartItem({
           </Button>
         </div>
       )}
+
+      {/* Production manager: กรอกความเห็นแล้วส่งให้หัวหน้าแผนกซ่อมบำรุง */}
+      {mode === "purchase" && status === "New" && role === "production manager" && (
+        <div className="mt-4">
+          <textarea
+            className="w-full border rounded p-2 mb-2"
+            rows={3}
+            placeholder="กรอกความเห็น..."
+            value={purchaseComment}
+            onChange={(e) => setPurchaseComment(e.target.value)}
+          />
+          <Button
+            className="bg-blue-500 hover:bg-blue-600 text-white"
+            onClick={handleSendToManager}
+          >
+            ส่งไปให้หัวหน้าแผนกซ่อมบำรุง
+          </Button>
+        </div>
+      )}
+
+      {/* Maintenance manager: อนุมัติ/ปฏิเสธ purchase ที่รออนุมัติ */}
+      {mode === "purchase" &&
+        status === "Waiting for Approval" &&
+        role === "maintenance manager" && (
+          <div className="mt-4 flex gap-2">
+            <Button
+              className="bg-green-500 hover:bg-green-600 text-white"
+              onClick={() => setStatus("Approved")}
+            >
+              อนุมัติ
+            </Button>
+            <Button
+              className="bg-red-500 hover:bg-red-600 text-white"
+              onClick={() => setOpenRejectDialog(true)}
+            >
+              ปฏิเสธ
+            </Button>
+          </div>
+        )}
 
       {/* Dialog for reject reason */}
       <Dialog

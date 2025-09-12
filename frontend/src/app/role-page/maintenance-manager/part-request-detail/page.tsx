@@ -87,14 +87,13 @@ export default function PartRequestDetailPage() {
 
       {mockPartRequests.map((pr) => (
         <PartItem
-          key={pr.id}
-          id={pr.id}
-          requestedBy={pr.requestedBy}
-          status={pr.status}
-          requestedDate={pr.requestDate}
-          parts={pr.parts}
-          mode="request"
-        />
+              key={pr.id}
+              id={pr.id}
+              requestedBy={pr.requestedBy}
+              status={pr.status}
+              requestedDate={pr.requestDate}
+              parts={pr.parts}
+              mode="request" role={"maintenance manager"}        />
       ))}
     </div>
   );

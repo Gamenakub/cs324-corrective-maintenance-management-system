@@ -26,9 +26,10 @@ type Technician = {
 type RequestDetailProps = {
   request: Request;
   technicians: Technician[];
+  role: "maintenance manager" | "production manager";
 };
 
-export function RequestDetail({ request, technicians }: RequestDetailProps) {
+export function RequestDetail({ request, technicians, role }: RequestDetailProps) {
   const [status, setStatus] = useState<number>(request.status);
   const [open, setOpen] = useState(false);
   const [tempTechSelection, setTempTechSelection] = useState<string | null>(null);
@@ -37,7 +38,7 @@ export function RequestDetail({ request, technicians }: RequestDetailProps) {
   // รับคำขอ
   const handleAccept = () => setStatus(1);
 
-  // บันทึกช่างซ่อม (ยังไม่เปลี่ยน status)
+  // บันทึกช่างซ่อม
   const handleAssign = () => {
     if (tempTechSelection === null) {
       alert("กรุณาเลือกช่างซ่อมบำรุง");
@@ -46,19 +47,18 @@ export function RequestDetail({ request, technicians }: RequestDetailProps) {
     if (currentMachineIndex !== null) {
       request.machines[currentMachineIndex].selectedTech = tempTechSelection;
     }
-    setOpen(false); // ปิด Dialog
+    setOpen(false);
   };
 
-  // กดจ่ายงาน → ตรวจสอบว่าเลือกช่างครบทุกเครื่องจักรหรือไม่
-    const handleDispatch = () => {
+  // จ่ายงาน
+  const handleDispatch = () => {
     const incompleteMachines = request.machines.filter(m => !m.selectedTech);
     if (incompleteMachines.length > 0) {
-        alert("กรุณาเลือกช่างซ่อมให้ครบทุกเครื่องจักรก่อนจ่ายงาน");
-        return;
+      alert("กรุณาเลือกช่างซ่อมให้ครบทุกเครื่องจักรก่อนจ่ายงาน");
+      return;
     }
-    setStatus(2); // เปลี่ยนสถานะเป็น Assigned
-    };
-
+    setStatus(2);
+  };
 
   return (
     <div className="max-w-4xl mx-auto bg-white shadow rounded-lg py-4 px-4 mt-4 space-y-4">
@@ -68,13 +68,15 @@ export function RequestDetail({ request, technicians }: RequestDetailProps) {
           <h1 className="text-xl font-bold text-gray-700">REQ-{request.id}</h1>
           <p className="text-lg">{request.requestedBy}</p>
         </div>
-        <span className={`px-4 py-2 rounded-lg text-sm font-medium shadow ${statusMap[status].color}`}>
+        <span
+          className={`px-4 py-2 rounded-lg text-sm font-medium shadow ${statusMap[status].color}`}
+        >
           {statusMap[status].label}
         </span>
       </div>
 
-      {/* ปุ่มรับคำขอ */}
-      {status === 0 && (
+      {/* ปุ่มรับคำขอ → เฉพาะ maintenance manager */}
+      {status === 0 && role === "maintenance manager" && (
         <div className="pt-4">
           <Button className="bg-blue-400 hover:bg-blue-500 text-white" onClick={handleAccept}>
             กดรับคำขอ
@@ -87,10 +89,12 @@ export function RequestDetail({ request, technicians }: RequestDetailProps) {
         <div key={m.machineId} className="border-b pb-3 mt-2">
           <p className="font-medium text-gray-700">เครื่องจักร: {m.machineId}</p>
           <p className="text-sm">{m.description}</p>
-          <p className="text-sm text-gray-500">Deadline: {new Date(m.deadline).toLocaleString()}</p>
+          <p className="text-sm text-gray-500">
+            Deadline: {new Date(m.deadline).toLocaleString()}
+          </p>
 
-          {/* เลือกช่างซ่อม เมื่อ status = 1 */}
-          {status === 1 && (
+          {/* เลือกช่างซ่อม → เฉพาะ maintenance manager */}
+          {status === 1 && role === "maintenance manager" && (
             <div className="flex gap-2 mt-2">
               <Button
                 className="bg-indigo-400 hover:bg-indigo-500 text-white"
@@ -108,14 +112,15 @@ export function RequestDetail({ request, technicians }: RequestDetailProps) {
           {/* แสดงช่างที่เลือกแล้ว */}
           {m.selectedTech && (
             <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded mt-1 inline-block">
-              ช่างซ่อมบำรุง: TEC-{String(m.selectedTech).padStart(3, '0')} {technicians.find(t => t.id === Number(m.selectedTech))?.name} 
+              ช่างซ่อมบำรุง: TEC-{String(m.selectedTech).padStart(3, "0")}{" "}
+              {technicians.find((t) => t.id === Number(m.selectedTech))?.name}
             </span>
           )}
         </div>
       ))}
 
-      {/* ปุ่มจ่ายงาน เมื่อ status = 1 และมีช่างที่ถูกเลือก */}
-      {status === 1 && request.machines.some(m => m.selectedTech) && (
+      {/* ปุ่มจ่ายงาน → เฉพาะ maintenance manager */}
+      {status === 1 && role === "maintenance manager" && request.machines.some(m => m.selectedTech) && (
         <div className="pt-4">
           <Button className="bg-yellow-400 hover:bg-yellow-500 text-white" onClick={handleDispatch}>
             จ่ายงาน
