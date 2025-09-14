@@ -1,7 +1,7 @@
     "use client";
 
 import React from "react";
-import { PartItem } from "../../../components/ui/partrequest";
+import { PartItem } from "../../../components/ui/partitem";
 
 type Part = {
   id: string;
@@ -84,7 +84,7 @@ export default function PartRequestDetailPage() {
             <span className="pt-1 ml-2 text-4xl font-normal">/ คำขอเบิกอะไหล่</span>
           </h1>
         </div>
-
+        <div className="flex flex-col gap-4 max-w-7xl mx-auto p-4">
       {mockPartRequests.map((pr) => (
         <PartItem
               key={pr.id}
@@ -95,6 +95,7 @@ export default function PartRequestDetailPage() {
               parts={pr.parts}
               mode="request" role={"maintenance manager"}        />
       ))}
+    </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
     "use client";
 
 import React from "react";
-import { PartItem } from "../../../components/ui/partrequest";
+import { PartItem } from "../../../components/ui/partitem";
 
 type Part = {
   id: string;
@@ -20,6 +20,33 @@ type PartRequest = {
   operatedBy: string;
   parts: Part[];
 };
+
+const mockPurchases: PartRequest[] = [
+  {
+    id: 101,
+    requestedBy: "Emily Carter",
+    status: "New",
+    requestDate: "2024-03-01",
+    taskNo: "T-101",
+    repairRequestId: "PUR-001",
+    operatedBy: "John Smith",
+    parts: [
+      { id: "p1", name: "Motor", qty: 2 },
+      { id: "p2", name: "Belt", qty: 4 },
+    ],
+  },
+  {
+    id: 102,
+    requestedBy: "David Lee",
+    status: "Waiting for Approval",
+    requestDate: "2024-03-02",
+    taskNo: "T-102",
+    repairRequestId: "PUR-002",
+    operatedBy: "Alice Johnson",
+    parts: [{ id: "p3", name: "Gear", qty: 1 }],
+  },
+];
+
 
 const mockPartRequests: PartRequest[] = [
   {
@@ -96,16 +123,23 @@ export default function PartRequestDetailPage() {
           </h1>
         </div>
 
-      {mockPartRequests.map((pr) => (
-        <PartItem
-          key={pr.id}
-          id={pr.id}
-          requestedBy={pr.requestedBy}
-          status={pr.status}
-          requestedDate={pr.requestDate}
-          parts={pr.parts}
-          mode="purchase" role={"maintenance manager"}        />
-      ))}
+      <div className="flex gap-4 max-w-7xl mx-auto p-4">
+        {/* Left: Requests */}
+        <div className="flex-1 space-y-4">
+          <h2 className="font-bold text-lg mb-2">Spare Part Requests</h2>
+          {mockPartRequests.map((r) => (
+            <PartItem requestedDate={""} key={r.id} {...r} mode="request" role="maintenance manager" />
+          ))}
+        </div>
+
+        {/* Right: Purchases */}
+        <div className="flex-1 space-y-4">
+          <h2 className="font-bold text-lg mb-2">Spare Part Purchases</h2>
+          {mockPurchases.map((p) => (
+            <PartItem requestedDate={""} key={p.id} {...p} mode="purchase" role="maintenance manager" />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
