@@ -4,7 +4,6 @@ import {
   DefaultValuePipe,
   Delete,
   Get,
-  Param,
   ParseIntPipe,
   Patch,
   Post,
@@ -19,14 +18,11 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { Role } from 'src/auth/enums/roles.enum';
 import { MaintenanceTechnicianService } from './maintenance-technician.service';
 
-
 @UseGuards(AuthGuard, RolesGuard)
 @Roles(Role.MaintenanceManager)
 @Controller('maintenance-manager')
 export class MaintenanceTechnicianController {
-  constructor(
-    private readonly service: MaintenanceTechnicianService,
-  ) {}
+  constructor(private readonly service: MaintenanceTechnicianService) {}
 
   @Get()
   async list(
@@ -37,31 +33,29 @@ export class MaintenanceTechnicianController {
     return this.service.list(q, page!, pageSize!);
   }
 
-  @Get(':id')
+  @Get('get')
   async get(
-    @Param('id', ParseIntPipe) id: number,
+    @Query('id', ParseIntPipe) id: number,
   ) {
     return this.service.get(id);
   }
 
   @Post()
-  async create(
-    @Body() dto: CreateTechnicianDto,
-  ) {
+  async create(@Body() dto: CreateTechnicianDto) {
     return this.service.create(dto);
   }
 
-  @Patch(':id')
+  @Patch('update')
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Query('id', ParseIntPipe) id: number,
     @Body() dto: UpdateTechnicianDto,
   ) {
     return this.service.update(id, dto);
   }
 
-  @Delete(':id')
+  @Delete('delete')
   async remove(
-    @Param('id', ParseIntPipe) id: number,
+    @Query('id', ParseIntPipe) id: number,
   ) {
     return this.service.remove(id);
   }

@@ -2,7 +2,7 @@ import { IsString } from 'class-validator';
 
 export class CreateMachineTypeDto {
   @IsString()
-  machine_type: string;
+  machineType: string;
 
   @IsString()
   description: string;

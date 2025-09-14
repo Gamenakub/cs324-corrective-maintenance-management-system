@@ -37,7 +37,7 @@ model User {
 // Repair
 model RepairRequest {
   repair_request_id             Int            @id @default(autoincrement())
-  machine_id      String
+  serial_no      String
   description    String
   requested_by    Int
   requested_to    Int

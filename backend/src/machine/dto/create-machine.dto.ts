@@ -2,13 +2,13 @@ import { IsOptional, IsString } from 'class-validator';
 
 export class CreateMachineDto {
   @IsString()
-  serial_no: string;
+  serialNo: string;
 
   @IsString()
   name: string;
 
   @IsString()
-  machine_type: string;
+  machineType: string;
 
   @IsOptional()
   @IsString()

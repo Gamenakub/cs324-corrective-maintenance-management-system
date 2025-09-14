@@ -16,7 +16,7 @@ export class UpdateTechnicianDto {
 
   @IsOptional()
   @IsString()
-  signature_path?: string;
+  signaturePath?: string;
 
   @IsOptional()
   @IsString()

@@ -3,7 +3,7 @@ import { IsInt, IsOptional, IsString, Min } from 'class-validator';
 export class UpdateSparePartDto {
   @IsOptional()
   @IsString()
-  part_name?: string;
+  partName?: string;
 
   @IsOptional()
   @IsInt()

@@ -1,13 +1,39 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   CreateMaintenanceRequestsDto,
   CreateMaintenanceRequestsResponseDto,
 } from './dto/request.dto';
 
+type RepairRequest = {
+  repairRequestId: number;
+  serialNo: string;
+  description: string;
+  requestedBy: number;
+  requestedTo: number;
+  deadline: string;
+  status: string;
+};
+
 @Injectable()
 export class RequestService {
   constructor(private prisma: PrismaService) {}
+
+  private toObj(r: any): RepairRequest {
+    return {
+      repairRequestId: r.repair_request_id,
+      serialNo: r.serial_no,
+      description: r.description,
+      requestedBy: r.requested_by,
+      requestedTo: r.requested_to,
+      deadline: r.deadline instanceof Date ? r.deadline.toISOString() : r.deadline,
+      status: r.status,
+    };
+  }
 
   async createMany(
     dto: CreateMaintenanceRequestsDto,
@@ -16,58 +42,58 @@ export class RequestService {
       dto.requests.map((r) =>
         this.prisma.repairRequest.create({
           data: {
-            machine_id: r.machine_id,
+            serial_no: r.serialNo,
             description: r.description.trim(),
-            requested_by: r.requested_by,
-            requested_to: r.requested_to,
+            requested_by: r.requestedBy,
+            requested_to: r.requestedTo,
             deadline: new Date(r.deadline),
-            status: 'pending',
+            status: 'PENDING',
           },
         }),
       ),
     );
 
     return {
-      items: created.map((it) => ({
-        repair_request_id: it.repair_request_id,
-        machine_id: it.machine_id,
-        description: it.description,
-        requested_by: it.requested_by,
-        requested_to: it.requested_to,
-        deadline: it.deadline.toISOString(),
-        status: it.status,
-      })),
+      items: created.map(this.toObj),
     };
   }
 
-  async list(params?: { status?: string; machine_id?: string, requested_by?: number }) {
-    return this.prisma.repairRequest.findMany({
+  async list(params?: {
+    status?: string;
+    machineId?: string;
+    requestedBy?: number;
+  }): Promise<RepairRequest[]> {
+    const rows = await this.prisma.repairRequest.findMany({
       where: {
         status: params?.status,
-        machine_id: params?.machine_id,
+        serial_no: params?.machineId,
+        requested_by: params?.requestedBy,
       },
-      orderBy: { machine_id: 'desc' },
+      orderBy: { serial_no: 'desc' },
     });
+    return rows.map(this.toObj);
   }
 
-  async acceptRequest(repair_request_id: number) {
+  async acceptRequest(repairRequestId: number): Promise<RepairRequest> {
     const request = await this.prisma.repairRequest.findUnique({
-      where: { repair_request_id },
+      where: { repair_request_id: repairRequestId },
     });
 
     if (!request) {
       throw new NotFoundException('Repair request not found');
     }
 
-    if (request.status !== 'pending') {
+    if (request.status !== 'PENDING') {
       throw new BadRequestException('Only pending requests can be accepted');
     }
 
-    return this.prisma.repairRequest.update({
-      where: { repair_request_id },
+    const updated = await this.prisma.repairRequest.update({
+      where: { repair_request_id: repairRequestId },
       data: {
-        status: 'accepted',
+        status: 'ACCEPTED',
       },
     });
+
+    return this.toObj(updated);
   }
 }

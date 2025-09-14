@@ -7,7 +7,7 @@ export class UpdateMachineDto {
 
   @IsOptional()
   @IsString()
-  machine_type?: string;
+  machineType?: string;
 
   @IsOptional()
   @IsString()

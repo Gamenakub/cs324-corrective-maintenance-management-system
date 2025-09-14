@@ -9,7 +9,6 @@ import {
   Res,
 } from '@nestjs/common';
 import { Response } from 'express';
-import { AuthGuard } from './guards/auth.guard';
 import { AuthService } from './auth.service';
 import { Public } from './decorators/public.decorator';
 
@@ -39,16 +38,12 @@ async signIn(
   return {
     message: 'Login successful',
     user: {
-      id: user.sub,
+      userId: user.sub,
       username: user.username,
       role: user.role,
     },
   };
 }
-  @Get('profile')
-  getProfile(@Request() req) {
-    return req.user;
-  }
 
   @Get('check')
   check(@Request() req) {

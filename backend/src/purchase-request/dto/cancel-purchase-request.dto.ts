@@ -1,15 +1,15 @@
 import { IsInt, IsArray, Min } from 'class-validator';
 
 export class CancelSparePartRequestDto {
-  @IsInt() spare_part_request_id: number;
+  @IsInt() sparePartRequestId: number;
 }
 
 export class UpdateSparePartRequestItemDto {
-  @IsInt() part_id: number;
+  @IsInt() partId: number;
   @IsInt() @Min(1) quantity: number;
 }
 
 export class UpdateSparePartRequestItemsDto {
-  @IsInt() spare_part_request_id: number;
+  @IsInt() sparePartRequestId: number;
   @IsArray() items: UpdateSparePartRequestItemDto[];
 }

@@ -1,13 +1,13 @@
 import { IsInt, IsOptional, IsArray, Min, IsString } from 'class-validator';
 
 export class CreatePurchaseRequestItemDto {
-  @IsInt() part_id: number;
+  @IsInt() partId: number;
   @IsInt() @Min(1) quantity: number;
 }
 
 export class CreatePurchaseRequestDto {
-  @IsOptional() @IsInt() task_no?: number;
-  @IsOptional() @IsInt() repair_request_id?: number;
-  @IsOptional() @IsInt() spare_part_request_id?: number;
+  @IsOptional() @IsInt() taskNo?: number;
+  @IsOptional() @IsInt() repairRequestId?: number;
+  @IsOptional() @IsInt() sparePartRequestId?: number;
   @IsArray() items: CreatePurchaseRequestItemDto[];
 }

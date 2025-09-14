@@ -47,10 +47,11 @@ const handleSubmit = async () => {
   try {
     const payload = {
       requests: requests.map((r) => ({
-        machineId: r.machine,
+        serialNo: r.machine,
         requestedBy: user?.id,
         description: r.description.trim(),
-        deadline: r.deadline
+        deadline: r.deadline,
+        requestedTo: 1,
       })),
     };
     

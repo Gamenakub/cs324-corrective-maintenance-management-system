@@ -2,7 +2,7 @@ import { IsInt, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class DecidePurchaseRequestDto {
   @IsInt()
-  purchase_request_id: number;
+  purchaseRequestId: number;
 
   @IsOptional()
   @IsString()

@@ -1,32 +1,41 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTechnicianDto } from './dto/create-technician.dto';
 import { UpdateTechnicianDto } from './dto/update-technician.dto';
 import * as bcrypt from 'bcrypt';
 
+type Technician = {
+  userId: number;
+  email: string;
+  username: string;
+  role: 'MT';
+  signaturePath: string | null;
+  status: 'active' | 'inactive';
+};
+
 @Injectable()
 export class MaintenanceTechnicianService {
   constructor(private prisma: PrismaService) {}
 
-  private removePasswordField(user: any) {
-    const { password, ...rest } = user;
-    return rest;
+  private toObj(u: any): Technician {
+    return {
+      userId: u.user_id,
+      email: u.email,
+      username: u.username,
+      role: u.role,
+      signaturePath: u.signature_path,
+      status: u.status,
+    };
   }
 
-  async list(
-    q?: string,
-    page = 1,
-    pageSize = 20,
-  ) {
+  async list(q?: string, page = 1, pageSize = 20): Promise<{
+    page: number; pageSize: number; total: number; items: Technician[];
+  }> {
     const where: any = { role: 'MT', status: 'active' };
     if (q) {
       where.OR = [
-        { email: { contains: q } },
-        { username: { contains: q } },
+        { email: { contains: q, mode: 'insensitive' } },
+        { username: { contains: q, mode: 'insensitive' } },
       ];
     }
 
@@ -36,41 +45,61 @@ export class MaintenanceTechnicianService {
         skip: (page - 1) * pageSize,
         take: pageSize,
         orderBy: { user_id: 'desc' },
+        select: {
+          user_id: true,
+          email: true,
+          username: true,
+          role: true,
+          signature_path: true,
+          status: true,
+        },
       }),
       this.prisma.user.count({ where }),
     ]);
 
-    return {
-      page,
-      pageSize,
-      total,
-      items: items.map(this.removePasswordField),
-    };
+    return { page, pageSize, total, items: items.map(this.toObj) };
   }
 
-  async get(user_id: number) {
-    const user = await this.prisma.user.findUnique({
-      where: { user_id },
+  async get(userId: number): Promise<Technician> {
+    const u = await this.prisma.user.findUnique({
+      where: { user_id: userId },
+      select: {
+        user_id: true,
+        email: true,
+        username: true,
+        role: true,
+        signature_path: true,
+        status: true,
+      },
     });
-    if (!user || user.role !== 'MT') {
+    if (!u || u.role !== 'MT' || u.status !== 'active') {
       throw new NotFoundException('Technician not found');
     }
-    return this.removePasswordField(user);
+    return this.toObj(u);
   }
 
-  async create(dto: CreateTechnicianDto) {
+  async create(dto: CreateTechnicianDto): Promise<Technician> {
     const hashed = await bcrypt.hash(dto.password, 10);
     try {
-      const user = await this.prisma.user.create({
+      const u = await this.prisma.user.create({
         data: {
           email: dto.email,
           username: dto.username,
           password: hashed,
           role: 'MT',
-          signature_path: dto.signature_path,
+          status: 'active',
+          signature_path: dto.signaturePath ?? null,
+        },
+        select: {
+          user_id: true,
+          email: true,
+          username: true,
+          role: true,
+          signature_path: true,
+          status: true,
         },
       });
-      return this.removePasswordField(user);
+      return this.toObj(u);
     } catch (e: any) {
       if (e?.code === 'P2002') {
         throw new ConflictException('Email or username already exists');
@@ -79,29 +108,37 @@ export class MaintenanceTechnicianService {
     }
   }
 
-  async update(user_id: number, dto: UpdateTechnicianDto) {
-    const existing = await this.prisma.user.findUnique({ where: { user_id } });
+  async update(userId: number, dto: UpdateTechnicianDto): Promise<Technician> {
+    const existing = await this.prisma.user.findUnique({
+      where: { user_id: userId },
+      select: { user_id: true, role: true, status: true },
+    });
     if (!existing || existing.role !== 'MT') {
       throw new NotFoundException('Technician not found');
     }
 
-    let password: string | undefined;
-    if (dto.password) {
-      password = await bcrypt.hash(dto.password, 10);
-    }
+    const password = dto.password ? await bcrypt.hash(dto.password, 10) : undefined;
 
     try {
-      const user = await this.prisma.user.update({
-        where: { user_id },
+      const u = await this.prisma.user.update({
+        where: { user_id: userId },
         data: {
           email: dto.email ?? undefined,
           username: dto.username ?? undefined,
           password: password ?? undefined,
-          signature_path: dto.signature_path ?? undefined,
+          signature_path: dto.signaturePath ?? undefined,
           role: 'MT',
         },
+        select: {
+          user_id: true,
+          email: true,
+          username: true,
+          role: true,
+          signature_path: true,
+          status: true,
+        },
       });
-      return this.removePasswordField(user);
+      return this.toObj(u);
     } catch (e: any) {
       if (e?.code === 'P2002') {
         throw new ConflictException('Email or username already exists');
@@ -110,18 +147,27 @@ export class MaintenanceTechnicianService {
     }
   }
 
-async remove(user_id: number) {
-  const existing = await this.prisma.user.findUnique({ where: { user_id } });
-  if (!existing || existing.role !== 'MT') {
-    throw new NotFoundException('Technician not found');
+  async remove(userId: number): Promise<Technician> {
+    const existing = await this.prisma.user.findUnique({
+      where: { user_id: userId },
+      select: { user_id: true, role: true },
+    });
+    if (!existing || existing.role !== 'MT') {
+      throw new NotFoundException('Technician not found');
+    }
+
+    const u = await this.prisma.user.update({
+      where: { user_id: userId },
+      data: { status: 'inactive' },
+      select: {
+        user_id: true,
+        email: true,
+        username: true,
+        role: true,
+        signature_path: true,
+        status: true,
+      },
+    });
+    return this.toObj(u);
   }
-
-  const user = await this.prisma.user.update({
-    where: { user_id },
-    data: { status: 'inactive' },
-  });
-
-  return this.removePasswordField(user);
-}
-
 }

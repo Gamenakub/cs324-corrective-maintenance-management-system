@@ -2,13 +2,13 @@ import { IsArray, IsInt, Min, ValidateNested, IsBoolean, IsOptional, IsString, M
 import { Type } from 'class-transformer';
 
 class ItemDto {
-  @IsInt() part_id: number;
+  @IsInt() partId: number;
   @IsInt() @Min(1) quantity: number;
 }
 
 export class CreateSparePartRequestDto {
-  @IsInt() task_no: number;
-  @IsInt() repair_request_id: number;
+  @IsInt() taskNo: number;
+  @IsInt() repairRequestId: number;
 
   @IsArray()
   @ValidateNested({ each: true })
@@ -17,10 +17,10 @@ export class CreateSparePartRequestDto {
 }
 
 export class DecideSparePartRequestDto {
-  @IsInt() spare_part_request_id: number;
+  @IsInt() sparePartRequestId: number;
 
   @IsOptional()
   @IsString()
   @MaxLength(500)
-  reject_reason?: string;
+  rejectReason?: string;
 }

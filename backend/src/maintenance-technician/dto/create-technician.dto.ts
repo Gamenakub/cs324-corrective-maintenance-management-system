@@ -13,5 +13,5 @@ export class CreateTechnicianDto {
 
   @IsOptional()
   @IsString()
-  signature_path?: string;
+  signaturePath?: string;
 }

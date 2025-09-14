@@ -11,12 +11,12 @@ export class CreateItemDto {
 
   @IsOptional()
   @IsDateString()
-  start_time?: string;
+  startTime?: string;
 }
 
 export class CreateRepairTasksDto {
   @IsInt()
-  repair_request_id: number;
+  repairRequestId: number;
 
   @IsArray()
   @ValidateNested({ each: true })
