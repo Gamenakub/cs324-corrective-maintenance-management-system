@@ -22,21 +22,21 @@ export class RepairTaskController {
   @Roles(Role.MaintenanceManager)
   @Post('assign')
   assign(@Body() dto: CreateRepairTasksDto, @Request() req) {
-    const managerUserId = req.user['user_id'];
+    const managerUserId = req.user['id'];
     return this.service.assign(dto, managerUserId);
   }
 
   @Roles(Role.MaintenanceTech)
   @Patch('accept')
   accept(@Body() dto: AcceptTaskDto, @Request() req) {
-    const technicianUserId = req.user['user_id'];
+    const technicianUserId = req.user['id'];
     return this.service.acceptTask(dto, technicianUserId);
   }
 
   @Roles(Role.MaintenanceTech)
   @Patch('status')
   updateStatus(@Body() dto: UpdateRepairTaskDto, @Request() req) {
-    const actorUserId = req.user['user_id'];
+    const actorUserId = req.user['id'];
     return this.service.updateStatus(dto, actorUserId);
   }
 
@@ -49,7 +49,7 @@ export class RepairTaskController {
   @Roles(Role.MaintenanceTech)
   @Get('my-task')
   myTasks(@Query('status') status: string | undefined, @Request() req) {
-    const technicianUserId = req.user['user_id'];
+    const technicianUserId = req.user['id'];
     return this.service.myTasks(technicianUserId, status);
   }
 }

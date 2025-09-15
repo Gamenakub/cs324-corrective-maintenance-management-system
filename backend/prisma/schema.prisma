@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,15 +7,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// =========================
 // User
+// =========================
 model User {
-  user_id       Int     @id @default(autoincrement())
-  email    String  @unique
-  username String  @unique
-  password String
-  role String
-  signature_path String?
-  status        String   @default("active")
+  id         Int     @id @default(autoincrement())
+  email           String  @unique
+  username        String  @unique
+  password        String
+  role            String
+  signature_path  String?
+  status          String  @default("active")
 
   repairRequests   RepairRequest[] @relation("Requester")
   receivedRequests RepairRequest[] @relation("Receiver")
@@ -34,26 +30,29 @@ model User {
   purchaseRequestsApproved   PurchaseRequest[]  @relation("PurchaseReqApprover")
 }
 
-// Repair
+// =========================
 model RepairRequest {
-  repair_request_id             Int            @id @default(autoincrement())
-  serial_no      String
-  description    String
-  requested_by    Int
-  requested_to    Int
-  deadline       DateTime
-  status         String            @default("pending")
-  
-  requester   User        @relation("Requester", fields: [requested_by], references: [user_id])
-  receiver    User   @relation("Receiver", fields: [requested_to], references: [user_id])
-  
-  repairTasks RepairTask[]
-  sparePartRequests SparePartRequest[]
-  purchaseRequests  PurchaseRequest[]
+  repair_request_id  Int      @id @default(autoincrement())
+  description        String
+  requested_by       Int
+  requested_to       Int
+  deadline           DateTime
+  status             String   @default("pending")
+
+  requester   User  @relation("Requester", fields: [requested_by], references: [id])
+  receiver    User  @relation("Receiver",  fields: [requested_to], references: [id])
+
+  machines        MachineReqList[]
+  machineTaskList MachineTaskList[]
+
+  repairTasks        RepairTask[]
+  sparePartRequests  SparePartRequest[]
+  purchaseRequests   PurchaseRequest[]
 }
 
+// =========================
 model RepairTask {
-  task_no          Int       @id @default(autoincrement())
+  task_no           Int       @id @default(autoincrement())
   repair_request_id Int
   technician_id     Int?
   task_status       String
@@ -61,37 +60,97 @@ model RepairTask {
   start_time        DateTime
   end_time          DateTime?
 
-  repairRequest RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id])
-  technician    User?          @relation("Technician", fields: [technician_id], references: [user_id])
+  repairRequest RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id], onDelete: Cascade)
+  technician    User?         @relation("Technician", fields: [technician_id], references: [id])
 
-  sparePartRequests SparePartRequest[]
-  purchaseRequests  PurchaseRequest[]
+  machines            MachineTaskList[]
+  sparePartRequests   SparePartRequest[]
+  purchaseRequests    PurchaseRequest[]
 }
 
-// Machine
+// =========================
+// Machine & Type
+// =========================
 model Machine {
-  serial_no      String    @id
+  serial_no     String  @id
   name          String
-  status        String    @default("active")
-  machine_type   String
+  status        String  @default("active")
+  machine_type  String
   description   String?
+
+  requests MachineReqList[]
+  tasks    MachineTaskList[]
+
+  // ตั้งชื่อ relation ให้ตรงกันทั้งสองฝั่ง
+  type MachineType @relation("MachineTypeToMachines", fields: [machine_type], references: [machine_type], onDelete: Restrict)
 }
 
 model MachineType {
-  machine_type      String    @id
-  description       String
-  status            String    @default("active")
+  machine_type String @id
+  description  String
+  status       String  @default("active")
+
+  // ฝั่งตรงข้ามของ Machine.type
+  machines Machine[] @relation("MachineTypeToMachines")
 }
 
+// =========================
+// Lists
+// =========================
+model MachineReqList {
+  repair_request_id Int
+  serial_no         String
+  expected_date     DateTime?
+  description       String?
+
+  @@id([repair_request_id, serial_no])
+
+  repairRequest RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id], onDelete: Cascade)
+  machine       Machine       @relation(fields: [serial_no],         references: [serial_no],         onDelete: Restrict)
+
+  comments Comment[]
+}
+
+model MachineTaskList {
+  task_no           Int
+  serial_no         String
+  repair_request_id Int
+
+  expected_date     DateTime?
+  description       String?
+
+  @@id([task_no, serial_no])
+
+  task          RepairTask    @relation(fields: [task_no], references: [task_no], onDelete: Cascade)
+  machine       Machine       @relation(fields: [serial_no], references: [serial_no], onDelete: Restrict)
+  repairRequest RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id], onDelete: Cascade)
+}
+
+// =========================
+// Comment (binds to MachineReqList item)
+// =========================
+model Comment {
+  comment_id        Int      @id @default(autoincrement())
+  detail            String
+  date              DateTime @default(now())
+
+  repair_request_id Int
+  serial_no         String
+
+  reqItem MachineReqList @relation(fields: [repair_request_id, serial_no], references: [repair_request_id, serial_no], onDelete: Cascade)
+}
+
+// =========================
 // Spare Part
+// =========================
 model SparePart {
-  part_id        Int          @id @default(autoincrement())
-  part_name      String
-  unit           String
-  quantity       Int          @default(0)
-  available      Int          @default(0)
-  status         String       @default("active")
-  
+  part_id   Int    @id @default(autoincrement())
+  part_name String
+  unit      String
+  quantity  Int    @default(0)
+  available Int    @default(0)
+  status    String @default("active")
+
   sparePartRequestLists SparePartRequestList[]
   purchaseRequestLists  PurchaseRequestList[]
 }
@@ -106,13 +165,13 @@ model SparePartRequest {
   repair_request_id     Int
   reject_reason         String?
 
-  requester     User         @relation("SparePartReqRequester", fields: [requested_by], references: [user_id])
-  approver      User?        @relation("SparePartReqApprover",  fields: [approved_by],  references: [user_id])
-  task          RepairTask   @relation(fields: [task_no], references: [task_no])
-  repairRequest RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id])
+  requester     User          @relation("SparePartReqRequester", fields: [requested_by], references: [id])
+  approver      User?         @relation("SparePartReqApprover",  fields: [approved_by],  references: [id])
+  task          RepairTask    @relation(fields: [task_no], references: [task_no], onDelete: Cascade)
+  repairRequest RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id], onDelete: Cascade)
 
-  items              SparePartRequestList[]
-  purchaseRequests   PurchaseRequest[]
+  items            SparePartRequestList[]
+  purchaseRequests PurchaseRequest[]
 }
 
 model SparePartRequestList {
@@ -121,37 +180,37 @@ model SparePartRequestList {
   part_id               Int
   quantity              Int
 
-  part             SparePart @relation(fields: [part_id], references: [part_id])
-  request          SparePartRequest @relation(fields: [spare_part_request_id], references: [spare_part_request_id])
+  part    SparePart        @relation(fields: [part_id], references: [part_id], onDelete: Restrict)
+  request SparePartRequest @relation(fields: [spare_part_request_id], references: [spare_part_request_id], onDelete: Cascade)
 }
 
 model PurchaseRequest {
-  purchase_request_id  Int      @id @default(autoincrement())
-  requested_by         Int
-  request_date         DateTime @default(now())
-  status               String   @default("new")
-  approved_by          Int?
-  task_no              Int
-  repair_request_id    Int
+  purchase_request_id   Int      @id @default(autoincrement())
+  requested_by          Int
+  request_date          DateTime @default(now())
+  status                String   @default("new")
+  approved_by           Int?
+  task_no               Int
+  repair_request_id     Int
   spare_part_request_id Int
   comment               String?
   reject_reason         String?
 
-  requester       User          @relation("PurchaseReqRequester", fields: [requested_by], references: [user_id])
-  approver        User?         @relation("PurchaseReqApprover",  fields: [approved_by],  references: [user_id])
-  task            RepairTask    @relation(fields: [task_no], references: [task_no])
-  repairRequest   RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id])
-  
-  sparePartRequest SparePartRequest @relation(fields: [spare_part_request_id], references: [spare_part_request_id])
+  requester       User          @relation("PurchaseReqRequester", fields: [requested_by], references: [id])
+  approver        User?         @relation("PurchaseReqApprover",  fields: [approved_by], references: [id])
+  task            RepairTask    @relation(fields: [task_no], references: [task_no], onDelete: Cascade)
+  repairRequest   RepairRequest @relation(fields: [repair_request_id], references: [repair_request_id], onDelete: Cascade)
+
+  sparePartRequest SparePartRequest @relation(fields: [spare_part_request_id], references: [spare_part_request_id], onDelete: Restrict)
   items            PurchaseRequestList[]
 }
 
 model PurchaseRequestList {
-  id             Int @id @default(autoincrement())
+  id              Int @id @default(autoincrement())
   purchase_req_id Int
   part_id         Int
   quantity        Int
 
-  purchaseRequest PurchaseRequest @relation(fields: [purchase_req_id], references: [purchase_request_id])
-  part            SparePart       @relation(fields: [part_id], references: [part_id])
+  purchaseRequest PurchaseRequest @relation(fields: [purchase_req_id], references: [purchase_request_id], onDelete: Cascade)
+  part            SparePart       @relation(fields: [part_id], references: [part_id], onDelete: Restrict)
 }

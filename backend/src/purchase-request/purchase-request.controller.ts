@@ -15,28 +15,28 @@ export class PurchaseRequestController {
   @Roles(Role.MaintenanceManager)
   @Post('approve')
   approve(@Body() dto: DecidePurchaseRequestDto, @Request() req) {
-    const approverUserId = req.user['user_id'];
+    const approverUserId = req.user['id'];
     return this.service.approve(dto, approverUserId);
   }
 
   @Roles(Role.MaintenanceManager)
   @Post('reject')
   reject(@Body() dto: DecidePurchaseRequestDto, @Request() req) {
-    const approverUserId = req.user['user_id'];
+    const approverUserId = req.user['id'];
     return this.service.reject(dto, approverUserId);
   }
 
   @Roles(Role.Storage)
   @Post('mark-ordered')
   markOrdered(@Body() dto: MarkOrderedDto, @Request() req) {
-    const buyerUserId = req.user['user_id'];
+    const buyerUserId = req.user['id'];
     return this.service.markOrdered(dto, buyerUserId);
   }
 
   @Roles(Role.Storage)
   @Post('receive')
   receive(@Body() dto: ReceivePurchaseRequestDto, @Request() req) {
-    const receiverUserId = req.user['user_id'];
+    const receiverUserId = req.user['id'];
     return this.service.receive(dto, receiverUserId);
   }
 

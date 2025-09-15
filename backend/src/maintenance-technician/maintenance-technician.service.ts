@@ -19,7 +19,7 @@ export class MaintenanceTechnicianService {
 
   private toObj(u: any): Technician {
     return {
-      userId: u.user_id,
+      userId: u.id,
       email: u.email,
       username: u.username,
       role: u.role,
@@ -44,9 +44,9 @@ export class MaintenanceTechnicianService {
         where,
         skip: (page - 1) * pageSize,
         take: pageSize,
-        orderBy: { user_id: 'desc' },
+        orderBy: { id: 'desc' },
         select: {
-          user_id: true,
+          id: true,
           email: true,
           username: true,
           role: true,
@@ -62,9 +62,9 @@ export class MaintenanceTechnicianService {
 
   async get(userId: number): Promise<Technician> {
     const u = await this.prisma.user.findUnique({
-      where: { user_id: userId },
+      where: { id: userId },
       select: {
-        user_id: true,
+        id: true,
         email: true,
         username: true,
         role: true,
@@ -91,7 +91,7 @@ export class MaintenanceTechnicianService {
           signature_path: dto.signaturePath ?? null,
         },
         select: {
-          user_id: true,
+          id: true,
           email: true,
           username: true,
           role: true,
@@ -110,8 +110,8 @@ export class MaintenanceTechnicianService {
 
   async update(userId: number, dto: UpdateTechnicianDto): Promise<Technician> {
     const existing = await this.prisma.user.findUnique({
-      where: { user_id: userId },
-      select: { user_id: true, role: true, status: true },
+      where: { id: userId },
+      select: { id: true, role: true, status: true },
     });
     if (!existing || existing.role !== 'MT') {
       throw new NotFoundException('Technician not found');
@@ -121,7 +121,7 @@ export class MaintenanceTechnicianService {
 
     try {
       const u = await this.prisma.user.update({
-        where: { user_id: userId },
+        where: { id: userId },
         data: {
           email: dto.email ?? undefined,
           username: dto.username ?? undefined,
@@ -130,7 +130,7 @@ export class MaintenanceTechnicianService {
           role: 'MT',
         },
         select: {
-          user_id: true,
+          id: true,
           email: true,
           username: true,
           role: true,
@@ -149,18 +149,18 @@ export class MaintenanceTechnicianService {
 
   async remove(userId: number): Promise<Technician> {
     const existing = await this.prisma.user.findUnique({
-      where: { user_id: userId },
-      select: { user_id: true, role: true },
+      where: { id: userId },
+      select: { id: true, role: true },
     });
     if (!existing || existing.role !== 'MT') {
       throw new NotFoundException('Technician not found');
     }
 
     const u = await this.prisma.user.update({
-      where: { user_id: userId },
+      where: { id: userId },
       data: { status: 'inactive' },
       select: {
-        user_id: true,
+        id: true,
         email: true,
         username: true,
         role: true,

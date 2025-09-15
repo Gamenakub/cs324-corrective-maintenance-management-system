@@ -39,7 +39,6 @@ export class CreateMaintenanceRequestsDto {
 export class CreateMaintenanceRequestsResponseDto {
   items!: Array<{
     repairRequestId: string | number;
-    serialNo: string;
     description: string;
     requestedBy: number;
     requestedTo: number;

@@ -48,14 +48,14 @@ export class RepairTaskService {
 
       const techs = await tx.user.findMany({
         where: {
-          user_id: { in: techIds },
+          id: { in: techIds },
           status: 'active',
         },
-        select: { user_id: true, role: true },
+        select: { id: true, role: true },
       });
 
       const okTechIds = new Set(
-        techs.filter((t) => t.role === TECHNICIAN_ROLE).map((t) => t.user_id),
+        techs.filter((t) => t.role === TECHNICIAN_ROLE).map((t) => t.id),
       );
 
       const invalid = techIds.filter((id) => !okTechIds.has(id));

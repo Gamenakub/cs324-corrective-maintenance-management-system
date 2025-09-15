@@ -11,12 +11,16 @@ import {
 
 type RepairRequest = {
   repairRequestId: number;
-  serialNo: string;
   description: string;
   requestedBy: number;
   requestedTo: number;
   deadline: string;
   status: string;
+  machine?: {
+    serialNo: number;
+    name: string;
+    description: string | null;
+  };
 };
 
 @Injectable()
@@ -24,14 +28,23 @@ export class RequestService {
   constructor(private prisma: PrismaService) {}
 
   private toObj(r: any): RepairRequest {
+    const machine = r.machine
+      ? {
+          serialNo: r.machine.serial_no,
+          name: r.machine.name,
+          description: r.machine.description ?? null,
+        }
+      : undefined;
+
     return {
       repairRequestId: r.repair_request_id,
-      serialNo: r.serial_no,
       description: r.description,
       requestedBy: r.requested_by,
       requestedTo: r.requested_to,
-      deadline: r.deadline instanceof Date ? r.deadline.toISOString() : r.deadline,
+      deadline:
+        r.deadline instanceof Date ? r.deadline.toISOString() : r.deadline,
       status: r.status,
+      machine,
     };
   }
 
@@ -42,7 +55,6 @@ export class RequestService {
       dto.requests.map((r) =>
         this.prisma.repairRequest.create({
           data: {
-            serial_no: r.serialNo,
             description: r.description.trim(),
             requested_by: r.requestedBy,
             requested_to: r.requestedTo,
@@ -66,10 +78,12 @@ export class RequestService {
     const rows = await this.prisma.repairRequest.findMany({
       where: {
         status: params?.status,
-        serial_no: params?.machineId,
         requested_by: params?.requestedBy,
       },
-      orderBy: { serial_no: 'desc' },
+      orderBy: { repair_request_id: 'desc' },
+          include: {
+      machines: { select: { serial_no: true, description: true, expected_date: true } },
+    },
     });
     return rows.map(this.toObj);
   }

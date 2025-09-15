@@ -12,21 +12,21 @@ export class SparePartRequestController {
   @Roles(Role.MaintenanceTech)
   @Post()
   create(@Body() dto: CreateSparePartRequestDto, @Req() req: Request) {
-    const userId = (req.user as any).user_id;
+    const userId = (req.user as any).id;
     return this.service.create(dto, userId);
   }
 
   @Roles(Role.MaintenanceManager)
   @Patch('approve')
   approve(@Body() dto: DecideSparePartRequestDto, @Req() req: Request) {
-    const userId = (req.user as any).user_id;
+    const userId = (req.user as any).id;
     return this.service.approve(dto, userId);
   }
 
   @Roles(Role.MaintenanceManager)
   @Patch('reject')
   reject(@Body() dto: DecideSparePartRequestDto, @Req() req: Request) {
-    const userId = (req.user as any).user_id;
+    const userId = (req.user as any).id;
     return this.service.reject(dto, userId);
   }
 
@@ -43,7 +43,7 @@ export class SparePartRequestController {
   @Roles(Role.MaintenanceTech)
   @Patch('receive')
   receive(@Body() dto: ReceiveSparePartRequestDto, @Req() req: Request) {
-    const userId = (req.user as any).user_id;
+    const userId = (req.user as any).id;
     return this.service.receive(dto, userId);
   }
 }
