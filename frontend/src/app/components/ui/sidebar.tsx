@@ -89,5 +89,7 @@ const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: str
   ],
   ST: [
     { label: 'รายการอะไหล่', icon: <Inventory2Outlined fontSize="small" />, href: '/role-page/storage/part-dashboard' },
+    { label: 'คำขอเบิกอะไหล่', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/storage/part-request-dashboard' },
+    { label: 'คำขอซื้ออะไหล่', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/storage/part-purchase-dashboard' },
   ],
 };

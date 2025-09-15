@@ -37,7 +37,7 @@ export default function PurchasePage() {
     {
       id: 101,
       requestedBy: "Emily Carter",
-      status: "Waiting for Approval",
+      status: "New",
       requestedDate: "2024-03-01",
       parts: [
         { id: "p1", name: "Motor", qty: 2 },
@@ -67,7 +67,7 @@ export default function PurchasePage() {
         <div className="flex-1 space-y-4">
           <h2 className="font-bold text-lg mb-2">Spare Part Requests</h2>
           {mockRequests.map((r) => (
-            <PartItem key={r.id} {...r} mode="request" role="maintenance manager" />
+            <PartItem key={r.id} {...r} mode="request" role="production manager" />
           ))}
         </div>
 
