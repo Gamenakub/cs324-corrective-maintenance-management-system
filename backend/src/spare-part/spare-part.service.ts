@@ -42,7 +42,7 @@ export class SparePartService {
         where,
         skip: (page - 1) * pageSize,
         take: pageSize,
-        orderBy: { part_id: 'desc' },
+        orderBy: { part_id: 'asc' },
       }),
       this.prisma.sparePart.count({ where }),
     ]);

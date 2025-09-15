@@ -1,45 +1,88 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/app/components/ui/button';
-import { Add } from '@mui/icons-material';
+import Add from '@mui/icons-material/Add';
 import Link from 'next/link';
 
-// ✅ Dummy part data
-const dummyParts = [
-  { id: 1, partId: 'P-001', name: 'มอเตอร์ไฟฟ้า', quantityStocked: 20, quantityAvailable: 15, unit: 'ชิ้น' },
-  { id: 2, partId: 'P-002', name: 'สายพาน', quantityStocked: 10, quantityAvailable: 5, unit: 'เส้น' },
-  { id: 3, partId: 'P-003', name: 'เฟือง', quantityStocked: 15, quantityAvailable: 0, unit: 'ชิ้น' },
-  { id: 4, partId: 'P-004', name: 'ลูกปืน', quantityStocked: 25, quantityAvailable: 20, unit: 'ชิ้น' },
-  { id: 5, partId: 'P-005', name: 'ใบพัด', quantityStocked: 8, quantityAvailable: 2, unit: 'ชิ้น' },
-  { id: 6, partId: 'P-006', name: 'เพลาขับ', quantityStocked: 15, quantityAvailable: 10, unit: 'ชิ้น' },
-  { id: 7, partId: 'P-007', name: 'เซ็นเซอร์ความร้อน', quantityStocked: 5, quantityAvailable: 0, unit: 'ชิ้น' },
-  { id: 8, partId: 'P-008', name: 'สวิตช์', quantityStocked: 30, quantityAvailable: 30, unit: 'ชิ้น' },
-  { id: 9, partId: 'P-009', name: 'สายไฟ', quantityStocked: 12, quantityAvailable: 3, unit: 'เมตร' },
-  { id: 10, partId: 'P-010', name: 'แบริ่ง', quantityStocked: 18, quantityAvailable: 0, unit: 'ชิ้น' },
-];
+type SparePart = {
+  partId: number;
+  partName: string;
+  unit: string;
+  quantity: number;
+  available: number;
+  status: string;
+};
 
-type Part = typeof dummyParts[number];
+type PartsListResponse =
+  | SparePart[]
+  | {
+      items: any[]; // raw from backend
+      total?: number;
+      page?: number;
+      pageSize?: number;
+    };
 
 export default function PartDashboard() {
-  const [parts, setParts] = useState<Part[]>([]);
+  const [parts, setParts] = useState<SparePart[]>([]);
   const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState<string | null>(null);
+
+  // ถ้ามี search และเพจจริง ให้ผูกกับ state/URLSearchParams ได้
+  const page = 1;
+  const pageSize = 200;
+  const q = ''; // ปรับตามการใช้งานจริง
 
   useEffect(() => {
-    setTimeout(() => {
-      setParts(dummyParts);
-      setLoading(false);
-    }, 500);
-  }, []);
+    let alive = true;
 
-  const getStatus = (part: Part) => {
-    if (part.quantityAvailable === 0) return 'Out of Stock';
-    if (part.quantityAvailable < part.quantityStocked / 2) return 'Low Stock';
+    (async () => {
+      try {
+        setLoading(true);
+        setErr(null);
+
+        const url = new URL(`${process.env.API_URL}/spare-parts`);
+        if (q) url.searchParams.set('q', q);
+        url.searchParams.set('page', String(page));
+        url.searchParams.set('pageSize', String(pageSize));
+
+        const res = await fetch(url.toString(), {
+          method: 'GET',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        if (!res.ok) {
+          const t = await res.text().catch(() => '');
+          throw new Error(t || `Fetch failed: ${res.status}`);
+        }
+
+        const data: PartsListResponse = await res.json();
+        if (!alive) return;
+
+        const rawItems = Array.isArray(data) ? data : data.items ?? [];
+        const normalized: SparePart[] = rawItems.map(normalizePart);
+        setParts(normalized);
+      } catch (e: any) {
+        if (!alive) return;
+        setErr(e?.message ?? 'โหลดข้อมูลอะไหล่ไม่สำเร็จ');
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [q, page, pageSize]);
+
+  const getStatus = (p: SparePart) => {
+    if (p.available === 0) return 'Out of Stock';
+    if (p.available < p.quantity / 2) return 'Low Stock';
     return 'Available';
   };
 
   const countByStatus = (status: 'Available' | 'Low Stock' | 'Out of Stock') =>
-    parts.filter(p => getStatus(p) === status).length;
+    parts.filter((p) => getStatus(p) === status).length;
 
   return (
     <div className="min-h-screen flex relative">
@@ -52,6 +95,20 @@ export default function PartDashboard() {
               <span className="pt-1 ml-2 text-4xl font-normal">/ รายการอะไหล่</span>
             </h1>
           </div>
+        </div>
+
+        {/* Loading / Error */}
+        <div className="px-4 pt-4">
+          {loading && (
+            <div className="mb-4 w-full rounded-md border bg-white p-4">
+              กำลังโหลดข้อมูลอะไหล่...
+            </div>
+          )}
+          {err && (
+            <div className="mb-4 w-full rounded-md border border-red-300 bg-red-50 p-4 text-red-700">
+              {err}
+            </div>
+          )}
         </div>
 
         {/* Summary cards */}
@@ -89,11 +146,11 @@ export default function PartDashboard() {
               </thead>
               <tbody>
                 {parts.map((p) => (
-                  <tr key={p.id} className="border-t">
+                  <tr key={p.partId} className="border-t">
                     <td className="p-3">{p.partId}</td>
-                    <td className="p-3">{p.name}</td>
-                    <td className="p-3">{p.quantityStocked}</td>
-                    <td className="p-3">{p.quantityAvailable}</td>
+                    <td className="p-3">{p.partName}</td>
+                    <td className="p-3">{p.quantity}</td>
+                    <td className="p-3">{p.available}</td>
                     <td className="p-3">{p.unit}</td>
                     <td className="p-3">
                       <span
@@ -109,29 +166,49 @@ export default function PartDashboard() {
                       </span>
                     </td>
                     <td className="p-3">
-                      <Link href={`/role-page/storage/part-detail?partId=${p.id}`}>
+                      {/* ใช้ part_id ให้ตรงกับ controller */}
+                      <Link href={`/role-page/storage/part-detail?part_id=${p.partId}`}>
                         <Button className="text-white bg-blue-400 hover:bg-blue-500">ดูรายละเอียด</Button>
                       </Link>
                     </td>
                   </tr>
                 ))}
+                {!loading && parts.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="p-4 text-center text-gray-500">
+                      ไม่พบข้อมูลอะไหล่
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           )}
         </div>
       </main>
 
-    {/* Floating Action Button */}
-        <div className="fixed bottom-8 right-8">
-            <Link href="/role-page/storage/manage-part">
-                <button
-                className="flex items-center justify-center bg-green-400 hover:bg-green-500 text-white w-14 h-14 rounded-full shadow-lg p-0"
-                style={{ minWidth: '0' }}
-                >
-                <Add className="w-6 h-6" />
-                </button>
-            </Link>
-        </div>
+      {/* Floating Action Button */}
+      <div className="fixed bottom-8 right-8">
+        <Link href="/role-page/storage/manage-part">
+          <button
+            className="flex items-center justify-center bg-green-400 hover:bg-green-500 text-white w-14 h-14 rounded-full shadow-lg p-0"
+            style={{ minWidth: '0' }}
+          >
+            <Add className="w-6 h-6" />
+          </button>
+        </Link>
+      </div>
     </div>
   );
+}
+
+/** Normalize ฟิลด์จาก backend ให้เข้ากับ UI */
+function normalizePart(x: any): SparePart {
+  return {
+    partId: x.part_code ?? x.partId ?? x.code ?? `P-${x.part_id ?? x.id}`,
+    partName: x.name ?? x.partName ?? '',
+    quantity: x.quantity_stocked ?? x.quantityStocked ?? x.stock ?? 0,
+    available: x.quantity_available ?? x.quantityAvailable ?? x.available ?? 0,
+    unit: x.unit ?? x.uom ?? 'ชิ้น',
+    status: x.status
+  };
 }

@@ -26,7 +26,7 @@ export class MachineController {
     return this.service.list(q, page!, pageSize!);
   }
 
-  @Get('detail')
+  @Get('detail') // localhost:3000/machines/detail?serialNo=N123
   async get(@Query('serialNo') serialNo: string) {
     return this.service.get(serialNo);
   }

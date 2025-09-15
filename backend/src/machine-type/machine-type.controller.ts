@@ -11,7 +11,7 @@ import { CreateMachineTypeDto } from './dto/create-machine-type.dto';
 import { UpdateMachineTypeDto } from './dto/update-machine-type.dto';
 import { MachineTypeService } from './machine-type.service';
 
-@Controller('machine-types')
+@Controller('machine-types') //localhost:3001/machine-types/
 export class MachineTypeController {
   constructor(private readonly service: MachineTypeService) {}
 
