@@ -23,7 +23,7 @@ async signIn(
   @Body() signInDto: Record<string, any>,
   @Res({ passthrough: true }) res: Response,) {
   const { access_token, user } = await this.authService.signIn(
-    signInDto.email,
+    signInDto.userId,
     signInDto.password,
   );
 
@@ -38,8 +38,8 @@ async signIn(
   return {
     message: 'Login successful',
     user: {
-      userId: user.sub,
-      username: user.username,
+      id: user.id,
+      name: user.name,
       role: user.role,
     },
   };

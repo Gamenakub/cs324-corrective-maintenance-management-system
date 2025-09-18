@@ -19,13 +19,13 @@ export class RequestItemDto {
   @Type(() => String)
   deadline!: string;
 
-  @IsInt()
-  @Type(() => Number)
-  requestedBy!: number;
+  @IsString()
+  @Type(() => String)
+  requestedBy!: string;
 
-  @IsInt()
-  @Type(() => Number)
-  requestedTo!: number;
+  @IsString()
+  @Type(() => String)
+  requestTo!: string;
 }
 
 export class CreateMaintenanceRequestsDto {
@@ -40,8 +40,8 @@ export class CreateMaintenanceRequestsResponseDto {
   items!: Array<{
     repairRequestId: string | number;
     description: string;
-    requestedBy: number;
-    requestedTo: number;
+    requestedBy: string;
+    requestTo: string;
     deadline: string;
     status?: string;
   }>;

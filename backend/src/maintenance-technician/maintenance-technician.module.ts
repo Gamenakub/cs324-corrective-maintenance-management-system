@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { MaintenanceTechnicianController } from './maintenance-technician.controller';
 import { MaintenanceTechnicianService } from './maintenance-technician.service';
-import { PrismaService } from '../prisma/prisma.service';
+import { DbModule } from '../db/db.module';
 
 @Module({
+  imports: [DbModule],
   controllers: [MaintenanceTechnicianController],
-  providers: [MaintenanceTechnicianService, PrismaService],
+  providers: [MaintenanceTechnicianService],
+  exports: [MaintenanceTechnicianService]
 })
 export class MaintenanceTechnicianModule {}

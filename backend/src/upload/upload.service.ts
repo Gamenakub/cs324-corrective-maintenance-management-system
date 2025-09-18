@@ -1,23 +1,16 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { DbService } from '../db/db.service';
 
 @Injectable()
 export class UploadService {
-  constructor(private prisma: PrismaService) {}
-
-  // async saveProfilePath(userId: number, filename: string) {
-  //   const updated = await this.prisma.user.update({
-  //     where: { id: userId },
-  //     data: { profilePath: filename },
-  //   });
-  //   return `/uploads/${updated.profilePath}`;
-  // }
+  constructor(private readonly db: DbService) {}
 
   async saveSignaturePath(userId: number, filename: string) {
-    const updated = await this.prisma.user.update({
-      where: { id: userId },
-      data: { signature_path: filename },
-    });
-    return `/uploads/${updated.signature_path}`;
+    const res = await this.db.exec(
+      `UPDATE users SET signature_path = ? WHERE id = ?`,
+      [filename, userId],
+    );
+    if (res.affectedRows === 0) throw new NotFoundException('User not found');
+    return `/uploads/${filename}`;
   }
 }

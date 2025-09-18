@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { DbService } from '../db/db.service';
 import { CreateTechnicianDto } from './dto/create-technician.dto';
 import { UpdateTechnicianDto } from './dto/update-technician.dto';
 import * as bcrypt from 'bcrypt';
@@ -13,16 +13,25 @@ type Technician = {
   status: 'active' | 'inactive';
 };
 
+type UserRow = {
+  id: number;
+  email: string;
+  username: string;
+  role: string;
+  signature_path: string | null;
+  status: 'active' | 'inactive';
+};
+
 @Injectable()
 export class MaintenanceTechnicianService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly db: DbService) {}
 
-  private toObj(u: any): Technician {
+  private toObj(u: UserRow): Technician {
     return {
       userId: u.id,
       email: u.email,
       username: u.username,
-      role: u.role,
+      role: 'MT',
       signaturePath: u.signature_path,
       status: u.status,
     };
@@ -31,77 +40,66 @@ export class MaintenanceTechnicianService {
   async list(q?: string, page = 1, pageSize = 20): Promise<{
     page: number; pageSize: number; total: number; items: Technician[];
   }> {
-    const where: any = { role: 'MT', status: 'active' };
+    const offset = (page - 1) * pageSize;
+
+    const whereParts: string[] = ['role = ?', 'status = ?'];
+    const params: any[] = ['MT', 'active'];
+
     if (q) {
-      where.OR = [
-        { email: { contains: q, mode: 'insensitive' } },
-        { username: { contains: q, mode: 'insensitive' } },
-      ];
+      whereParts.push('(email LIKE ? OR username LIKE ?)');
+      const kw = `%${q}%`;
+      params.push(kw, kw);
     }
+    const whereSql = `WHERE ${whereParts.join(' AND ')}`;
 
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.user.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { id: 'desc' },
-        select: {
-          id: true,
-          email: true,
-          username: true,
-          role: true,
-          signature_path: true,
-          status: true,
-        },
-      }),
-      this.prisma.user.count({ where }),
-    ]);
+    const items = await this.db.queryRows<UserRow>(
+      `SELECT id, email, username, role, signature_path, status
+       FROM users
+       ${whereSql}
+       ORDER BY id DESC
+       LIMIT ? OFFSET ?`,
+      [...params, pageSize, offset],
+    );
 
-    return { page, pageSize, total, items: items.map(this.toObj) };
+    const [countRow] = await this.db.queryRows<{ cnt: number }>(
+      `SELECT COUNT(*) AS cnt
+       FROM users
+       ${whereSql}`,
+      params,
+    );
+
+    return {
+      page,
+      pageSize,
+      total: countRow?.cnt ?? 0,
+      items: items.map(this.toObj),
+    };
   }
 
   async get(userId: number): Promise<Technician> {
-    const u = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        role: true,
-        signature_path: true,
-        status: true,
-      },
-    });
-    if (!u || u.role !== 'MT' || u.status !== 'active') {
-      throw new NotFoundException('Technician not found');
-    }
+    const rows = await this.db.queryRows<UserRow>(
+      `SELECT id, email, username, role, signature_path, status
+       FROM users
+       WHERE id = ? AND role = 'MT' AND status = 'active'
+       LIMIT 1`,
+      [userId],
+    );
+    const u = rows[0];
+    if (!u) throw new NotFoundException('Technician not found');
     return this.toObj(u);
   }
 
   async create(dto: CreateTechnicianDto): Promise<Technician> {
     const hashed = await bcrypt.hash(dto.password, 10);
     try {
-      const u = await this.prisma.user.create({
-        data: {
-          email: dto.email,
-          username: dto.username,
-          password: hashed,
-          role: 'MT',
-          status: 'active',
-          signature_path: dto.signaturePath ?? null,
-        },
-        select: {
-          id: true,
-          email: true,
-          username: true,
-          role: true,
-          signature_path: true,
-          status: true,
-        },
-      });
-      return this.toObj(u);
+      const res = await this.db.exec(
+        `INSERT INTO users (email, username, password, role, status, signature_path)
+         VALUES (?, ?, ?, 'MT', 'active', ?)`,
+        [dto.email, dto.username, hashed, dto.signaturePath ?? null],
+      );
+      return this.get(res.insertId);
     } catch (e: any) {
-      if (e?.code === 'P2002') {
+      if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
         throw new ConflictException('Email or username already exists');
       }
       throw e;
@@ -109,65 +107,55 @@ export class MaintenanceTechnicianService {
   }
 
   async update(userId: number, dto: UpdateTechnicianDto): Promise<Technician> {
-    const existing = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, role: true, status: true },
-    });
-    if (!existing || existing.role !== 'MT') {
+    const exists = await this.db.queryRows<Pick<UserRow, 'id' | 'role'>>(
+      `SELECT id, role FROM users WHERE id = ? LIMIT 1`,
+      [userId],
+    );
+    if (!exists[0] || exists[0].role !== 'MT') {
       throw new NotFoundException('Technician not found');
     }
 
-    const password = dto.password ? await bcrypt.hash(dto.password, 10) : undefined;
+    const sets: string[] = [];
+    const params: any[] = [];
 
-    try {
-      const u = await this.prisma.user.update({
-        where: { id: userId },
-        data: {
-          email: dto.email ?? undefined,
-          username: dto.username ?? undefined,
-          password: password ?? undefined,
-          signature_path: dto.signaturePath ?? undefined,
-          role: 'MT',
-        },
-        select: {
-          id: true,
-          email: true,
-          username: true,
-          role: true,
-          signature_path: true,
-          status: true,
-        },
-      });
-      return this.toObj(u);
-    } catch (e: any) {
-      if (e?.code === 'P2002') {
-        throw new ConflictException('Email or username already exists');
-      }
-      throw e;
+    if (dto.email !== undefined)         { sets.push('email = ?');          params.push(dto.email); }
+    if (dto.username !== undefined)      { sets.push('username = ?');       params.push(dto.username); }
+    if (dto.signaturePath !== undefined) { sets.push('signature_path = ?'); params.push(dto.signaturePath); }
+    if (dto.password) {
+      const hashed = await bcrypt.hash(dto.password, 10);
+      sets.push('password = ?'); params.push(hashed);
     }
+    sets.push('role = ?'); params.push('MT');
+
+    if (sets.length) {
+      try {
+        await this.db.exec(
+          `UPDATE users SET ${sets.join(', ')} WHERE id = ?`,
+          [...params, userId],
+        );
+      } catch (e: any) {
+        if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
+          throw new ConflictException('Email or username already exists');
+        }
+        throw e;
+      }
+    }
+    return this.get(userId);
   }
 
   async remove(userId: number): Promise<Technician> {
-    const existing = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, role: true },
-    });
-    if (!existing || existing.role !== 'MT') {
+    const exists = await this.db.queryRows<Pick<UserRow, 'id' | 'role'>>(
+      `SELECT id, role FROM users WHERE id = ? LIMIT 1`,
+      [userId],
+    );
+    if (!exists[0] || exists[0].role !== 'MT') {
       throw new NotFoundException('Technician not found');
     }
 
-    const u = await this.prisma.user.update({
-      where: { id: userId },
-      data: { status: 'inactive' },
-      select: {
-        id: true,
-        email: true,
-        username: true,
-        role: true,
-        signature_path: true,
-        status: true,
-      },
-    });
-    return this.toObj(u);
+    await this.db.exec(
+      `UPDATE users SET status = 'inactive' WHERE id = ?`,
+      [userId],
+    );
+    return this.get(userId);
   }
 }

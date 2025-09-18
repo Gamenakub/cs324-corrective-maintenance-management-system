@@ -1,13 +1,10 @@
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-  ForbiddenException,
-} from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { Injectable, BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { DbService } from '../db/db.service';
 import { CreateRepairTasksDto } from './dto/create-repair-task.dto';
 import { AcceptTaskDto } from './dto/accept-task.dto';
 import { UpdateRepairTaskDto } from './dto/update-repair-task.dto';
+import { withTx } from '../db/tx';
+import { queryRowsTx, execTx } from '../db/tx-helper';
 
 const TECHNICIAN_ROLE = 'MT';
 
@@ -21,71 +18,80 @@ type RepairTask = {
   endTime: Date | null;
 };
 
+type TaskRow = {
+  task_no: number;
+  repair_request_id: number;
+  technician_id: number;
+  task_status: string;
+  description: string | null;
+  start_time: Date | null;
+  end_time: Date | null;
+};
+
 @Injectable()
 export class RepairTaskService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly db: DbService) {}
 
-  private toObj(task: any): RepairTask {
-    return {
-      taskNo: task.task_no,
-      repairRequestId: task.repair_request_id,
-      technicianId: task.technician_id,
-      taskStatus: task.task_status,
-      description: task.description,
-      startTime: task.start_time,
-      endTime: task.end_time,
-    };
-  }
+  private toObj = (t: TaskRow): RepairTask => ({
+    taskNo: t.task_no,
+    repairRequestId: t.repair_request_id,
+    technicianId: t.technician_id,
+    taskStatus: t.task_status,
+    description: t.description,
+    startTime: t.start_time,
+    endTime: t.end_time,
+  });
 
   async assign(dto: CreateRepairTasksDto, managerUserId: number) {
-    const request = await this.prisma.repairRequest.findUnique({
-      where: { repair_request_id: dto.repairRequestId },
-    });
-    if (!request) throw new NotFoundException('Repair request not found');
+    const reqRows = await this.db.queryRows<{ repair_request_id: number }>(
+      `SELECT repair_request_id FROM repair_request WHERE repair_request_id = ? LIMIT 1`,
+      [dto.repairRequestId],
+    );
+    if (!reqRows[0]) throw new NotFoundException('Repair request not found');
 
-    return this.prisma.$transaction(async (tx) => {
+    return withTx(this.db, async (conn) => {
       const techIds = dto.items.map((i) => i.technician_id);
+      if (!techIds.length) {
+        throw new BadRequestException('No technician items');
+      }
 
-      const techs = await tx.user.findMany({
-        where: {
-          id: { in: techIds },
-          status: 'active',
-        },
-        select: { id: true, role: true },
-      });
-
-      const okTechIds = new Set(
-        techs.filter((t) => t.role === TECHNICIAN_ROLE).map((t) => t.id),
+      const placeholders = techIds.map(() => '?').join(',');
+      const techs = await queryRowsTx<{ id: number; role: string; status: string }>(
+        conn,
+        `SELECT id, role, status FROM users WHERE id IN (${placeholders})`,
+        techIds,
       );
-
-      const invalid = techIds.filter((id) => !okTechIds.has(id));
+      const ok = new Set(techs.filter((t) => t.role === TECHNICIAN_ROLE && t.status === 'active').map((t) => t.id));
+      const invalid = techIds.filter((id) => !ok.has(id));
       if (invalid.length) {
-        throw new BadRequestException(
-          `Invalid technician(s): ${invalid.join(
-            ', ',
-          )} (must be active and role=MT)`,
-        );
+        throw new BadRequestException(`Invalid technician(s): ${invalid.join(', ')} (must be active and role=MT)`);
       }
 
       const nowIso = new Date().toISOString();
-      const created = await Promise.all(
-        dto.items.map((it) =>
-          tx.repairTask.create({
-            data: {
-              repair_request_id: dto.repairRequestId,
-              technician_id: it.technician_id,
-              task_status: 'ASSIGNED',
-              description: it.description ?? null,
-              start_time: new Date(it.startTime ?? nowIso),
-            },
-          }),
-        ),
+      for (const it of dto.items) {
+        await execTx(
+          conn,
+          `INSERT INTO repair_task
+             (repair_request_id, technician_id, task_status, description, start_time)
+           VALUES (?, ?, 'ASSIGNED', ?, ?)`,
+          [dto.repairRequestId, it.technician_id, it.description ?? null, new Date(it.startTime ?? nowIso)],
+        );
+      }
+
+      await execTx(
+        conn,
+        `UPDATE repair_request SET status = 'ASSIGNED' WHERE repair_request_id = ?`,
+        [dto.repairRequestId],
       );
 
-      await tx.repairRequest.update({
-        where: { repair_request_id: dto.repairRequestId },
-        data: { status: 'ASSIGNED' },
-      });
+      const created = await queryRowsTx<TaskRow>(
+        conn,
+        `SELECT task_no, repair_request_id, technician_id, task_status, description, start_time, end_time
+         FROM repair_task
+         WHERE repair_request_id = ?
+         ORDER BY task_no ASC`,
+        [dto.repairRequestId],
+      );
 
       return {
         repairRequestId: dto.repairRequestId,
@@ -95,12 +101,14 @@ export class RepairTaskService {
   }
 
   async acceptTask(dto: AcceptTaskDto, technicianUserId: number) {
-    const task = await this.prisma.repairTask.findUnique({
-      where: { task_no: dto.taskNo },
-      select: { task_no: true, technician_id: true, task_status: true },
-    });
+    const rows = await this.db.queryRows<Pick<TaskRow, 'task_no' | 'technician_id' | 'task_status'>>(
+      `SELECT task_no, technician_id, task_status
+       FROM repair_task
+       WHERE task_no = ? LIMIT 1`,
+      [dto.taskNo],
+    );
+    const task = rows[0];
     if (!task) throw new NotFoundException('Task not found');
-
     if (task.technician_id !== technicianUserId) {
       throw new ForbiddenException('You are not assigned to this task');
     }
@@ -108,56 +116,76 @@ export class RepairTaskService {
       throw new BadRequestException('Task is not in ASSIGNED state');
     }
 
-    const updated = await this.prisma.repairTask.update({
-      where: { task_no: dto.taskNo },
-      data: {
-        task_status: 'IN_PROGRESS',
-        start_time: new Date(),
-      },
-    });
+    await this.db.exec(
+      `UPDATE repair_task
+         SET task_status = 'IN_PROGRESS', start_time = NOW()
+       WHERE task_no = ?`,
+      [dto.taskNo],
+    );
+
+    const [updated] = await this.db.queryRows<TaskRow>(
+      `SELECT task_no, repair_request_id, technician_id, task_status, description, start_time, end_time
+       FROM repair_task WHERE task_no = ?`,
+      [dto.taskNo],
+    );
     return this.toObj(updated);
   }
 
   async updateStatus(dto: UpdateRepairTaskDto, actorUserId: number) {
-    const task = await this.prisma.repairTask.findUnique({
-      where: { task_no: dto.taskNo },
-    });
+    const rows = await this.db.queryRows<TaskRow>(
+      `SELECT task_no, repair_request_id, technician_id, task_status, description, start_time, end_time
+       FROM repair_task WHERE task_no = ? LIMIT 1`,
+      [dto.taskNo],
+    );
+    const task = rows[0];
     if (!task) throw new NotFoundException('Task not found');
-
     if (task.technician_id !== actorUserId) {
-      throw new ForbiddenException(
-        'Only the assigned technician can update this task',
-      );
+      throw new ForbiddenException('Only the assigned technician can update this task');
     }
 
-    const data: any = { task_status: dto.newStatus };
+    const sets: string[] = ['task_status = ?'];
+    const params: any[] = [dto.newStatus];
+
     if (dto.newStatus === 'DONE') {
-      data.end_time = dto.endTime ? new Date(dto.endTime) : new Date();
+      sets.push('end_time = ?');
+      params.push(dto.endTime ? new Date(dto.endTime) : new Date());
     }
 
-    const updated = await this.prisma.repairTask.update({
-      where: { task_no: dto.taskNo },
-      data,
-    });
+    await this.db.exec(
+      `UPDATE repair_task SET ${sets.join(', ')} WHERE task_no = ?`,
+      [...params, dto.taskNo],
+    );
+
+    const [updated] = await this.db.queryRows<TaskRow>(
+      `SELECT task_no, repair_request_id, technician_id, task_status, description, start_time, end_time
+       FROM repair_task WHERE task_no = ?`,
+      [dto.taskNo],
+    );
     return this.toObj(updated);
   }
 
   async listByRequest(repairRequestId: number) {
-    const rows = await this.prisma.repairTask.findMany({
-      where: { repair_request_id: repairRequestId },
-      orderBy: { task_no: 'asc' },
-    });
+    const rows = await this.db.queryRows<TaskRow>(
+      `SELECT task_no, repair_request_id, technician_id, task_status, description, start_time, end_time
+       FROM repair_task
+       WHERE repair_request_id = ?
+       ORDER BY task_no ASC`,
+      [repairRequestId],
+    );
     return rows.map(this.toObj);
   }
 
   async myTasks(technicianUserId: number, status?: string) {
-    const rows = await this.prisma.repairTask.findMany({
-      where: {
-        technician_id: technicianUserId,
-        ...(status ? { task_status: status } : {}),
-      },
-      orderBy: [{ task_status: 'asc' }, { task_no: 'asc' }],
-    });
+    const where = status ? `WHERE technician_id = ? AND task_status = ?` : `WHERE technician_id = ?`;
+    const params = status ? [technicianUserId, status] : [technicianUserId];
+
+    const rows = await this.db.queryRows<TaskRow>(
+      `SELECT task_no, repair_request_id, technician_id, task_status, description, start_time, end_time
+       FROM repair_task
+       ${where}
+       ORDER BY task_status ASC, task_no ASC`,
+      params,
+    );
     return rows.map(this.toObj);
   }
 }

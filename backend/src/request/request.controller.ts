@@ -23,7 +23,7 @@ export class RequestController {
   async list(
     @Query('status') status?: string,
     @Query('machine_id') machineId?: string,
-    @Query('requested_by') requestedBy?: number,
+    @Query('requested_by') requestedBy?: string,
   ) {
     return this.service.list({ status, machineId, requestedBy });
   }

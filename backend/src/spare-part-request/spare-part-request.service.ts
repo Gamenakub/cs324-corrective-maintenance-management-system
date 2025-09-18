@@ -1,10 +1,7 @@
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-  ForbiddenException,
-} from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { Injectable, BadRequestException, NotFoundException, ForbiddenException, ConflictException } from '@nestjs/common';
+import { DbService } from '../db/db.service';
+import { withTx } from '../db/tx';
+import { queryRowsTx, execTx } from '../db/tx-helper';
 import { CreateSparePartRequestDto, DecideSparePartRequestDto } from './dto/create-spare-part-request.dto';
 import { SparePartRequestStatus } from './enums/spare-part-request-status.enum';
 import { RepairTaskStatus } from '../repair-task/enums/repair-task-status.enum';
@@ -51,9 +48,49 @@ type SparePartRequest = {
   purchaseRequests?: PurchaseRequest[];
 };
 
+type SPRRow = {
+  spare_part_request_id: number;
+  request_date: Date;
+  status: string;
+  requested_by: number;
+  approved_by: number | null;
+  task_no: number;
+  repair_request_id: number;
+};
+
+type SPRItemRow = {
+  spare_part_request_list_id: number;
+  spare_part_request_id: number;
+  part_id: number;
+  quantity: number;
+};
+
+type PRRow = {
+  purchase_request_id: number;
+  status: string;
+  task_no: number | null;
+  repair_request_id: number | null;
+  spare_part_request_id: number | null;
+};
+
+type PRItemRow = {
+  purchase_request_list_id: number;
+  purchase_request_id: number;
+  part_id: number;
+  quantity: number;
+};
+
+type PartRow = {
+  part_id: number;
+  part_name: string;
+  unit: string | null;
+  available: number;
+  quantity: number;
+};
+
 @Injectable()
 export class SparePartRequestService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly db: DbService) {}
 
   private toItemObj = (it: any): SparePartRequestItem => ({
     sparePartRequestListId: it.spare_part_request_list_id,
@@ -97,202 +134,369 @@ export class SparePartRequestService {
     purchaseRequests: spr.purchaseRequests ? spr.purchaseRequests.map(this.toPRObj) : undefined,
   });
 
-  // MT สร้างใบขอเบิกอะไหล่
   async create(dto: CreateSparePartRequestDto, technicianUserId: number) {
-    // ตรวจ task และสิทธิ์
-    const task = await this.prisma.repairTask.findUnique({
-      where: { task_no: dto.taskNo },
-      select: { task_no: true, technician_id: true, task_status: true },
-    });
+    const tasks = await this.db.queryRows<{ task_no: number; technician_id: number; task_status: string }>(
+      `SELECT task_no, technician_id, task_status FROM repair_task WHERE task_no = ? LIMIT 1`,
+      [dto.taskNo],
+    );
+    const task = tasks[0];
     if (!task) throw new NotFoundException('Repair task not found');
-    if (task.technician_id !== technicianUserId) {
-      throw new ForbiddenException('You do not have permission for this task');
-    }
-    if (task.task_status !== RepairTaskStatus.IN_PROGRESS) {
-      throw new BadRequestException('You can not request spare part for this task now');
-    }
+    if (task.technician_id !== technicianUserId) throw new ForbiddenException('You do not have permission for this task');
+    if (task.task_status !== RepairTaskStatus.IN_PROGRESS) throw new BadRequestException('You can not request spare part for this task now');
 
-    // โหลด part และเช็คสต็อก
     const partIds = dto.items.map((i) => i.partId);
-    const parts = await this.prisma.sparePart.findMany({
-      where: { part_id: { in: partIds } },
-    });
-    const partsMap = new Map(parts.map((p) => [p.part_id, p]));
+    if (!partIds.length) throw new BadRequestException('No items');
 
+    const placeholders = partIds.map(() => '?').join(',');
+    const parts = await this.db.queryRows<PartRow>(
+      `SELECT part_id, part_name, unit, available, quantity FROM spare_part WHERE part_id IN (${placeholders})`,
+      partIds,
+    );
+    const pMap = new Map(parts.map((p) => [p.part_id, p]));
     const shortages: { partId: number; need: number; available: number }[] = [];
-    for (const item of dto.items) {
-      const p = partsMap.get(item.partId);
-      if (!p) throw new BadRequestException(`Part ${item.partId} not found`);
-      if (p.available < item.quantity) {
-        shortages.push({ partId: item.partId, need: item.quantity, available: p.available });
-      }
+    for (const it of dto.items) {
+      const p = pMap.get(it.partId);
+      if (!p) throw new BadRequestException(`Part ${it.partId} not found`);
+      if (p.available < it.quantity) shortages.push({ partId: it.partId, need: it.quantity, available: p.available });
     }
 
-    // ทำธุรกรรม: สร้าง SPR (และ PR ถ้าขาด)
-    return this.prisma.$transaction(async (ts) => {
-      const spr = await ts.sparePartRequest.create({
-        data: {
-          request_date: new Date(),
-          status: SparePartRequestStatus.WAITING_FOR_APPROVE,
-          requested_by: technicianUserId,
-          task_no: dto.taskNo,
-          repair_request_id: dto.repairRequestId,
-          items: {
-            create: dto.items.map((it) => ({
-              part_id: it.partId,
-              quantity: it.quantity,
-            })),
-          },
-        },
-        include: { items: true },
-      });
+    return withTx(this.db, async (conn) => {
+      const sprRes = await execTx(
+        conn,
+        `INSERT INTO spare_part_request
+           (request_date, status, requested_by, task_no, repair_request_id)
+         VALUES (NOW(), ?, ?, ?, ?)`,
+        [SparePartRequestStatus.WAITING_FOR_APPROVE, technicianUserId, dto.taskNo, dto.repairRequestId],
+      );
 
-      // อัปเดตสถานะ task ระหว่างรอคลังอนุมัติ
-      await ts.repairTask
-        .update({
-          where: { task_no: dto.taskNo },
-          data: { task_status: RepairTaskStatus.WAITING_FOR_APPROVE },
-        })
-        .catch(() => null);
+      const sprId = sprRes.insertId;
 
-      if (shortages.length) {
-        const pr = await ts.purchaseRequest.create({
-          data: {
-            requested_by: technicianUserId,
-            status: PurchaseRequestStatus.WAITING_FOR_APPROVE,
-            task_no: dto.taskNo,
-            repair_request_id: dto.repairRequestId,
-            spare_part_request_id: spr.spare_part_request_id,
-            items: {
-              create: shortages.map((s) => ({
-                part_id: s.partId,
-                quantity: s.need - s.available,
-              })),
-            },
-          },
-          include: { items: true },
-        });
-
-        return {
-          sparePartRequest: this.toObj(spr),
-          purchaseRequest: this.toPRObj(pr),
-          shortages, // ใช้ camelCase แล้ว
-        };
+      for (const it of dto.items) {
+        await execTx(
+          conn,
+          `INSERT INTO spare_part_request_list
+             (spare_part_request_id, part_id, quantity)
+           VALUES (?, ?, ?)`,
+          [sprId, it.partId, it.quantity],
+        );
       }
 
-      // ของพอ: ยังไม่ตัดสต็อกจนกว่าคลังจะอนุมัติ
-      return { sparePartRequest: this.toObj(spr) };
+      await execTx(
+        conn,
+        `UPDATE repair_task SET task_status = ? WHERE task_no = ?`,
+        [RepairTaskStatus.WAITING_FOR_APPROVE, dto.taskNo],
+      ).catch(() => null);
+
+      let prObj: PurchaseRequest | undefined;
+      if (shortages.length) {
+        const prRes = await execTx(
+          conn,
+          `INSERT INTO purchase_request
+             (requested_by, status, task_no, repair_request_id, spare_part_request_id, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, NOW(), NOW())`,
+          [technicianUserId, PurchaseRequestStatus.WAITING_FOR_APPROVE, dto.taskNo, dto.repairRequestId, sprId],
+        );
+        const prId = prRes.insertId;
+
+        for (const s of shortages) {
+          const qty = Math.max(0, s.need - s.available);
+          if (qty > 0) {
+            await execTx(
+              conn,
+              `INSERT INTO purchase_request_list
+                 (purchase_request_id, part_id, quantity)
+               VALUES (?, ?, ?)`,
+              [prId, s.partId, qty],
+            );
+          }
+        }
+
+        const [prRow] = await queryRowsTx<PRRow>(
+          conn,
+          `SELECT purchase_request_id, status, task_no, repair_request_id, spare_part_request_id
+           FROM purchase_request WHERE purchase_request_id = ?`,
+          [prId],
+        );
+        const prItems = await queryRowsTx<PRItemRow>(
+          conn,
+          `SELECT purchase_request_list_id, purchase_request_id, part_id, quantity
+           FROM purchase_request_list WHERE purchase_request_id = ?`,
+          [prId],
+        );
+        prObj = this.toPRObj({ ...prRow, items: prItems });
+      }
+
+      const [spr] = await queryRowsTx<SPRRow>(
+        conn,
+        `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
+         FROM spare_part_request WHERE spare_part_request_id = ?`,
+        [sprId],
+      );
+      const items = await queryRowsTx<SPRItemRow>(
+        conn,
+        `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
+         FROM spare_part_request_list WHERE spare_part_request_id = ?`,
+        [sprId],
+      );
+
+      const sprObj = this.toObj({ ...spr, items });
+      return prObj ? { sparePartRequest: sprObj, purchaseRequest: prObj, shortages } : { sparePartRequest: sprObj };
     });
   }
 
-  // คลังอนุมัติใบขอเบิก + ตัดสต็อก
   async approve(dto: DecideSparePartRequestDto, storageUserId: number): Promise<SparePartRequest> {
-    return this.prisma.$transaction(async (ts) => {
-      const spr = await ts.sparePartRequest.findUnique({
-        where: { spare_part_request_id: dto.sparePartRequestId },
-        include: { items: true },
-      });
+    return withTx(this.db, async (conn) => {
+      const sprs = await queryRowsTx<SPRRow>(
+        conn,
+        `SELECT spare_part_request_id, status, requested_by, approved_by, task_no, repair_request_id, request_date
+         FROM spare_part_request WHERE spare_part_request_id = ? FOR UPDATE`,
+        [dto.sparePartRequestId],
+      );
+      const spr = sprs[0];
       if (!spr) throw new NotFoundException('SparePartRequest not found');
       if (spr.status !== SparePartRequestStatus.WAITING_FOR_APPROVE) {
         throw new BadRequestException('Request must be WAITING_FOR_APPROVE');
       }
 
-      // ตรวจสต็อกและตัดออก
-      for (const it of spr.items) {
-        const part = await ts.sparePart.findUnique({ where: { part_id: it.part_id } });
+      const items = await queryRowsTx<SPRItemRow>(
+        conn,
+        `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
+         FROM spare_part_request_list WHERE spare_part_request_id = ?`,
+        [spr.spare_part_request_id],
+      );
+
+      for (const it of items) {
+        const parts = await queryRowsTx<PartRow>(
+          conn,
+          `SELECT part_id, available, quantity FROM spare_part WHERE part_id = ? FOR UPDATE`,
+          [it.part_id],
+        );
+        const part = parts[0];
         if (!part || part.available < it.quantity) {
           throw new BadRequestException(`Insufficient stock for part ${it.part_id}`);
         }
-        await ts.sparePart.update({
-          where: { part_id: it.part_id },
-          data: {
-            available: part.available - it.quantity,
-            quantity: part.quantity - it.quantity,
-          },
-        });
+        await execTx(
+          conn,
+          `UPDATE spare_part
+             SET available = available - ?, quantity = quantity - ?
+           WHERE part_id = ?`,
+          [it.quantity, it.quantity, it.part_id],
+        );
       }
 
-      const updated = await ts.sparePartRequest.update({
-        where: { spare_part_request_id: spr.spare_part_request_id },
-        data: { status: SparePartRequestStatus.APPROVE, approved_by: storageUserId },
-        include: { items: true },
-      });
+      await execTx(
+        conn,
+        `UPDATE spare_part_request
+           SET status = ?, approved_by = ?
+         WHERE spare_part_request_id = ?`,
+        [SparePartRequestStatus.APPROVE, storageUserId, spr.spare_part_request_id],
+      );
 
-      return this.toObj(updated);
+      const [updated] = await queryRowsTx<SPRRow>(
+        conn,
+        `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
+         FROM spare_part_request WHERE spare_part_request_id = ?`,
+        [spr.spare_part_request_id],
+      );
+
+      const items2 = await queryRowsTx<
+        SPRItemRow & { p_part_id?: number; p_part_name?: string; p_unit?: string | null; p_avail?: number; p_qty?: number }
+      >(
+        conn,
+        `SELECT
+           l.spare_part_request_list_id,
+           l.spare_part_request_id,
+           l.part_id,
+           l.quantity,
+           p.part_id   AS p_part_id,
+           p.part_name AS p_part_name,
+           p.unit      AS p_unit,
+           p.available AS p_avail,
+           p.quantity  AS p_qty
+         FROM spare_part_request_list l
+         LEFT JOIN spare_part p ON p.part_id = l.part_id
+         WHERE l.spare_part_request_id = ?`,
+        [spr.spare_part_request_id],
+      );
+
+      return this.toObj({
+        ...updated,
+        items: items2.map((it) =>
+          this.toItemObj({
+            ...it,
+            part: it.p_part_id
+              ? {
+                  part_id: it.p_part_id,
+                  part_name: it.p_part_name!,
+                  unit: it.p_unit ?? null,
+                  available: it.p_avail!,
+                  quantity: it.p_qty!,
+                }
+              : undefined,
+          }),
+        ),
+      });
     });
   }
 
   async reject(dto: DecideSparePartRequestDto, storageUserId: number): Promise<SparePartRequest> {
-    const updated = await this.prisma.sparePartRequest.update({
-      where: { spare_part_request_id: dto.sparePartRequestId },
-      data: {
-        status: SparePartRequestStatus.REJECT,
-        approved_by: storageUserId,
-        reject_reason: dto.rejectReason ?? null,
-      },
-      include: { items: true },
-    });
-    return this.toObj(updated);
+    await this.db.exec(
+      `UPDATE spare_part_request
+         SET status = ?, approved_by = ?, reject_reason = ?
+       WHERE spare_part_request_id = ?`,
+      [SparePartRequestStatus.REJECT, storageUserId, dto.rejectReason ?? null, dto.sparePartRequestId],
+    );
+
+    const [spr] = await this.db.queryRows<SPRRow>(
+      `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
+       FROM spare_part_request WHERE spare_part_request_id = ?`,
+      [dto.sparePartRequestId],
+    );
+
+    const items = await this.db.queryRows<SPRItemRow>(
+      `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
+       FROM spare_part_request_list WHERE spare_part_request_id = ?`,
+      [dto.sparePartRequestId],
+    );
+
+    return this.toObj({ ...spr, items });
   }
 
-  /* -------------------------------- queries ------------------------------- */
-
   async listByTask(taskNo: number): Promise<SparePartRequest[]> {
-    const rows = await this.prisma.sparePartRequest.findMany({
-      where: { task_no: taskNo },
-      orderBy: { spare_part_request_id: 'desc' },
-      include: { items: true },
-    });
-    return rows.map(this.toObj);
+    const sprs = await this.db.queryRows<SPRRow>(
+      `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
+       FROM spare_part_request
+       WHERE task_no = ?
+       ORDER BY spare_part_request_id DESC`,
+      [taskNo],
+    );
+    if (!sprs.length) return [];
+
+    const ids = sprs.map((s) => s.spare_part_request_id);
+    const placeholders = ids.map(() => '?').join(',');
+    const items = await this.db.queryRows<SPRItemRow>(
+      `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
+       FROM spare_part_request_list
+       WHERE spare_part_request_id IN (${placeholders})`,
+      ids,
+    );
+
+    const grouped: Record<number, SPRItemRow[]> = {};
+    for (const it of items) (grouped[it.spare_part_request_id] ||= []).push(it);
+
+    return sprs.map((s) => this.toObj({ ...s, items: grouped[s.spare_part_request_id] || [] }));
   }
 
   async getDetail(id: number): Promise<SparePartRequest | null> {
-    const spr = await this.prisma.sparePartRequest.findUnique({
-      where: { spare_part_request_id: id },
-      include: {
-        items: { include: { part: true } },
-        purchaseRequests: { include: { items: true } }, // ระวังชื่อ relation ให้ตรงกับ Prisma schema
-      },
+    const rows = await this.db.queryRows<SPRRow>(
+      `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
+       FROM spare_part_request WHERE spare_part_request_id = ? LIMIT 1`,
+      [id],
+    );
+    const spr = rows[0];
+    if (!spr) return null;
+
+    const items = await this.db.queryRows<
+      SPRItemRow & { p_part_id?: number; p_part_name?: string; p_unit?: string | null; p_avail?: number; p_qty?: number }
+    >(
+      `SELECT
+         l.spare_part_request_list_id,
+         l.spare_part_request_id,
+         l.part_id,
+         l.quantity,
+         p.part_id   AS p_part_id,
+         p.part_name AS p_part_name,
+         p.unit      AS p_unit,
+         p.available AS p_avail,
+         p.quantity  AS p_qty
+       FROM spare_part_request_list l
+       LEFT JOIN spare_part p ON p.part_id = l.part_id
+       WHERE l.spare_part_request_id = ?`,
+      [id],
+    );
+
+    const prs = await this.db.queryRows<PRRow>(
+      `SELECT purchase_request_id, status, task_no, repair_request_id, spare_part_request_id
+       FROM purchase_request WHERE spare_part_request_id = ?`,
+      [id],
+    );
+    let prItems: PRItemRow[] = [];
+    if (prs.length) {
+      const prIds = prs.map((p) => p.purchase_request_id);
+      const ph = prIds.map(() => '?').join(',');
+      prItems = await this.db.queryRows<PRItemRow>(
+        `SELECT purchase_request_list_id, purchase_request_id, part_id, quantity
+         FROM purchase_request_list WHERE purchase_request_id IN (${ph})`,
+        prIds,
+      );
+    }
+    const prGrouped: Record<number, PRItemRow[]> = {};
+    for (const it of prItems) (prGrouped[it.purchase_request_id] ||= []).push(it);
+
+    return this.toObj({
+      ...spr,
+      items: items.map((it) =>
+        this.toItemObj({
+          ...it,
+          part: it.p_part_id
+            ? {
+                part_id: it.p_part_id,
+                part_name: it.p_part_name!,
+                unit: it.p_unit ?? null,
+                available: it.p_avail!,
+                quantity: it.p_qty!,
+              }
+            : undefined,
+        }),
+      ),
+      purchaseRequests: prs.map((p) => this.toPRObj({ ...p, items: prGrouped[p.purchase_request_id] || [] })),
     });
-    return spr ? this.toObj(spr) : null;
   }
 
-  /* ------------------------------ receive flow ---------------------------- */
-
   async receive(dto: ReceiveSparePartRequestDto, technicianUserId: number): Promise<{ sparePartRequest: SparePartRequest }> {
-    return this.prisma.$transaction(async (tx) => {
-      const spr = await tx.sparePartRequest.findUnique({
-        where: { spare_part_request_id: dto.sparePartRequestId },
-        select: {
-          spare_part_request_id: true,
-          status: true,
-          requested_by: true,
-          approved_by: true,
-          task_no: true,
-        },
-      });
+    return withTx(this.db, async (conn) => {
+      const rows = await queryRowsTx<Pick<SPRRow, 'spare_part_request_id' | 'requested_by' | 'status' | 'task_no'>>(
+        conn,
+        `SELECT spare_part_request_id, requested_by, status, task_no
+         FROM spare_part_request WHERE spare_part_request_id = ? FOR UPDATE`,
+        [dto.sparePartRequestId],
+      );
+      const spr = rows[0];
       if (!spr) throw new NotFoundException('SparePartRequest not found');
-
-      if (spr.requested_by !== technicianUserId) {
-        throw new ForbiddenException('Only the requester technician can receive parts');
-      }
+      if (spr.requested_by !== technicianUserId) throw new ForbiddenException('Only the requester technician can receive parts');
       if (spr.status !== SparePartRequestStatus.APPROVE) {
         throw new BadRequestException('Request must be approved by storage before receiving');
       }
 
-      const updatedSpr = await tx.sparePartRequest.update({
-        where: { spare_part_request_id: spr.spare_part_request_id },
-        data: { status: SparePartRequestStatus.DONE },
-        include: { items: true },
-      });
+      await execTx(
+        conn,
+        `UPDATE spare_part_request
+           SET status = ?
+         WHERE spare_part_request_id = ?`,
+        [SparePartRequestStatus.DONE, spr.spare_part_request_id],
+      );
 
-      // รับของแล้วให้ task กลับไป IN_PROGRESS
-      await tx.repairTask.update({
-        where: { task_no: spr.task_no },
-        data: { task_status: RepairTaskStatus.IN_PROGRESS },
-      });
+      await execTx(
+        conn,
+        `UPDATE repair_task SET task_status = ? WHERE task_no = ?`,
+        [RepairTaskStatus.IN_PROGRESS, spr.task_no],
+      );
 
-      return { sparePartRequest: this.toObj(updatedSpr) };
+      const [updated] = await queryRowsTx<SPRRow>(
+        conn,
+        `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
+         FROM spare_part_request WHERE spare_part_request_id = ?`,
+        [spr.spare_part_request_id],
+      );
+
+      const items = await queryRowsTx<SPRItemRow>(
+        conn,
+        `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
+         FROM spare_part_request_list WHERE spare_part_request_id = ?`,
+        [spr.spare_part_request_id],
+      );
+
+      return { sparePartRequest: this.toObj({ ...updated, items }) };
     });
   }
 }

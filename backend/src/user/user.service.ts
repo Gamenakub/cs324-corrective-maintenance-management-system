@@ -1,23 +1,51 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ConflictException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { PrismaService } from '../prisma/prisma.service';
+import { DbService } from '../db/db.service';
+
+type UserRow = {
+  user_id: string;
+  password: string;
+  name: string;
+  role: string;
+  status: string;
+  sign_path: string | null;
+};
 
 @Injectable()
 export class UserService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly db: DbService) {}
 
   async findAll() {
-    return this.prisma.user.findMany();
+    return this.db.queryRows<UserRow>(
+      'SELECT user_id, name, role, status, sign_path FROM `User` ORDER BY user_id ASC',
+    );
   }
 
-  async findByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email } });
+  async findByUserId(userId: string) {
+    const rows = await this.db.queryRows<UserRow>(
+      'SELECT user_id, name, password, role, status, sign_path FROM `User` WHERE user_id = ? LIMIT 1',
+      [userId],
+    );
+    return rows[0] || null;
   }
 
-  async createUser(data: { email: string; username: string; password: string }) {
+  async createUser(data: { userId: string; name: string; password: string }) {
     const hashed = await bcrypt.hash(data.password, 10);
-    return this.prisma.user.create({
-      data: { ...data, password: hashed, role: "MT" },
-    });
+    try {
+      await this.db.exec(
+        'INSERT INTO `User` (user_id, password, name, role, status) VALUES (?, ?, ?, \'MT\', \'active\')',
+        [data.userId, hashed, data.name],
+      );
+      const [user] = await this.db.queryRows<UserRow>(
+        'SELECT user_id, name, role, status, sign_path FROM `User` WHERE user_id = ?',
+        [data.userId],
+      );
+      return user;
+    } catch (e: any) {
+      if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
+        throw new ConflictException('user_id already exists');
+      }
+      throw e;
+    }
   }
 }

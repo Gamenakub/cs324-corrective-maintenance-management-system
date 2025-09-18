@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { DbService } from '../db/db.service';
 import { CreateMachineDto } from './dto/create-machine.dto';
 import { UpdateMachineDto } from './dto/update-machine.dto';
 
@@ -11,11 +11,19 @@ type Machine = {
   status: string;
 };
 
+type MachineRow = {
+  serial_no: string;
+  name: string;
+  machine_type: string;
+  description: string | null;
+  status: string;
+};
+
 @Injectable()
 export class MachineService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly db: DbService) {}
 
-  private toObj(m: any): Machine {
+  private toObj(m: MachineRow): Machine {
     return {
       serialNo: m.serial_no,
       name: m.name,
@@ -26,57 +34,68 @@ export class MachineService {
   }
 
   async list(query?: string, page = 1, pageSize = 20) {
-    const where: any = { status: 'active' };
+    const offset = (page - 1) * pageSize;
+
+    const whereParts: string[] = ['status = ?'];
+    const params: any[] = ['active'];
+
     if (query) {
-      where.OR = [
-        { serial_no: { contains: query, mode: 'insensitive' } },
-        { name: { contains: query, mode: 'insensitive' } },
-        { machine_type: { contains: query, mode: 'insensitive' } },
-      ];
+      whereParts.push('(serial_no LIKE ? OR name LIKE ? OR machine_type LIKE ?)');
+      const kw = `%${query}%`;
+      params.push(kw, kw, kw);
     }
 
-    const [items, total] = await this.prisma.$transaction([
-      this.prisma.machine.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: { serial_no: 'desc' },
-      }),
-      this.prisma.machine.count({ where }),
-    ]);
+    const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
+
+    const items = await this.db.queryRows<MachineRow>(
+      `SELECT serial_no, name, machine_type, description, status
+       FROM machine
+       ${whereSql}
+       ORDER BY serial_no DESC
+       LIMIT ? OFFSET ?`,
+      [...params, pageSize, offset],
+    );
+
+    const [countRow] = await this.db.queryRows<{ cnt: number }>(
+      `SELECT COUNT(*) AS cnt
+       FROM machine
+       ${whereSql}`,
+      params,
+    );
 
     return {
       page,
       pageSize,
-      total,
-      items: items.map(this.toObj),
+      total: countRow?.cnt ?? 0,
+      items: items.map((r) => this.toObj(r)),
     };
   }
 
   async get(serialNo: string): Promise<Machine> {
-    const machine = await this.prisma.machine.findUnique({
-      where: { serial_no: serialNo },
-    });
-    if (!machine || machine.status !== 'active') {
-      throw new NotFoundException('Machine not found');
-    }
-    return this.toObj(machine);
+    const rows = await this.db.queryRows<MachineRow>(
+      `SELECT serial_no, name, machine_type, description, status
+       FROM machine
+       WHERE serial_no = ? AND status = 'active'
+       LIMIT 1`,
+      [serialNo],
+    );
+    const m = rows[0];
+    if (!m) throw new NotFoundException('Machine not found');
+    return this.toObj(m);
   }
 
   async create(dto: CreateMachineDto): Promise<Machine> {
     try {
-      const m = await this.prisma.machine.create({
-        data: {
-          serial_no: dto.serialNo,
-          name: dto.name,
-          machine_type: dto.machineType,
-          description: dto.description,
-          status: 'active',
-        },
-      });
-      return this.toObj(m);
+      await this.db.exec(
+        `INSERT INTO machine (serial_no, name, machine_type, description, status)
+         VALUES (?, ?, ?, ?, 'active')`,
+        [dto.serialNo, dto.name, dto.machineType, dto.description ?? null],
+      );
+
+      // ดึงกลับมา
+      return this.get(dto.serialNo);
     } catch (e: any) {
-      if (e?.code === 'P2002') {
+      if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
         throw new ConflictException('Machine with this serialNo already exists');
       }
       throw e;
@@ -84,44 +103,61 @@ export class MachineService {
   }
 
   async update(serialNo: string, dto: UpdateMachineDto): Promise<Machine> {
-    const existing = await this.prisma.machine.findUnique({
-      where: { serial_no: serialNo },
-    });
-    if (!existing) {
-      throw new NotFoundException('Machine not found');
+    const exists = await this.db.queryRows<Pick<MachineRow, 'serial_no' | 'status'>>(
+      `SELECT serial_no, status FROM machine WHERE serial_no = ? LIMIT 1`,
+      [serialNo],
+    );
+    if (!exists[0]) throw new NotFoundException('Machine not found');
+
+    const sets: string[] = [];
+    const params: any[] = [];
+
+    if (dto.name !== undefined) {
+      sets.push('name = ?');
+      params.push(dto.name);
+    }
+    if (dto.machineType !== undefined) {
+      sets.push('machine_type = ?');
+      params.push(dto.machineType);
+    }
+    if (dto.description !== undefined) {
+      sets.push('description = ?');
+      params.push(dto.description);
+    }
+    if (dto.status !== undefined) {
+      sets.push('status = ?');
+      params.push(dto.status);
     }
 
-    try {
-      const m = await this.prisma.machine.update({
-        where: { serial_no: serialNo },
-        data: {
-          name: dto.name ?? undefined,
-          machine_type: dto.machineType ?? undefined,
-          description: dto.description ?? undefined,
-          status: dto.status ?? undefined,
-        },
-      });
-      return this.toObj(m);
-    } catch (e: any) {
-      if (e?.code === 'P2002') {
-        throw new ConflictException('Duplicate machine data');
+    if (sets.length) {
+      try {
+        await this.db.exec(
+          `UPDATE machine SET ${sets.join(', ')} WHERE serial_no = ?`,
+          [...params, serialNo],
+        );
+      } catch (e: any) {
+        if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
+          throw new ConflictException('Duplicate machine data');
+        }
+        throw e;
       }
-      throw e;
     }
+
+    return this.get(serialNo);
   }
 
   async remove(serialNo: string): Promise<Machine> {
-    const existing = await this.prisma.machine.findUnique({
-      where: { serial_no: serialNo },
-    });
-    if (!existing) {
-      throw new NotFoundException('Machine not found');
-    }
+    const exists = await this.db.queryRows<Pick<MachineRow, 'serial_no'>>(
+      `SELECT serial_no FROM machine WHERE serial_no = ? LIMIT 1`,
+      [serialNo],
+    );
+    if (!exists[0]) throw new NotFoundException('Machine not found');
 
-    const m = await this.prisma.machine.update({
-      where: { serial_no: serialNo },
-      data: { status: 'inactive' },
-    });
-    return this.toObj(m);
+    await this.db.exec(
+      `UPDATE machine SET status = 'inactive' WHERE serial_no = ?`,
+      [serialNo],
+    );
+
+    return this.get(serialNo);
   }
 }

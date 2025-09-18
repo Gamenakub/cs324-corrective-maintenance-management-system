@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { SparePartService } from './spare-part.service';
 import { SparePartController } from './spare-part.controller';
-import { PrismaService } from '../prisma/prisma.service';
+import { DbModule } from '../db/db.module';
 
 @Module({
+  imports: [DbModule],
   controllers: [SparePartController],
-  providers: [SparePartService, PrismaService],
+  providers: [SparePartService],
   exports: [SparePartService],
 })
 export class SparePartModule {}

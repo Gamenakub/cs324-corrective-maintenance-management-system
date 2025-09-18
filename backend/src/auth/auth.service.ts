@@ -11,20 +11,20 @@ export class AuthService {
   ) {}
 
   async signIn(
-    email: string,
-    pass: string,
+    userId: string,
+    password: string,
   ): Promise<{ access_token: string, user: any }> {
-    const user = await this.usersService.findByEmail(email);
+    const user = await this.usersService.findByUserId(userId);
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
 
-    const isPasswordMatching = await bcrypt.compare(pass, user.password);
+    const isPasswordMatching = await bcrypt.compare(password, user.password);
     if (!isPasswordMatching) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const payload = { sub: user.id, username: user.username, role: user.role};
+    const payload = { id: user.user_id, name: user.name, role: user.role };
     return {
       access_token: await this.jwtService.signAsync(payload),
       user: payload

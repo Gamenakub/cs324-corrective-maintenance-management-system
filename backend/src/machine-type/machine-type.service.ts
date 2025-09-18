@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { DbService } from '../db/db.service';
 import { CreateMachineTypeDto } from './dto/create-machine-type.dto';
 import { UpdateMachineTypeDto } from './dto/update-machine-type.dto';
 
@@ -9,11 +9,17 @@ type MachineType = {
   status: string;
 };
 
+type MachineTypeRow = {
+  machine_type: string;
+  description: string | null;
+  status: string;
+};
+
 @Injectable()
 export class MachineTypeService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private readonly db: DbService) {}
 
-  private toObj(mt: any): MachineType {
+  private toObj(mt: MachineTypeRow): MachineType {
     return {
       machineType: mt.machine_type,
       description: mt.description,
@@ -22,45 +28,51 @@ export class MachineTypeService {
   }
 
   async list(q?: string) {
-    const where: any = { status: 'active' };
-    if (q) {
-      where.OR = [
-        { machine_type: { contains: q, mode: 'insensitive' } },
-        { description: { contains: q, mode: 'insensitive' } },
-      ];
-    }
-    const rows = await this.prisma.machineType.findMany({
-      where,
-      orderBy: { machine_type: 'asc' },
-    });
+    const whereParts: string[] = ['status = ?'];
+    const params: any[] = ['active'];
 
-    return {
-      items: rows.map(this.toObj),
-    };
+    if (q) {
+      whereParts.push('(machine_type LIKE ? OR description LIKE ?)');
+      const kw = `%${q}%`;
+      params.push(kw, kw);
+    }
+
+    const whereSql = `WHERE ${whereParts.join(' AND ')}`;
+
+    const rows = await this.db.queryRows<MachineTypeRow>(
+      `SELECT machine_type, description, status
+       FROM machine_type
+       ${whereSql}
+       ORDER BY machine_type ASC`,
+      params,
+    );
+
+    return { items: rows.map((r) => this.toObj(r)) };
   }
 
   async get(machineType: string): Promise<MachineType> {
-    const mt = await this.prisma.machineType.findUnique({
-      where: { machine_type: machineType },
-    });
-    if (!mt || mt.status !== 'active') {
-      throw new NotFoundException('Machine type not found');
-    }
+    const rows = await this.db.queryRows<MachineTypeRow>(
+      `SELECT machine_type, description, status
+       FROM machine_type
+       WHERE machine_type = ? AND status = 'active'
+       LIMIT 1`,
+      [machineType],
+    );
+    const mt = rows[0];
+    if (!mt) throw new NotFoundException('Machine type not found');
     return this.toObj(mt);
   }
 
   async create(dto: CreateMachineTypeDto): Promise<MachineType> {
     try {
-      const mt = await this.prisma.machineType.create({
-        data: {
-          machine_type: dto.machineType,
-          description: dto.description,
-          status: 'active',
-        },
-      });
-      return this.toObj(mt);
+      await this.db.exec(
+        `INSERT INTO machine_type (machine_type, description, status)
+         VALUES (?, ?, 'active')`,
+        [dto.machineType, dto.description ?? null],
+      );
+      return this.get(dto.machineType);
     } catch (e: any) {
-      if (e?.code === 'P2002') {
+      if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
         throw new ConflictException('Machine type already exists');
       }
       throw e;
@@ -68,36 +80,57 @@ export class MachineTypeService {
   }
 
   async update(machineType: string, dto: UpdateMachineTypeDto): Promise<MachineType> {
-    const existing = await this.prisma.machineType.findUnique({
-      where: { machine_type: machineType },
-    });
-    if (!existing) {
-      throw new NotFoundException('Machine type not found');
+    const exists = await this.db.queryRows<Pick<MachineTypeRow, 'machine_type'>>(
+      `SELECT machine_type FROM machine_type WHERE machine_type = ? LIMIT 1`,
+      [machineType],
+    );
+    if (!exists[0]) throw new NotFoundException('Machine type not found');
+
+    const sets: string[] = [];
+    const params: any[] = [];
+
+    if (dto.description !== undefined) {
+      sets.push('description = ?');
+      params.push(dto.description);
+    }
+    if (dto.status !== undefined) {
+      sets.push('status = ?');
+      params.push(dto.status);
+    }
+    if (dto.machineType !== undefined) {
+      sets.push('machine_type = ?');
+      params.push(dto.machineType);
     }
 
-    const mt = await this.prisma.machineType.update({
-      where: { machine_type: machineType },
-      data: {
-        description: dto.description ?? undefined,
-        machine_type: dto.machineType ?? undefined,
-        status: dto.status ?? undefined,
-      },
-    });
-    return this.toObj(mt);
+    if (sets.length) {
+      try {
+        await this.db.exec(
+          `UPDATE machine_type SET ${sets.join(', ')} WHERE machine_type = ?`,
+          [...params, machineType],
+        );
+      } catch (e: any) {
+        if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
+          throw new ConflictException('Machine type already exists');
+        }
+        throw e;
+      }
+    }
+
+    return this.get(dto.machineType ?? machineType);
   }
 
   async remove(machineType: string): Promise<MachineType> {
-    const existing = await this.prisma.machineType.findUnique({
-      where: { machine_type: machineType },
-    });
-    if (!existing) {
-      throw new NotFoundException('Machine type not found');
-    }
+    const exists = await this.db.queryRows<Pick<MachineTypeRow, 'machine_type'>>(
+      `SELECT machine_type FROM machine_type WHERE machine_type = ? LIMIT 1`,
+      [machineType],
+    );
+    if (!exists[0]) throw new NotFoundException('Machine type not found');
 
-    const mt = await this.prisma.machineType.update({
-      where: { machine_type: machineType },
-      data: { status: 'inactive' },
-    });
-    return this.toObj(mt);
+    await this.db.exec(
+      `UPDATE machine_type SET status = 'inactive' WHERE machine_type = ?`,
+      [machineType],
+    );
+
+    return this.get(machineType);
   }
 }

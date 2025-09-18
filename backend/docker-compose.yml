@@ -7,7 +7,11 @@ services:
     ports:
       - '3001:3000'
     environment:
-      DATABASE_URL: mysql://root:password@mariadb:3306/mydb
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: password
+      DB_NAME: cmms_db
     depends_on:
       mariadb:
         condition: service_healthy
@@ -21,10 +25,13 @@ services:
     restart: unless-stopped
     environment:
       MARIADB_ROOT_PASSWORD: password
-      MARIADB_DATABASE: mydb
+      MARIADB_DATABASE: cmms_db
+    command: [
+      "--character-set-server=utf8mb4",
+      "--collation-server=utf8mb4_unicode_ci"
+    ]
     ports:
       - "3306:3306"
-
     volumes:
       - mariadbdata:/var/lib/mysql
     healthcheck:

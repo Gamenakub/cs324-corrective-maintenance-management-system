@@ -11,7 +11,7 @@ export class UserController {
   }
 
   @Post()
-  async create(@Body() body: { email: string; username: string; password: string}) {
+  async create(@Body() body: { userId: string; name: string; password: string}) {
     return this.userService.createUser(body);
   }
 }

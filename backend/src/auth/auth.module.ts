@@ -6,9 +6,11 @@ import { AuthController } from './auth.controller';
 import { UserModule } from '../user/user.module';
 import { AuthGuard } from './guards/auth.guard';
 import { RolesGuard } from './guards/roles.guard';
+import { DbModule } from 'src/db/db.module';
 
 @Module({
   imports: [
+    DbModule,
     UserModule,
     JwtModule.register({
       global: true,
