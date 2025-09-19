@@ -36,6 +36,30 @@ export class AuthController {
     };
   }
 
+  @Post('login-bypass')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  async signInBypass(
+    @Body() signInDto: { userId: string; password: string; captchaToken: string },
+    @Res({ passthrough: true }) res: Response,
+  ) {
+
+    const { access_token, user } = await this.authService.signIn(signInDto.userId, signInDto.password);
+
+    res.cookie('access_token', access_token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 1000 * 60 * 60,
+      path: '/',
+    });
+
+    return {
+      message: 'Login successful',
+      user: { id: user.id, name: user.name, role: user.role },
+    };
+  }
+
   @Post('logout')
   @Public()
   @HttpCode(HttpStatus.OK)
