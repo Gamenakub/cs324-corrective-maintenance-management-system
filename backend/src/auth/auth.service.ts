@@ -7,13 +7,13 @@ import { JwtService } from '@nestjs/jwt';
 export class AuthService {
   constructor(
     private usersService: UserService,
-    private jwtService: JwtService
-  ) {}
+    private jwtService: JwtService,
+  ) { }
 
   async signIn(
     userId: string,
     password: string,
-  ): Promise<{ access_token: string, user: any }> {
+  ): Promise<{ access_token: string; user: any }> {
     const user = await this.usersService.findByUserId(userId);
     if (!user) {
       throw new UnauthorizedException('User not found');
@@ -25,9 +25,10 @@ export class AuthService {
     }
 
     const payload = { id: user.user_id, name: user.name, role: user.role };
+
     return {
       access_token: await this.jwtService.signAsync(payload),
-      user: payload
+      user: payload,
     };
   }
 }
