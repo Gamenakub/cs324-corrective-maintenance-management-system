@@ -1,6 +1,6 @@
 "use client";
 
-import { PartItem } from "../../../components/ui/partitem";
+import { PartItem } from "../../../components/ui/part-item";
 
 type Part = { id: string; name: string; qty: number; };
 

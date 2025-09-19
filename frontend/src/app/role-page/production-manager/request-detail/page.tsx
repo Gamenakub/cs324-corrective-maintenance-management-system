@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from "react";
-import { RequestDetail } from "../../../components/ui/requestdetail";
+import { RequestDetail } from "../../../components/ui/request-detail";
 
 const technicians = [
   { id: 1, name: "นาย ก ช่างไฟ" },

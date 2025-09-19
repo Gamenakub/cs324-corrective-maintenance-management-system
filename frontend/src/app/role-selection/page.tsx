@@ -47,6 +47,13 @@ export default function RoleLoginPage() {
     <main className="relative min-h-screen">
       <Image src="/background-cmms.jpg" alt="Background" fill className="object-cover z-0" priority />
       <div className="relative z-10 flex items-center justify-center min-h-screen">
+        {/* ปุ่มกลับหน้า root */}
+      <button
+        onClick={() => router.push('/')}
+        className="absolute top-4 left-4 bg-gray-800 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-700 transition z-20"
+      >
+        กลับไป Login
+      </button>
         <div className="bg-white bg-opacity-90 backdrop-blur p-10 rounded-xl shadow-xl text-center space-y-6 max-w-md w-full">
           <h1 className="text-2xl font-bold text-gray-800">เข้าสู่ระบบด้วยบทบาท</h1>
           <p className="text-gray-600">กรุณาเลือกบทบาทเพื่อเข้าสู่ระบบ</p>
