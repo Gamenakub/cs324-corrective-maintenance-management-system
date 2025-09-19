@@ -39,7 +39,9 @@ const statusMap: Record<number, { label: string; color: string }> = {
   3: { label: "Waiting for Spare Part", color: "bg-purple-100 text-purple-700" },
   4: { label: "Waiting for Purchase", color: "bg-red-100 text-red-700" },
   5: { label: "Closed", color: "bg-green-100 text-green-700" },
+  6: { label: "Spare Part Ready", color: "bg-green-200 text-green-800" }, // 👈 เพิ่มอันนี้
 };
+
 
 const dummyParts: SparePart[] = [
   { id: "p1", name: "มอเตอร์ไฟฟ้า", qty: 0, stock: 3 },
@@ -167,6 +169,15 @@ export function TaskDetail({ task, role, onUpdateStatus, onSaveParts }: TaskDeta
         {role === "storage" && task.status === 2 && (
           <Button className="bg-purple-500 hover:bg-purple-600 text-white" onClick={() => onUpdateStatus(task.id, 3)}>
             จ่ายอะไหล่
+          </Button>
+        )}
+
+        {role === "technician" && task.status === 6 && (
+          <Button
+            className="bg-green-500 hover:bg-green-600 text-white"
+            onClick={() => onUpdateStatus(task.id, 1)}
+          >
+            รับอะไหล่
           </Button>
         )}
 

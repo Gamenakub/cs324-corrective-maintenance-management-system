@@ -167,7 +167,7 @@ export default function PartDashboard() {
                     </td>
                     <td className="p-3">
                       {/* ใช้ part_id ให้ตรงกับ controller */}
-                      <Link href={`/role-page/storage/part-detail?part_id=${p.partId}`}>
+                      <Link href={`/role-page/storage/manage-part?part_id=${p.partId}`}>
                         <Button className="text-white bg-blue-400 hover:bg-blue-500">ดูรายละเอียด</Button>
                       </Link>
                     </td>

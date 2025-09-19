@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-// import ReCAPTCHA from 'react-google-recaptcha';
+import ReCAPTCHA from 'react-google-recaptcha';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -50,7 +50,6 @@ export default function LoginPage() {
         return;
       }
 
-      // Email/password ถูกต้อง → แสดง captcha
       setUserRole(data?.user?.role);
       setShowCaptcha(true);
     } catch (err) {
@@ -70,15 +69,16 @@ export default function LoginPage() {
         body: JSON.stringify({ token }),
       });
 
+      const data = await res.json();
+      alert("captcha verify response: " + JSON.stringify(data));
+
       if (!res.ok) {
-        setError('Captcha verification failed');
+        setError('Captcha verification failed:RESPONSE NOT OK');
         return;
       }
-
-      // Captcha ผ่าน → redirect
       redirectToFirstPage(userRole);
     } catch {
-      setError('Captcha verification failed');
+      setError('Captcha verification failed:ERROR');
     }
   };
 
@@ -90,7 +90,7 @@ export default function LoginPage() {
           credentials: 'include',
         });
         const data = await res.json();
-        if (res.ok) {
+        if (res.ok && data?.role) {
           redirectToFirstPage(data?.role);
         }
       } catch {}
@@ -162,16 +162,16 @@ export default function LoginPage() {
           </>
         )}
 
-        {/* {showCaptcha && (
+        {showCaptcha && (
           <div className="flex flex-col items-center">
             <p className="mb-4 text-gray-700">กรุณายืนยัน CAPTCHA เพื่อเข้าสู่ระบบ</p>
             <ReCAPTCHA
               sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!}
-              onChange={handleCaptchaVerify}
+              onChange={(token) => handleCaptchaVerify(token)}
             />
             {error && <p className="mt-2 text-red-600">{error}</p>}
           </div>
-        )} */}
+        )}
       </div>
     </main>
   );

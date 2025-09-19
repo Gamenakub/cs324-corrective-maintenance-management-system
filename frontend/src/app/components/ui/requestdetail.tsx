@@ -166,4 +166,7 @@ export const statusMap: Record<number, { label: string; color: string }> = {
   4: { label: "Waiting for Approve", color: "bg-purple-100 text-purple-700" },
   5: { label: "Rework", color: "bg-red-100 text-red-700" },
   6: { label: "Complete", color: "bg-green-100 text-green-700" },
+  7: { label: "Reported", color: "bg-teal-100 text-teal-700"},
+  8: { label: "Closed", color: "bg-gray-800 text-white" },
+
 };
