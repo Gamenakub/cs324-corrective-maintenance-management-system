@@ -51,7 +51,7 @@ const handleSubmit = async () => {
         requestedBy: user?.id,
         description: r.description.trim(),
         deadline: r.deadline,
-        requestedTo: 1,
+        requestTo: "mm",
       })),
     };
     
@@ -63,6 +63,7 @@ const handleSubmit = async () => {
       credentials: 'include',
       body: JSON.stringify(payload),
     });
+    console.log(user?.id)
 
     if (!res.ok) {
       let message = 'ส่งคำขอล้มเหลว';

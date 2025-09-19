@@ -12,10 +12,17 @@ import {
   Inventory2Outlined,
   AccountCircleOutlined,
 } from '@mui/icons-material';
+import { useRouter } from 'next/navigation';
 
 export default function Sidebar() {
+  const router = useRouter();
   const { user, logout } = useAuth();
   if (!user) return null;
+
+  const handleLogout = async () => {
+    await logout();
+    router.push('/role-selection');
+  };
 
   const role = user?.role as Role;
   if (!role || !menuByRole[role]) return null;
@@ -55,15 +62,11 @@ export default function Sidebar() {
           ตั้งค่า
         </Link>
 
-        <Link href={'/role-selection'} className="flex items-center gap-2 text-sm hover:text-blue-500">
         <button
-          onClick={logout}
+          onClick={handleLogout}
           className="flex items-center gap-2 text-sm text-left hover:text-blue-500"
-        >
-          <LogoutOutlined fontSize="small" />
-          ออกจากระบบ
-        </button>
-        </Link>
+        > <LogoutOutlined fontSize="small" />
+          ออกจากระบบ </button>
       </div>
     </aside>
   );

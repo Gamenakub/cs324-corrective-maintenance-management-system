@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 type User = {
   id: number;
-  username: string;
+  name: string;
   role: string;
 };
 
@@ -21,7 +21,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Load user from cookie or API on first load
   useEffect(() => {
     async function fetchUser() {
       try {
@@ -45,6 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = (userData: User) => {
     setUser(userData);
   };
+  
 
   const logout = () => {
     fetch(`${process.env.API_URL}/auth/logout`, {
