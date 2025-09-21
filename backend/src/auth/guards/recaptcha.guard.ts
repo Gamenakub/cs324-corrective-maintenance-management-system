@@ -15,7 +15,7 @@ export class RecaptchaGuard implements CanActivate {
     const token = req.body?.captchaToken
 
     if (!token || typeof token !== 'string') {
-      throw new BadRequestException(token);
+      throw new BadRequestException('Please verify captcha');
     }
 
     const ok = await verifyRecaptcha(token);

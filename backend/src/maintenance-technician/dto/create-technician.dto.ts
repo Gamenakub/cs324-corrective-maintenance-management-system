@@ -1,11 +1,11 @@
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsOptional, IsString, MinLength } from 'class-validator';
 
 export class CreateTechnicianDto {
-  @IsEmail()
-  email: string;
+  @IsString()
+  userId: string;
 
   @IsString()
-  username: string;
+  name: string;
 
   @IsString()
   @MinLength(6)

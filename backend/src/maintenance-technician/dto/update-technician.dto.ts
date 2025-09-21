@@ -2,12 +2,8 @@ import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 
 export class UpdateTechnicianDto {
   @IsOptional()
-  @IsEmail()
-  email?: string;
-
-  @IsOptional()
   @IsString()
-  username?: string;
+  name?: string;
 
   @IsOptional()
   @IsString()

@@ -5,18 +5,20 @@ import { UpdateMachineDto } from './dto/update-machine.dto';
 
 type Machine = {
   serialNo: string;
-  name: string;
+  machineName: string;
   machineType: string;
   description: string | null;
-  status: string;
+  machineStatus: string;
+  repairStatus: string;
 };
 
 type MachineRow = {
   serial_no: string;
-  name: string;
+  machine_name: string;
   machine_type: string;
   description: string | null;
-  status: string;
+  machine_status: string;
+  repair_status: string;
 };
 
 @Injectable()
@@ -26,21 +28,22 @@ export class MachineService {
   private toObj(m: MachineRow): Machine {
     return {
       serialNo: m.serial_no,
-      name: m.name,
+      machineName: m.machine_name,
       machineType: m.machine_type,
       description: m.description,
-      status: m.status,
+      machineStatus: m.machine_status,
+      repairStatus: m.repair_status,
     };
   }
 
   async list(query?: string, page = 1, pageSize = 20) {
     const offset = (page - 1) * pageSize;
 
-    const whereParts: string[] = ['status = ?'];
+    const whereParts: string[] = ['machine_status = ?'];
     const params: any[] = ['active'];
 
     if (query) {
-      whereParts.push('(serial_no LIKE ? OR name LIKE ? OR machine_type LIKE ?)');
+      whereParts.push('(serial_no LIKE ? OR machine_name LIKE ? OR machine_type LIKE ?)');
       const kw = `%${query}%`;
       params.push(kw, kw, kw);
     }
@@ -48,8 +51,8 @@ export class MachineService {
     const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
 
     const items = await this.db.queryRows<MachineRow>(
-      `SELECT serial_no, name, machine_type, description, status
-       FROM machine
+      `SELECT serial_no, machine_name, machine_type, description, machine_status, repair_status
+       FROM Machine
        ${whereSql}
        ORDER BY serial_no DESC
        LIMIT ? OFFSET ?`,
@@ -58,7 +61,7 @@ export class MachineService {
 
     const [countRow] = await this.db.queryRows<{ cnt: number }>(
       `SELECT COUNT(*) AS cnt
-       FROM machine
+       FROM Machine
        ${whereSql}`,
       params,
     );
@@ -71,11 +74,24 @@ export class MachineService {
     };
   }
 
+  private async getAny(serialNo: string): Promise<Machine> {
+    const rows = await this.db.queryRows<MachineRow>(
+      `SELECT serial_no, machine_name, machine_type, description, machine_status, repair_status
+       FROM Machine
+       WHERE serial_no = ?
+       LIMIT 1`,
+      [serialNo],
+    );
+    const m = rows[0];
+    if (!m) throw new NotFoundException('Machine not found');
+    return this.toObj(m);
+  }
+
   async get(serialNo: string): Promise<Machine> {
     const rows = await this.db.queryRows<MachineRow>(
-      `SELECT serial_no, name, machine_type, description, status
-       FROM machine
-       WHERE serial_no = ? AND status = 'active'
+      `SELECT serial_no, machine_name, machine_type, description, machine_status, repair_status
+       FROM Machine
+       WHERE serial_no = ? AND machine_status = 'active'
        LIMIT 1`,
       [serialNo],
     );
@@ -87,12 +103,18 @@ export class MachineService {
   async create(dto: CreateMachineDto): Promise<Machine> {
     try {
       await this.db.exec(
-        `INSERT INTO machine (serial_no, name, machine_type, description, status)
-         VALUES (?, ?, ?, ?, 'active')`,
-        [dto.serialNo, dto.name, dto.machineType, dto.description ?? null],
+        `INSERT INTO Machine (serial_no, machine_name, machine_type, description, machine_status, repair_status)
+         VALUES (?, ?, ?, ?, COALESCE(?, 'active'), COALESCE(?, 'available for repair'))`,
+        [
+          dto.serialNo,
+          dto.machineName,
+          dto.machineType,
+          dto.description ?? null,
+          (dto as any).machineStatus ?? null,
+          (dto as any).repairStatus ?? null, 
+        ],
       );
 
-      // ดึงกลับมา
       return this.get(dto.serialNo);
     } catch (e: any) {
       if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
@@ -103,8 +125,8 @@ export class MachineService {
   }
 
   async update(serialNo: string, dto: UpdateMachineDto): Promise<Machine> {
-    const exists = await this.db.queryRows<Pick<MachineRow, 'serial_no' | 'status'>>(
-      `SELECT serial_no, status FROM machine WHERE serial_no = ? LIMIT 1`,
+    const exists = await this.db.queryRows<Pick<MachineRow, 'serial_no' | 'machine_status'>>(
+      `SELECT serial_no, machine_status FROM Machine WHERE serial_no = ? LIMIT 1`,
       [serialNo],
     );
     if (!exists[0]) throw new NotFoundException('Machine not found');
@@ -112,9 +134,9 @@ export class MachineService {
     const sets: string[] = [];
     const params: any[] = [];
 
-    if (dto.name !== undefined) {
-      sets.push('name = ?');
-      params.push(dto.name);
+    if ((dto as any).machineName !== undefined) {
+      sets.push('machine_name = ?');
+      params.push((dto as any).machineName);
     }
     if (dto.machineType !== undefined) {
       sets.push('machine_type = ?');
@@ -124,15 +146,19 @@ export class MachineService {
       sets.push('description = ?');
       params.push(dto.description);
     }
-    if (dto.status !== undefined) {
-      sets.push('status = ?');
-      params.push(dto.status);
+    if ((dto as any).machineStatus !== undefined) {
+      sets.push('machine_status = ?');
+      params.push((dto as any).machineStatus);
+    }
+    if ((dto as any).repairStatus !== undefined) {
+      sets.push('repair_status = ?');
+      params.push((dto as any).repairStatus);
     }
 
     if (sets.length) {
       try {
         await this.db.exec(
-          `UPDATE machine SET ${sets.join(', ')} WHERE serial_no = ?`,
+          `UPDATE Machine SET ${sets.join(', ')} WHERE serial_no = ?`,
           [...params, serialNo],
         );
       } catch (e: any) {
@@ -143,21 +169,21 @@ export class MachineService {
       }
     }
 
-    return this.get(serialNo);
+    return this.getAny(serialNo);
   }
 
   async remove(serialNo: string): Promise<Machine> {
     const exists = await this.db.queryRows<Pick<MachineRow, 'serial_no'>>(
-      `SELECT serial_no FROM machine WHERE serial_no = ? LIMIT 1`,
+      `SELECT serial_no FROM Machine WHERE serial_no = ? LIMIT 1`,
       [serialNo],
     );
     if (!exists[0]) throw new NotFoundException('Machine not found');
 
     await this.db.exec(
-      `UPDATE machine SET status = 'inactive' WHERE serial_no = ?`,
+      `UPDATE Machine SET machine_status = 'inactive' WHERE serial_no = ?`,
       [serialNo],
     );
 
-    return this.get(serialNo);
+    return this.getAny(serialNo);
   }
 }

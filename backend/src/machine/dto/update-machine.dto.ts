@@ -3,7 +3,7 @@ import { IsOptional, IsString } from 'class-validator';
 export class UpdateMachineDto {
   @IsOptional()
   @IsString()
-  name?: string;
+  machineName?: string;
 
   @IsOptional()
   @IsString()

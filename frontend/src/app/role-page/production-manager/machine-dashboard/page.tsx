@@ -8,7 +8,7 @@ type MachineStatus = 'Operational' | 'In Maintenance' | 'Out of Service';
 
 type Machine = {
   serialNo: string;
-  name: string;
+  machineName: string;
   machineType: string;
   description: string;
   status: MachineStatus;
@@ -138,7 +138,7 @@ export default function MachineDashboard() {
               {!loading && machines.map((m) => (
                 <tr key={m.serialNo} className="border-t">
                   <td className="p-3">{m.serialNo}</td>
-                  <td className="p-3">{m.name}</td>
+                  <td className="p-3">{m.machineName}</td>
                   <td className="p-3">{m.machineType}</td>
                   <td className="p-3">{m.description}</td>
                   <td className="p-3">
@@ -155,7 +155,7 @@ export default function MachineDashboard() {
                     </span>
                   </td>
                   <td className="p-3">
-                    <Link href={`/role-page/production-manager/manage-machine?serialNo=${encodeURIComponent(m.serialNo)}`}>
+                    <Link href={`/role-page/production-manager/manage-machine/${encodeURIComponent(m.serialNo)}`}>
                       <Button className="text-white bg-blue-400 hover:bg-blue-500">
                         ดูรายละเอียด
                       </Button>

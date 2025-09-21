@@ -5,7 +5,7 @@ export class CreateMachineDto {
   serialNo: string;
 
   @IsString()
-  name: string;
+  machineName: string;
 
   @IsString()
   machineType: string;
