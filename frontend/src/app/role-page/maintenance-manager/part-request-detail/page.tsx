@@ -1,7 +1,7 @@
     "use client";
 
 import React from "react";
-import { PartItem } from "../../../components/ui/partitem";
+import { PartItem } from "../../../components/ui/part-item";
 
 type Part = {
   id: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TaskDetail, Task, SparePart } from "../../../components/ui/taskdetail";
+import { TaskDetail, Task, SparePart } from "../../../components/ui/task-detail";
 
 type Request = {
   id: number;
