@@ -3,20 +3,21 @@ import React from "react";
 import { Button } from "../../../components/ui/button";
 import { Add } from "@mui/icons-material/";
 import Link from "next/link";
+import { StatusBadge } from "@/app/components/ui/status-badge";
 
 type Technician = {
   id: string;
   name: string;
-  status: "Active" | "Inactive";
+  status: number;
 };
 
 // Mock data
 const mockTechnicians: Technician[] = [
-  { id: "TECH-001", name: "John Smith", status: "Active" },
-  { id: "TECH-002", name: "Emily Carter", status: "Inactive" },
-  { id: "TECH-003", name: "Michael Brown", status: "Active" },
-  { id: "TECH-004", name: "Olivia Davis", status: "Inactive" },
-  { id: "TECH-005", name: "David Lee", status: "Active" },
+  { id: "TECH-001", name: "John Smith", status: 0 },
+  { id: "TECH-002", name: "Emily Carter", status: 1 },
+  { id: "TECH-003", name: "Michael Brown", status: 2 },
+  { id: "TECH-004", name: "Olivia Davis", status: 0 },
+  { id: "TECH-005", name: "David Lee", status: 1 },
 ];
 
 export default function TechnicianDashboard() {
@@ -35,18 +36,22 @@ export default function TechnicianDashboard() {
         </div>
 
         {/* Summary cards */}
-        <div className="grid grid-cols-3 gap-4 mb-4 px-4 pt-4">
+        <div className="grid grid-cols-4 gap-4 mb-4 px-4 pt-4">
           <div className="bg-blue-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Total Technicians</h3>
             <p className="text-2xl font-bold">{mockTechnicians.length}</p>
           </div>
-          <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Active</h3>
-            <p className="text-2xl font-bold">{countByStatus("Active")}</p>
-          </div>
           <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Inactive</h3>
-            <p className="text-2xl font-bold">{countByStatus("Inactive")}</p>
+            <h3 className="text-sm text-gray-500">Available</h3>
+            <p className="text-2xl font-bold">{countByStatus(0)}</p>
+          </div>
+          <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
+            <h3 className="text-sm text-gray-500">Busy</h3>
+            <p className="text-2xl font-bold">{countByStatus(1)}</p>
+          </div>
+          <div className="bg-red-200 p-4 rounded-lg text-center shadow-md">
+            <h3 className="text-sm text-gray-500">Unavailable</h3>
+            <p className="text-2xl font-bold">{countByStatus(1)}</p>
           </div>
         </div>
 
@@ -67,22 +72,15 @@ export default function TechnicianDashboard() {
                   <td className="p-3">{t.id}</td>
                   <td className="p-3">{t.name}</td>
                   <td className="p-3">
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-medium ${
-                        t.status === "Active"
-                          ? "bg-yellow-100 text-yellow-700"
-                          : "bg-green-100 text-green-600"
-                      }`}
-                    >
-                      {t.status}
-                    </span>
+                    <StatusBadge type={"technician"} status={t.status} />
                   </td>
                   <td className="p-3">
-                    <Link href={`/role-page/maintenance-manager/technician-detail/${t.id}`}>
+                    <Link href={`/role-page/maintenance-manager/manage-technician?id=${t.id}`}>
                       <Button className="text-white bg-blue-400 hover:bg-blue-500">
                         ดูรายละเอียด
                       </Button>
                     </Link>
+
                   </td>
                 </tr>
               ))}
@@ -90,18 +88,6 @@ export default function TechnicianDashboard() {
           </table>
         </div>
       </main>
-
-      {/* Floating Action Button */}
-      <div className="fixed bottom-8 right-8">
-        <Link href="/role-page/maintenance-manager/manage-technician">
-          <button
-            className="flex items-center justify-center bg-green-400 hover:bg-green-500 text-white w-14 h-14 rounded-full shadow-lg p-0"
-            style={{ minWidth: 0 }}
-          >
-            <Add className="w-6 h-6" />
-          </button>
-        </Link>
-      </div>
     </div>
   );
 }

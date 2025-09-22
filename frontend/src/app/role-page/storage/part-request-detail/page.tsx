@@ -13,7 +13,7 @@ type PartRequest = {
   id: number;
   requestedBy: string;
   approvedBy?: string;
-  status: "New" | "Approved" | "Rejected" | "Done";
+  status: number;
   requestDate: string;
   taskNo: string;
   repairRequestId: string;
@@ -26,7 +26,7 @@ const mockPartRequests: PartRequest[] = [
     id: 1,
     requestedBy: "Emily Carter",
     approvedBy: undefined,
-    status: "New",
+    status: 0,
     requestDate: "2024-03-01",
     taskNo: "T-101",
     repairRequestId: "REQ-001",
@@ -40,7 +40,7 @@ const mockPartRequests: PartRequest[] = [
     id: 2,
     requestedBy: "David Lee",
     approvedBy: "Manager A",
-    status: "Approved",
+    status: 1,
     requestDate: "2024-03-02",
     taskNo: "T-102",
     repairRequestId: "REQ-002",
@@ -49,9 +49,20 @@ const mockPartRequests: PartRequest[] = [
   },
   {
     id: 3,
+    requestedBy: "David Lee",
+    approvedBy: "Manager A",
+    status: 2,
+    requestDate: "2024-03-02",
+    taskNo: "T-102",
+    repairRequestId: "REQ-002",
+    operatedBy: "Alice Johnson",
+    parts: [{ id: "p3", name: "Gear", qty: 1 }],
+  },
+  {
+    id: 4,
     requestedBy: "Sophia Clark",
     approvedBy: "Manager B",
-    status: "Rejected",
+    status: 3,
     requestDate: "2024-03-03",
     taskNo: "T-103",
     repairRequestId: "REQ-003",
@@ -59,10 +70,24 @@ const mockPartRequests: PartRequest[] = [
     parts: [{ id: "p4", name: "Sensor", qty: 2 }],
   },
   {
-    id: 4,
+    id: 5,
     requestedBy: "Olivia Davis",
     approvedBy: "Manager C",
-    status: "Done",
+    status: 4,
+    requestDate: "2024-03-04",
+    taskNo: "T-104",
+    repairRequestId: "REQ-004",
+    operatedBy: "Emma Wilson",
+    parts: [
+      { id: "p5", name: "Bearing", qty: 3 },
+      { id: "p6", name: "Pulley", qty: 1 },
+    ],
+  },
+  {
+    id: 6,
+    requestedBy: "Olivia Davis",
+    approvedBy: "Manager C",
+    status: 5,
     requestDate: "2024-03-04",
     taskNo: "T-104",
     repairRequestId: "REQ-004",
@@ -73,6 +98,7 @@ const mockPartRequests: PartRequest[] = [
     ],
   },
 ];
+
 
 export default function PartRequestDetailPage() {
   return (

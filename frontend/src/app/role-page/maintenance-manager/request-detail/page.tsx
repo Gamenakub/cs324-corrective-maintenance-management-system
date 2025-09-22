@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { RequestDetail } from "../../../components/ui/request-detail";
+import { PageHeader } from "@/app/components/ui/page-header";
 
 const technicians = [
   { id: 1, name: "นาย ก ช่างไฟ" },
@@ -9,62 +10,87 @@ const technicians = [
   { id: 3, name: "นาย ค ช่างเชื่อม" },
 ];
 
-const initialRequests = [
+// ✅ สร้าง dummy requests ครบทุกสถานะ
+const generateDummyRequests = () => [
   {
     id: 1,
-    requestedBy: "Emily Carter",
-    status: 6, // Complete
+    requestedBy: "Alice",
+    repairedBy: "",
+    status: 0, // New
     machines: [
-      { machineId: 1, description: "Routine maintenance check", deadline: "2024-03-15T10:00:00Z" },
-      { machineId: 2, description: "Lubricate conveyor belt", deadline: "2024-03-16T14:00:00Z" },
+      { machineId: 1, description: "ตรวจสอบระบบไฟฟ้า", deadline: "2024-03-20T09:00:00Z" },
     ],
   },
   {
     id: 2,
-    requestedBy: "David Lee",
-    status: 6, // Complete
+    requestedBy: "Bob",
+    repairedBy: "",
+    status: 1, // Accepted
     machines: [
-      { machineId: 3, description: "Replace broken belt", deadline: "2024-03-12T09:00:00Z" },
-      { machineId: 4, description: "Check motor alignment", deadline: "2024-03-12T15:00:00Z" },
+      { machineId: 2, description: "ตรวจสอบสายพาน", deadline: "2024-03-21T10:00:00Z" },
     ],
   },
   {
     id: 3,
-    requestedBy: "Sophia Clark",
-    status: 6, // Complete
+    requestedBy: "Charlie",
+    repairedBy: "นาย ก ช่างไฟ",
+    status: 2, // Assigned
     machines: [
-      { machineId: 5, description: "Calibrate sensor", deadline: "2024-03-10T11:00:00Z" },
-      { machineId: 6, description: "Clean machine parts", deadline: "2024-03-10T14:00:00Z" },
+      { machineId: 3, description: "เปลี่ยนฟิวส์", deadline: "2024-03-22T13:00:00Z", selectedTech: "1" },
+    ],
+  },
+  {
+    id: 4,
+    requestedBy: "David",
+    repairedBy: "นางสาว ข ช่างเครื่อง",
+    status: 3, // In Progress
+    machines: [
+      { machineId: 4, description: "ปรับตั้งมอเตอร์", deadline: "2024-03-23T15:00:00Z", selectedTech: "2" },
+    ],
+  },
+  {
+    id: 5,
+    requestedBy: "Eva",
+    repairedBy: "นาย ค ช่างเชื่อม",
+    status: 4, // Waiting for Approve
+    machines: [
+      { machineId: 5, description: "ตรวจสอบเซนเซอร์", deadline: "2024-03-24T11:00:00Z", selectedTech: "3" },
+    ],
+  },
+  {
+    id: 6,
+    requestedBy: "Frank",
+    repairedBy: "นางสาว ข ช่างเครื่อง",
+    status: 5, // Rework
+    machines: [
+      { machineId: 6, description: "เชื่อมโครงเหล็กใหม่", deadline: "2024-03-25T16:00:00Z", selectedTech: "2" },
+    ],
+  },
+  {
+    id: 7,
+    requestedBy: "Grace",
+    repairedBy: "นาย ก ช่างไฟ",
+    status: 6, // Closed
+    machines: [
+      { machineId: 7, description: "ล้างเครื่องจักร", deadline: "2024-03-26T14:00:00Z", selectedTech: "1" },
     ],
   },
 ];
 
 export default function Page() {
-  const [requests, setRequests] = useState(initialRequests);
+  const [requests, setRequests] = useState(generateDummyRequests);
 
   const allDone = requests.every(req => req.status === 6);
 
   const handleReportAll = () => {
-    setRequests(prev =>
-      prev.map(req => ({
-        ...req,
-        status: 7,
-      }))
-    );
-    alert("รายงานผลทั้งหมดเรียบร้อย");
+    setRequests(generateDummyRequests()); // ✅ รีเซ็ต dummy data ใหม่
+    alert("สร้าง dummy data ครบทุกสถานะเรียบร้อย");
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 ">
+    <div className="min-h-screen bg-gray-100">
       {/* Header */}
-      <div className="sticky top-0 z-10 pb-4 pt-4 px-4 bg-white shadow-sm">
-        <h1 className="text-4xl font-bold">
-          หัวหน้าฝ่ายซ่อมบำรุง
-          <span className="pt-1 ml-2 text-4xl font-normal">
-            / รายละเอียดคำขอการซ่อมบำรุง
-          </span>
-        </h1>
-      </div>
+      <PageHeader />
 
       {/* Request Details */}
       <div className="mt-6 space-y-6">
@@ -78,7 +104,7 @@ export default function Page() {
         ))}
       </div>
 
-      {/* ปุ่มรายงานผล (แยกออกมาด้านล่างทั้งหมด) */}
+      {/* ปุ่มรายงานผล (แสดงเมื่อทุกงาน Closed) */}
       {allDone && (
         <div className="mt-8 pb-8 flex justify-center">
           <button

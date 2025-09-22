@@ -2,11 +2,13 @@
 import React from "react";
 import { Button } from "../../../components/ui/button";
 import Link from "next/link";
+import { PageHeader } from "@/app/components/ui/page-header";
+import { StatusBadge } from "@/app/components/ui/status-badge";
 
 type PartRequest = {
   id: string;
   requestDate: string;
-  status: "New" | "Approved" | "Rejected" | "Done";
+  status: number;
   approvedBy?: string;
   taskNo: string;
   repairRequestId: string;
@@ -19,7 +21,7 @@ const mockPartRequests: PartRequest[] = [
   {
     id: "PR-001",
     requestDate: "2024-03-01",
-    status: "New",
+    status: 0, // New
     taskNo: "T-101",
     repairRequestId: "REQ-001",
     requestedBy: "Emily Carter",
@@ -32,7 +34,7 @@ const mockPartRequests: PartRequest[] = [
   {
     id: "PR-002",
     requestDate: "2024-03-02",
-    status: "Approved",
+    status: 1, // Approved
     approvedBy: "Manager A",
     taskNo: "T-102",
     repairRequestId: "REQ-002",
@@ -43,7 +45,7 @@ const mockPartRequests: PartRequest[] = [
   {
     id: "PR-003",
     requestDate: "2024-03-03",
-    status: "Rejected",
+    status: 2, // Rejected
     approvedBy: "Manager B",
     taskNo: "T-103",
     repairRequestId: "REQ-003",
@@ -51,7 +53,41 @@ const mockPartRequests: PartRequest[] = [
     operatedBy: "Mike Lee",
     parts: [{ name: "Sensor", qty: 2 }],
   },
+  {
+    id: "PR-004",
+    requestDate: "2024-03-04",
+    status: 3, // In Progress
+    approvedBy: "Manager C",
+    taskNo: "T-104",
+    repairRequestId: "REQ-004",
+    requestedBy: "Olivia Brown",
+    operatedBy: "Kevin White",
+    parts: [{ name: "Pump", qty: 1 }],
+  },
+  {
+    id: "PR-005",
+    requestDate: "2024-03-05",
+    status: 4, // Pending Receipt
+    approvedBy: "Manager D",
+    taskNo: "T-105",
+    repairRequestId: "REQ-005",
+    requestedBy: "Liam Johnson",
+    operatedBy: "Emma Davis",
+    parts: [{ name: "Valve", qty: 3 }],
+  },
+  {
+    id: "PR-006",
+    requestDate: "2024-03-06",
+    status: 5, // Done
+    approvedBy: "Manager E",
+    taskNo: "T-106",
+    repairRequestId: "REQ-006",
+    requestedBy: "Noah Wilson",
+    operatedBy: "Sophia Miller",
+    parts: [{ name: "Bearing", qty: 5 }],
+  },
 ];
+
 
 export default function PartRequestDashboard() {
   const countByStatus = (status: PartRequest["status"]) =>
@@ -61,12 +97,7 @@ export default function PartRequestDashboard() {
     <div className="min-h-screen flex relative">
       <main className="flex-1">
         {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
-          <h1 className="text-4xl font-bold">
-            หัวหน้าฝ่ายผลิต
-            <span className="pt-1 ml-2 text-4xl font-normal">/ คำขอซื้ออะไหล่</span>
-          </h1>
-        </div>
+        <PageHeader/>
 
         {/* Summary */}
         <div className="grid grid-cols-4 gap-4 mb-4 px-4 pt-4">
@@ -76,15 +107,15 @@ export default function PartRequestDashboard() {
           </div>
           <div className="bg-gray-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">New</h3>
-            <p className="text-2xl font-bold">{countByStatus("New")}</p>
+            <p className="text-2xl font-bold">{countByStatus(0)}</p>
           </div>
           <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Approved</h3>
-            <p className="text-2xl font-bold">{countByStatus("Approved")}</p>
+            <p className="text-2xl font-bold">{countByStatus(2)}</p>
           </div>
           <div className="bg-red-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Rejected</h3>
-            <p className="text-2xl font-bold">{countByStatus("Rejected")}</p>
+            <p className="text-2xl font-bold">{countByStatus(3)}</p>
           </div>
         </div>
 
@@ -110,19 +141,7 @@ export default function PartRequestDashboard() {
                 <td className="p-3">{r.id}</td>
                 <td className="p-3">{r.requestDate}</td>
                 <td className="p-3">
-                    <span
-                    className={`px-2 py-1 rounded text-xs font-medium ${
-                        r.status === "New"
-                        ? "bg-gray-100 text-gray-700"
-                        : r.status === "Approved"
-                        ? "bg-green-100 text-green-700"
-                        : r.status === "Rejected"
-                        ? "bg-red-100 text-red-700"
-                        : "bg-blue-100 text-blue-700"
-                    }`}
-                    >
-                    {r.status}
-                    </span>
+                    <StatusBadge type="purchase" status={r.status} />
                 </td>
                 <td className="p-3">{r.approvedBy || "-"}</td>
                 <td className="p-3">{r.taskNo}</td>

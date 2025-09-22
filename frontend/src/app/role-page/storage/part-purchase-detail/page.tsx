@@ -2,6 +2,7 @@
 
 import React from "react";
 import { PartItem } from "../../../components/ui/part-item";
+import { PageHeader } from "@/app/components/ui/page-header";
 
 type Part = {
   id: string;
@@ -13,7 +14,7 @@ type PartRequest = {
   id: number;
   requestedBy: string;
   approvedBy?: string;
-  status: "New" | "Approved" | "Rejected" | "Waiting for Approval" | "Done";
+  status: number ;
   requestDate: string;
   taskNo: string;
   repairRequestId: string;
@@ -25,7 +26,7 @@ const mockPurchases: PartRequest[] = [
   {
     id: 101,
     requestedBy: "Emily Carter",
-    status: "New",
+    status: 0,
     requestDate: "2024-03-01",
     taskNo: "T-101",
     repairRequestId: "PUR-001",
@@ -38,7 +39,7 @@ const mockPurchases: PartRequest[] = [
   {
     id: 102,
     requestedBy: "David Lee",
-    status: "Waiting for Approval",
+    status: 1,
     requestDate: "2024-03-02",
     taskNo: "T-102",
     repairRequestId: "PUR-002",
@@ -49,7 +50,7 @@ const mockPurchases: PartRequest[] = [
     id: 103,
     requestedBy: "David Lee",
     approvedBy: "Manager A",
-    status: "Approved",
+    status: 2,
     requestDate: "2024-03-02",
     taskNo: "T-102",
     repairRequestId: "REQ-002",
@@ -60,7 +61,7 @@ const mockPurchases: PartRequest[] = [
     id: 104,
     requestedBy: "Sophia Clark",
     approvedBy: "Manager B",
-    status: "Rejected",
+    status: 3,
     requestDate: "2024-03-03",
     taskNo: "T-103",
     repairRequestId: "REQ-003",
@@ -71,7 +72,21 @@ const mockPurchases: PartRequest[] = [
     id: 105,
     requestedBy: "Olivia Davis",
     approvedBy: "Manager C",
-    status: "Done",
+    status: 4,
+    requestDate: "2024-03-04",
+    taskNo: "T-104",
+    repairRequestId: "REQ-004",
+    operatedBy: "Emma Wilson",
+    parts: [
+      { id: "p5", name: "Bearing", qty: 3 },
+      { id: "p6", name: "Pulley", qty: 1 },
+    ],
+  },
+  {
+    id: 106,
+    requestedBy: "Olivia Davis",
+    approvedBy: "Manager C",
+    status: 5,
     requestDate: "2024-03-04",
     taskNo: "T-104",
     repairRequestId: "REQ-004",
@@ -89,7 +104,7 @@ const mockPartRequests: PartRequest[] = [
     id: 1,
     requestedBy: "Emily Carter",
     approvedBy: undefined,
-    status: "New",
+    status: 0,
     requestDate: "2024-03-01",
     taskNo: "T-101",
     repairRequestId: "REQ-001",
@@ -103,7 +118,7 @@ const mockPartRequests: PartRequest[] = [
     id: 2,
     requestedBy: "David Lee",
     approvedBy: "Manager A",
-    status: "Waiting for Approval",
+    status: 1,
     requestDate: "2024-03-02",
     taskNo: "T-102",
     repairRequestId: "REQ-002",
@@ -114,7 +129,7 @@ const mockPartRequests: PartRequest[] = [
     id: 3,
     requestedBy: "David Lee",
     approvedBy: "Manager A",
-    status: "Approved",
+    status: 2,
     requestDate: "2024-03-02",
     taskNo: "T-102",
     repairRequestId: "REQ-002",
@@ -125,7 +140,7 @@ const mockPartRequests: PartRequest[] = [
     id: 4,
     requestedBy: "Sophia Clark",
     approvedBy: "Manager B",
-    status: "Rejected",
+    status: 3,
     requestDate: "2024-03-03",
     taskNo: "T-103",
     repairRequestId: "REQ-003",
@@ -136,7 +151,21 @@ const mockPartRequests: PartRequest[] = [
     id: 5,
     requestedBy: "Olivia Davis",
     approvedBy: "Manager C",
-    status: "Done",
+    status: 4,
+    requestDate: "2024-03-04",
+    taskNo: "T-104",
+    repairRequestId: "REQ-004",
+    operatedBy: "Emma Wilson",
+    parts: [
+      { id: "p5", name: "Bearing", qty: 3 },
+      { id: "p6", name: "Pulley", qty: 1 },
+    ],
+  },
+  {
+    id: 6,
+    requestedBy: "Olivia Davis",
+    approvedBy: "Manager C",
+    status: 5,
     requestDate: "2024-03-04",
     taskNo: "T-104",
     repairRequestId: "REQ-004",
@@ -152,12 +181,7 @@ export default function PartRequestDetailPage() {
   return (
     <div className="min-h-screen bg-gray-100">
       {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm mb-4">
-          <h1 className="text-4xl font-bold">
-            หัวหน้าฝ่ายคลัง
-            <span className="pt-1 ml-2 text-4xl font-normal">/ คำขอซื้ออะไหล่</span>
-          </h1>
-        </div>
+      <PageHeader />
 
       <div className="flex gap-4 max-w-7xl mx-auto p-4">
         {/* Left: Requests */}

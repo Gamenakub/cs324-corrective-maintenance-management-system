@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TaskDetail, Task, SparePart } from "../../../components/ui/task-detail";
+import { PageHeader } from "@/app/components/ui/page-header";
 
 type Request = {
   id: number;
@@ -10,7 +11,7 @@ type Request = {
 };
 
 export default function TaskDetailPage() {
-    const [requests, setRequests] = useState<Request[]>([
+  const [requests, setRequests] = useState<Request[]>([
     {
       id: 1,
       requestedBy: "David Lee",
@@ -32,9 +33,7 @@ export default function TaskDetailPage() {
             machineId: 102,
             description: "Lubricate gears",
             deadline: "2024-03-15T12:00:00Z",
-            spareParts: [
-              { id: "p1", name: "มอเตอร์ไฟฟ้า", qty: 1, stock: 3 },
-            ],
+            spareParts: [{ id: "p1", name: "มอเตอร์ไฟฟ้า", qty: 1, stock: 3 }],
           },
         },
         {
@@ -44,9 +43,7 @@ export default function TaskDetailPage() {
             machineId: 103,
             description: "Replace filter",
             deadline: "2024-03-18T14:00:00Z",
-            spareParts: [
-              { id: "p2", name: "สายพาน", qty: 2, stock: 2 },
-            ],
+            spareParts: [{ id: "p2", name: "สายพาน", qty: 2, stock: 2 }],
           },
         },
         {
@@ -56,9 +53,7 @@ export default function TaskDetailPage() {
             machineId: 104,
             description: "Check hydraulic pump",
             deadline: "2024-03-20T09:00:00Z",
-            spareParts: [
-              { id: "p3", name: "เฟือง", qty: 3, stock: 1 },
-            ],
+            spareParts: [{ id: "p3", name: "เฟือง", qty: 3, stock: 1 }],
           },
         },
         {
@@ -68,9 +63,7 @@ export default function TaskDetailPage() {
             machineId: 105,
             description: "Calibrate sensor",
             deadline: "2024-03-22T11:00:00Z",
-            spareParts: [
-              { id: "p4", name: "ลูกปืน", qty: 5, stock: 2 },
-            ],
+            spareParts: [{ id: "p4", name: "ลูกปืน", qty: 5, stock: 2 }],
           },
           rejectReason: "ขาดอะไหล่ ต้องขอซื้อเพิ่ม",
         },
@@ -81,28 +74,14 @@ export default function TaskDetailPage() {
             machineId: 106,
             description: "Clean air filter",
             deadline: "2024-03-25T08:00:00Z",
-            spareParts: [
-              { id: "p5", name: "ใบพัด", qty: 1, stock: 1 },
-            ],
-          },
-        },
-        {
-          id: 7,
-          status: 6, // Spare Part Ready (ใหม่ที่เพิ่มมา)
-          machine: {
-            machineId: 107,
-            description: "Tighten conveyor bolts",
-            deadline: "2024-03-28T10:00:00Z",
-            spareParts: [
-              { id: "p6", name: "สกรู", qty: 10, stock: 15 },
-            ],
+            spareParts: [{ id: "p5", name: "ใบพัด", qty: 1, stock: 1 }],
           },
         },
       ],
     },
   ]);
 
-
+  // อัพเดตสถานะของ Task
   const handleUpdateStatus = (taskId: number, newStatus: number) => {
     setRequests((prev) =>
       prev.map((req) => ({
@@ -112,6 +91,7 @@ export default function TaskDetailPage() {
             ? {
                 ...t,
                 status: newStatus,
+                // ถ้ากลับไป In Progress ให้ลบ rejectReason
                 rejectReason: newStatus === 1 ? undefined : t.rejectReason,
               }
             : t
@@ -120,6 +100,7 @@ export default function TaskDetailPage() {
     );
   };
 
+  // อัพเดตอะไหล่ของ Task
   const handleSaveParts = (taskId: number, parts: SparePart[]) => {
     setRequests((prev) =>
       prev.map((req) => ({
@@ -136,26 +117,21 @@ export default function TaskDetailPage() {
   return (
     <div className="min-h-screen bg-gray-100">
       {/* Header */}
-      <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
-        <h1 className="text-4xl font-bold">
-          ช่างซ่อมบำรุง
-          <span className="pt-1 ml-2 text-4xl font-normal">
-            / รายการงานที่ได้รับมอบหมาย
-          </span>
-        </h1>
+      <PageHeader />
+      {/* แสดงงานทั้งหมด */}
+      <div className="p-4 space-y-4">
+        {requests.map((req) =>
+          req.tasks.map((task) => (
+            <TaskDetail
+              key={task.id}
+              task={task}
+              role="technician"
+              onUpdateStatus={handleUpdateStatus}
+              onSaveParts={handleSaveParts}
+            />
+          ))
+        )}
       </div>
-
-      {requests.map((req) =>
-        req.tasks.map((task) => (
-          <TaskDetail
-            key={task.id}
-            task={task}
-            role="technician"
-            onUpdateStatus={handleUpdateStatus}
-            onSaveParts={handleSaveParts}
-          />
-        ))
-      )}
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { Printer } from "lucide-react";
 import { Button } from "./button";
 import { RequestActions } from "./request-action";
 import { PurchaseActions } from "./purchase-action";
+import { requestStatusMap, purchaseStatusMap } from "../../utils/status";
+import { StatusBadge } from "./status-badge";
 
 type Part = { id: string; name: string; qty: number };
 type Role = "production manager" | "maintenance manager" | "storage";
@@ -12,7 +14,7 @@ type Role = "production manager" | "maintenance manager" | "storage";
 type PartItemProps = {
   id: number;
   requestedBy: string;
-  status: string;
+  status: number; // ใช้ int status
   requestedDate: string;
   parts: Part[];
   mode: "request" | "purchase";
@@ -38,6 +40,13 @@ export function PartItem({
     window.open(`${baseUrl}`, "_blank");
   };
 
+  // เลือก statusMap ตาม mode
+  const statusMap = mode === "request" ? requestStatusMap : purchaseStatusMap;
+  const statusInfo = statusMap[status] || {
+    label: "Unknown",
+    color: "bg-gray-200 text-gray-600",
+  };
+
   return (
     <div
       className={`border rounded-lg p-4 mb-4 shadow-sm min-h-64 bg-white flex flex-col justify-between ${className}`}
@@ -48,27 +57,7 @@ export function PartItem({
           <h2 className="text-lg font-bold">
             {mode === "request" ? `REQ-${id}` : `PUR-${id}`}
           </h2>
-          <span
-            className={`px-3 py-1 text-sm rounded ${
-              status === "Approved"
-                ? "bg-green-100 text-green-700"
-                : status === "Rejected"
-                ? "bg-red-100 text-red-700"
-                : status === "Waiting for Approval"
-                ? "bg-yellow-100 text-yellow-700"
-                : status === "New"
-                ? "bg-gray-100 text-gray-700"
-                : status === "In Progress"
-                ? "bg-blue-100 text-blue-700"
-                : status === "Pending Receipt"
-                ? "bg-indigo-100 text-indigo-700"
-                : status === "Done"
-                ? "bg-green-200 text-green-800"
-                : "bg-gray-200 text-gray-600"
-            }`}
-          >
-            {status}
-          </span>
+          <StatusBadge type={mode} status={status} />
         </div>
 
         <p className="text-sm text-gray-600">Requested By: {requestedBy}</p>
@@ -101,14 +90,14 @@ export function PartItem({
         )}
 
         {/* PDF ปริ้นเอกสารได้ทุกโหมดเมื่อ Approved */}
-        {status === "Approved" && (
+        {status === 1 || status === 2 /* Approved ในแต่ละ flow */ ? (
           <Button
             onClick={handleOpenPDF}
             className="bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center gap-1"
           >
             <Printer size={16} /> PDF
           </Button>
-        )}
+        ) : null}
       </div>
     </div>
   );

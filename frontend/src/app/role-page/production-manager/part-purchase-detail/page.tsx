@@ -56,12 +56,7 @@ export default function PurchasePage() {
   return (
     <div className="min-h-screen bg-gray-100">
         {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
-          <h1 className="text-4xl font-bold">
-            หัวหน้าฝ่ายผลิต
-            <span className="pt-1 ml-2 text-4xl font-normal">/ คำขอซื้ออะไหล่</span>
-          </h1>
-        </div>
+        <PageHeader/>
       <div className="flex gap-4 max-w-7xl mx-auto p-4">
         {/* Left: Requests */}
         <div className="flex-1 space-y-4">

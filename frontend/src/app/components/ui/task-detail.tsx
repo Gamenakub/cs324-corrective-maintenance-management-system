@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
+import { taskStatusMap } from "../../utils/status";
+import { StatusBadge } from "./status-badge";
 
 export type SparePart = {
   id: string;
@@ -21,7 +23,7 @@ export type MachineRequest = {
 export type Task = {
   id: number;
   machine: MachineRequest;
-  status: number; // 0-5
+  status: number; // 0-6
   rejectReason?: string;
 };
 
@@ -31,17 +33,6 @@ type TaskDetailProps = {
   onUpdateStatus: (taskId: number, newStatus: number) => void;
   onSaveParts: (taskId: number, parts: SparePart[]) => void;
 };
-
-const statusMap: Record<number, { label: string; color: string }> = {
-  0: { label: "New", color: "bg-gray-100 text-gray-700" },
-  1: { label: "In Progress", color: "bg-blue-100 text-blue-700" },
-  2: { label: "Waiting for Approval", color: "bg-yellow-100 text-yellow-700" },
-  3: { label: "Waiting for Spare Part", color: "bg-purple-100 text-purple-700" },
-  4: { label: "Waiting for Purchase", color: "bg-red-100 text-red-700" },
-  5: { label: "Closed", color: "bg-green-100 text-green-700" },
-  6: { label: "Spare Part Ready", color: "bg-green-200 text-green-800" }, // 👈 เพิ่มอันนี้
-};
-
 
 const dummyParts: SparePart[] = [
   { id: "p1", name: "มอเตอร์ไฟฟ้า", qty: 0, stock: 3 },
@@ -67,6 +58,8 @@ export function TaskDetail({ task, role, onUpdateStatus, onSaveParts }: TaskDeta
   // filter เฉพาะอะไหล่ที่เลือก (qty > 0)
   const selectedParts = tempParts.filter(p => p.qty > 0);
 
+  const currentStatus = taskStatusMap[task.status] ?? { label: "Unknown", color: "bg-gray-200 text-gray-600" };
+
   return (
     <div className="max-w-4xl mx-auto bg-white shadow rounded-lg py-4 px-4 mt-4 space-y-4">
       {/* Header */}
@@ -75,11 +68,7 @@ export function TaskDetail({ task, role, onUpdateStatus, onSaveParts }: TaskDeta
           <h1 className="text-xl font-bold text-gray-700">TASK-{task.id}</h1>
           <p className="text-lg">เครื่องจักร: {task.machine.machineId}</p>
         </div>
-        <span
-          className={`px-4 py-2 rounded-lg text-sm font-medium shadow ${statusMap[task.status].color}`}
-        >
-          {statusMap[task.status].label}
-        </span>
+        <StatusBadge type="task" status={task.status} />
       </div>
 
       {/* รายละเอียด */}
@@ -93,32 +82,31 @@ export function TaskDetail({ task, role, onUpdateStatus, onSaveParts }: TaskDeta
       {/* แสดงเฉพาะอะไหล่ที่เลือก */}
       {selectedParts.length > 0 && (
         <div className="mt-2">
-            <p className="font-medium text-gray-600 mb-1">Spare Parts:</p>
-            <div className="overflow-x-auto">
+          <p className="font-medium text-gray-600 mb-1">Spare Parts:</p>
+          <div className="overflow-x-auto">
             <table className="min-w-full border border-gray-200">
-                <thead className="bg-gray-50">
+              <thead className="bg-gray-50">
                 <tr>
-                    <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">ชื่ออะไหล่</th>
-                    <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">จำนวน</th>
-                    <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Stock</th>
-                    <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">ขาด</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">ชื่ออะไหล่</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">จำนวน</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Stock</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">ขาด</th>
                 </tr>
-                </thead>
-                <tbody>
+              </thead>
+              <tbody>
                 {selectedParts.map((p) => (
-                    <tr key={p.id}>
+                  <tr key={p.id}>
                     <td className="px-4 py-2 border-b">{p.name}</td>
                     <td className="px-4 py-2 border-b">{p.qty}</td>
                     <td className="px-4 py-2 border-b">{p.stock}</td>
                     <td className="px-4 py-2 border-b text-red-600">{p.qty > p.stock ? p.qty - p.stock : 0}</td>
-                    </tr>
+                  </tr>
                 ))}
-                </tbody>
+              </tbody>
             </table>
-            </div>
+          </div>
         </div>
-        )}
-
+      )}
 
       {/* แสดงเหตุผลการ Reject */}
       {task.rejectReason && (
@@ -142,26 +130,24 @@ export function TaskDetail({ task, role, onUpdateStatus, onSaveParts }: TaskDeta
             <Button className="bg-blue-500 hover:bg-blue-600 text-white" onClick={() => setOpenManageParts(true)}>
               จัดการอะไหล่
             </Button>
-            {role === "technician" && task.status === 1 && selectedParts.some(p => p.qty > 0) && (
-            <Button
+            {selectedParts.some(p => p.qty > 0) && (
+              <Button
                 className="bg-green-500 hover:bg-green-600 text-white"
                 onClick={() => {
-                const chosenParts = selectedParts.filter(p => p.qty > 0);
-                const needPurchase = chosenParts.some(p => p.qty > p.stock);
-                if (needPurchase) {
+                  const chosenParts = selectedParts.filter(p => p.qty > 0);
+                  const needPurchase = chosenParts.some(p => p.qty > p.stock);
+                  if (needPurchase) {
                     setOpenConfirmPurchase(true);
-                } else {
+                  } else {
                     onUpdateStatus(task.id, 2); // Waiting for approval
-                }
+                  }
                 }}
-            >
+              >
                 ขอเบิกอะไหล่
-            </Button>
+              </Button>
             )}
-
-
             <Button className="bg-green-700 hover:bg-green-800 text-white" onClick={() => onUpdateStatus(task.id, 5)}>
-              เสร็จสิ้น
+              ส่งผลการซ่อมงานย่อย
             </Button>
           </>
         )}
@@ -172,7 +158,7 @@ export function TaskDetail({ task, role, onUpdateStatus, onSaveParts }: TaskDeta
           </Button>
         )}
 
-        {role === "technician" && task.status === 6 && (
+        {role === "technician" && task.status === 3 && (
           <Button
             className="bg-green-500 hover:bg-green-600 text-white"
             onClick={() => onUpdateStatus(task.id, 1)}
@@ -181,9 +167,10 @@ export function TaskDetail({ task, role, onUpdateStatus, onSaveParts }: TaskDeta
           </Button>
         )}
 
-        {task.rejectReason && (
+        {/* ปุ่มกลับไป In Progress ถ้ามี rejectReason ใน Waiting for Approval หรือ Waiting for Purchase */}
+        {(task.rejectReason && (task.status === 2 || task.status === 4)) && (
           <Button className="bg-red-500 hover:bg-red-600 text-white" onClick={() => onUpdateStatus(task.id, 1)}>
-            ยืนยันและกลับไปดำเนินการ
+            ยืนยัน
           </Button>
         )}
       </div>
