@@ -49,6 +49,6 @@ export class PurchaseRequestController {
   @Roles(Role.MaintenanceManager)
   @Get('detail')
   getDetail(@Query('id') id: string) {
-    return this.service.getDetail(Number(id));
+    return this.service.getDetail(id);
   }
 }

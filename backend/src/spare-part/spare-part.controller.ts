@@ -27,7 +27,7 @@ export class SparePartController {
   }
 
   @Get('detail')
-  async get(@Query('part_id', ParseIntPipe) partId: number) {
+  async get(@Query('part_id', ParseIntPipe) partId: string) {
     return this.service.get(partId);
   }
 
@@ -38,14 +38,14 @@ export class SparePartController {
 
   @Patch()
   async update(
-    @Query('part_id', ParseIntPipe) partId: number,
+    @Query('part_id', ParseIntPipe) partId: string,
     @Body() dto: UpdateSparePartDto,
   ) {
     return this.service.update(partId, dto);
   }
 
   @Delete()
-  async remove(@Query('part_id', ParseIntPipe) partId: number) {
+  async remove(@Query('part_id', ParseIntPipe) partId: string) {
     return this.service.remove(partId);
   }
 }

@@ -35,7 +35,7 @@ export class MaintenanceTechnicianController {
 
   @Get('get')
   async get(
-    @Query('id', ParseIntPipe) id: number,
+    @Query('id', ParseIntPipe) id: string,
   ) {
     return this.service.get(id);
   }
@@ -47,7 +47,7 @@ export class MaintenanceTechnicianController {
 
   @Patch('update')
   async update(
-    @Query('id', ParseIntPipe) id: number,
+    @Query('id', ParseIntPipe) id: string,
     @Body() dto: UpdateTechnicianDto,
   ) {
     return this.service.update(id, dto);
@@ -55,7 +55,7 @@ export class MaintenanceTechnicianController {
 
   @Delete('delete')
   async remove(
-    @Query('id', ParseIntPipe) id: number,
+    @Query('id', ParseIntPipe) id: string,
   ) {
     return this.service.remove(id);
   }
