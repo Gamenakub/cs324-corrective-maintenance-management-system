@@ -8,8 +8,4 @@ export class UpdateMachineTypeDto {
   @IsOptional()
   @IsString()
   description?: string;
-
-  @IsOptional()
-  @IsString()
-  status?: string;
 }

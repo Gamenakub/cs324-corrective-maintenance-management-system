@@ -7,10 +7,10 @@ import { StatusBadge } from '@/app/components/ui/status-badge';
 
 type Machine = {
   serialNo: string;
-  name: string;
+  machineName: string;
   machineType: string;
   description: string;
-  status: number; // ✅ keep number
+  status: number;
 };
 
 type MachinesListResponse =
@@ -127,7 +127,7 @@ export default function MachineDashboard() {
                 machines.map((m) => (
                   <tr key={m.serialNo} className="border-t">
                     <td className="p-3">{m.serialNo}</td>
-                    <td className="p-3">{m.name}</td>
+                    <td className="p-3">{m.machineName}</td>
                     <td className="p-3">{m.machineType}</td>
                     <td className="p-3">{m.description}</td>
                     <td className="p-3">
@@ -136,7 +136,7 @@ export default function MachineDashboard() {
                     <td className="p-3">
                       <Link
                         href={`/role-page/production-manager/manage-machine?serialNo=${encodeURIComponent(
-                          m.serialNo,
+                          m.serialNo
                         )}`}
                       >
                         <Button className="text-white bg-blue-400 hover:bg-blue-500">

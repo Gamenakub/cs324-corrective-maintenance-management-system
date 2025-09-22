@@ -5,20 +5,19 @@ import { UpdateTechnicianDto } from './dto/update-technician.dto';
 import * as bcrypt from 'bcrypt';
 
 type Technician = {
-  userId: number;
-  email: string;
-  username: string;
+  userId: string;
+  name: string;
   role: 'MT';
   signaturePath: string | null;
   status: 'active' | 'inactive';
 };
 
 type UserRow = {
-  id: number;
-  email: string;
-  username: string;
+  user_id: string;
+  password: string;
+  name: string;
   role: string;
-  signature_path: string | null;
+  sign_path: string | null;
   status: 'active' | 'inactive';
 };
 
@@ -28,11 +27,10 @@ export class MaintenanceTechnicianService {
 
   private toObj(u: UserRow): Technician {
     return {
-      userId: u.id,
-      email: u.email,
-      username: u.username,
+      userId: u.user_id,
+      name: u.name,
       role: 'MT',
-      signaturePath: u.signature_path,
+      signaturePath: u.sign_path,
       status: u.status,
     };
   }
@@ -46,24 +44,24 @@ export class MaintenanceTechnicianService {
     const params: any[] = ['MT', 'active'];
 
     if (q) {
-      whereParts.push('(email LIKE ? OR username LIKE ?)');
+      whereParts.push('(user_id LIKE ? OR name LIKE ?)');
       const kw = `%${q}%`;
       params.push(kw, kw);
     }
     const whereSql = `WHERE ${whereParts.join(' AND ')}`;
 
     const items = await this.db.queryRows<UserRow>(
-      `SELECT id, email, username, role, signature_path, status
-       FROM users
+      `SELECT user_id, password, name, role, sign_path, status
+       FROM User
        ${whereSql}
-       ORDER BY id DESC
+       ORDER BY user_id DESC
        LIMIT ? OFFSET ?`,
       [...params, pageSize, offset],
     );
 
     const [countRow] = await this.db.queryRows<{ cnt: number }>(
       `SELECT COUNT(*) AS cnt
-       FROM users
+       FROM User
        ${whereSql}`,
       params,
     );
@@ -72,15 +70,15 @@ export class MaintenanceTechnicianService {
       page,
       pageSize,
       total: countRow?.cnt ?? 0,
-      items: items.map(this.toObj),
+      items: items.map((r) => this.toObj(r)),
     };
   }
 
-  async get(userId: number): Promise<Technician> {
+  async get(userId: string): Promise<Technician> {
     const rows = await this.db.queryRows<UserRow>(
-      `SELECT id, email, username, role, signature_path, status
-       FROM users
-       WHERE id = ? AND role = 'MT' AND status = 'active'
+      `SELECT user_id, password, name, role, sign_path, status
+       FROM User
+       WHERE user_id = ? AND role = 'MT' AND status = 'active'
        LIMIT 1`,
       [userId],
     );
@@ -90,25 +88,27 @@ export class MaintenanceTechnicianService {
   }
 
   async create(dto: CreateTechnicianDto): Promise<Technician> {
+    // dto ที่ “คล้าย/ตรงกับ DB” ที่ควรมี: userId, name, password, signaturePath?
     const hashed = await bcrypt.hash(dto.password, 10);
     try {
-      const res = await this.db.exec(
-        `INSERT INTO users (email, username, password, role, status, signature_path)
-         VALUES (?, ?, ?, 'MT', 'active', ?)`,
-        [dto.email, dto.username, hashed, dto.signaturePath ?? null],
+      await this.db.exec(
+        `INSERT INTO User (user_id, password, name, role, sign_path, status)
+         VALUES (?, ?, ?, 'MT', ?, 'active')`,
+        [dto.userId, hashed, dto.name, dto.signaturePath ?? null],
       );
-      return this.get(res.insertId);
+      return this.get(dto.userId);
     } catch (e: any) {
+      // MariaDB duplicate key → ER_DUP_ENTRY
       if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
-        throw new ConflictException('Email or username already exists');
+        throw new ConflictException('User ID already exists');
       }
       throw e;
     }
   }
 
-  async update(userId: number, dto: UpdateTechnicianDto): Promise<Technician> {
-    const exists = await this.db.queryRows<Pick<UserRow, 'id' | 'role'>>(
-      `SELECT id, role FROM users WHERE id = ? LIMIT 1`,
+  async update(userId: string, dto: UpdateTechnicianDto): Promise<Technician> {
+    const exists = await this.db.queryRows<Pick<UserRow, 'user_id' | 'role'>>(
+      `SELECT user_id, role FROM User WHERE user_id = ? LIMIT 1`,
       [userId],
     );
     if (!exists[0] || exists[0].role !== 'MT') {
@@ -118,24 +118,32 @@ export class MaintenanceTechnicianService {
     const sets: string[] = [];
     const params: any[] = [];
 
-    if (dto.email !== undefined)         { sets.push('email = ?');          params.push(dto.email); }
-    if (dto.username !== undefined)      { sets.push('username = ?');       params.push(dto.username); }
-    if (dto.signaturePath !== undefined) { sets.push('signature_path = ?'); params.push(dto.signaturePath); }
+    if (dto.name !== undefined) {
+      sets.push('name = ?');
+      params.push(dto.name);
+    }
+    if (dto.signaturePath !== undefined) {
+      sets.push('sign_path = ?');
+      params.push(dto.signaturePath);
+    }
     if (dto.password) {
       const hashed = await bcrypt.hash(dto.password, 10);
-      sets.push('password = ?'); params.push(hashed);
+      sets.push('password = ?');
+      params.push(hashed);
     }
-    sets.push('role = ?'); params.push('MT');
+
+    sets.push('role = ?');
+    params.push('MT');
 
     if (sets.length) {
       try {
         await this.db.exec(
-          `UPDATE users SET ${sets.join(', ')} WHERE id = ?`,
+          `UPDATE User SET ${sets.join(', ')} WHERE user_id = ?`,
           [...params, userId],
         );
       } catch (e: any) {
         if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
-          throw new ConflictException('Email or username already exists');
+          throw new ConflictException('Duplicate key');
         }
         throw e;
       }
@@ -143,9 +151,9 @@ export class MaintenanceTechnicianService {
     return this.get(userId);
   }
 
-  async remove(userId: number): Promise<Technician> {
-    const exists = await this.db.queryRows<Pick<UserRow, 'id' | 'role'>>(
-      `SELECT id, role FROM users WHERE id = ? LIMIT 1`,
+  async remove(userId: string): Promise<Technician> {
+    const exists = await this.db.queryRows<Pick<UserRow, 'user_id' | 'role'>>(
+      `SELECT user_id, role FROM User WHERE user_id = ? LIMIT 1`,
       [userId],
     );
     if (!exists[0] || exists[0].role !== 'MT') {
@@ -153,9 +161,16 @@ export class MaintenanceTechnicianService {
     }
 
     await this.db.exec(
-      `UPDATE users SET status = 'inactive' WHERE id = ?`,
+      `UPDATE User SET status = 'inactive' WHERE user_id = ?`,
       [userId],
     );
-    return this.get(userId);
+    // คืนค่าหลัง soft-delete (ยัง get ได้ถ้าเปลี่ยน get ให้ไม่กรอง active; ที่นี่คงเดิม)
+    // เพื่อความสอดคล้อง จะดึงข้อมูลแบบไม่กรอง active:
+    const [row] = await this.db.queryRows<UserRow>(
+      `SELECT user_id, password, name, role, sign_path, status FROM User WHERE user_id = ? LIMIT 1`,
+      [userId],
+    );
+    if (!row) throw new NotFoundException('Technician not found');
+    return this.toObj(row);
   }
 }

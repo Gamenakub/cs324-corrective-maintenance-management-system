@@ -3,7 +3,7 @@ import { Type } from 'class-transformer';
 
 export class CreateItemDto {
   @IsInt()
-  technician_id: number;
+  technician_id: string;
 
   @IsOptional()
   @IsString()

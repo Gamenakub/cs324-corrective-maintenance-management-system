@@ -6,13 +6,11 @@ import { UpdateMachineTypeDto } from './dto/update-machine-type.dto';
 type MachineType = {
   machineType: string;
   description: string | null;
-  status: string;
 };
 
 type MachineTypeRow = {
   machine_type: string;
   description: string | null;
-  status: string;
 };
 
 @Injectable()
@@ -23,13 +21,12 @@ export class MachineTypeService {
     return {
       machineType: mt.machine_type,
       description: mt.description,
-      status: mt.status,
     };
   }
 
   async list(q?: string) {
-    const whereParts: string[] = ['status = ?'];
-    const params: any[] = ['active'];
+    const whereParts: string[] = [];
+    const params: any[] = [];
 
     if (q) {
       whereParts.push('(machine_type LIKE ? OR description LIKE ?)');
@@ -37,11 +34,11 @@ export class MachineTypeService {
       params.push(kw, kw);
     }
 
-    const whereSql = `WHERE ${whereParts.join(' AND ')}`;
+    const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
 
     const rows = await this.db.queryRows<MachineTypeRow>(
-      `SELECT machine_type, description, status
-       FROM machine_type
+      `SELECT machine_type, description
+       FROM Machine_Type
        ${whereSql}
        ORDER BY machine_type ASC`,
       params,
@@ -52,9 +49,9 @@ export class MachineTypeService {
 
   async get(machineType: string): Promise<MachineType> {
     const rows = await this.db.queryRows<MachineTypeRow>(
-      `SELECT machine_type, description, status
-       FROM machine_type
-       WHERE machine_type = ? AND status = 'active'
+      `SELECT machine_type, description
+       FROM Machine_Type
+       WHERE machine_type = ?
        LIMIT 1`,
       [machineType],
     );
@@ -66,8 +63,8 @@ export class MachineTypeService {
   async create(dto: CreateMachineTypeDto): Promise<MachineType> {
     try {
       await this.db.exec(
-        `INSERT INTO machine_type (machine_type, description, status)
-         VALUES (?, ?, 'active')`,
+        `INSERT INTO Machine_Type (machine_type, description)
+         VALUES (?, ?)`,
         [dto.machineType, dto.description ?? null],
       );
       return this.get(dto.machineType);
@@ -81,7 +78,7 @@ export class MachineTypeService {
 
   async update(machineType: string, dto: UpdateMachineTypeDto): Promise<MachineType> {
     const exists = await this.db.queryRows<Pick<MachineTypeRow, 'machine_type'>>(
-      `SELECT machine_type FROM machine_type WHERE machine_type = ? LIMIT 1`,
+      `SELECT machine_type FROM Machine_Type WHERE machine_type = ? LIMIT 1`,
       [machineType],
     );
     if (!exists[0]) throw new NotFoundException('Machine type not found');
@@ -93,10 +90,6 @@ export class MachineTypeService {
       sets.push('description = ?');
       params.push(dto.description);
     }
-    if (dto.status !== undefined) {
-      sets.push('status = ?');
-      params.push(dto.status);
-    }
     if (dto.machineType !== undefined) {
       sets.push('machine_type = ?');
       params.push(dto.machineType);
@@ -105,7 +98,7 @@ export class MachineTypeService {
     if (sets.length) {
       try {
         await this.db.exec(
-          `UPDATE machine_type SET ${sets.join(', ')} WHERE machine_type = ?`,
+          `UPDATE Machine_Type SET ${sets.join(', ')} WHERE machine_type = ?`,
           [...params, machineType],
         );
       } catch (e: any) {
@@ -121,16 +114,16 @@ export class MachineTypeService {
 
   async remove(machineType: string): Promise<MachineType> {
     const exists = await this.db.queryRows<Pick<MachineTypeRow, 'machine_type'>>(
-      `SELECT machine_type FROM machine_type WHERE machine_type = ? LIMIT 1`,
+      `SELECT machine_type FROM Machine_Type WHERE machine_type = ? LIMIT 1`,
       [machineType],
     );
     if (!exists[0]) throw new NotFoundException('Machine type not found');
 
     await this.db.exec(
-      `UPDATE machine_type SET status = 'inactive' WHERE machine_type = ?`,
+      `DELETE FROM Machine_Type WHERE machine_type = ?`,
       [machineType],
     );
 
-    return this.get(machineType);
+    return { machineType, description: null };
   }
 }

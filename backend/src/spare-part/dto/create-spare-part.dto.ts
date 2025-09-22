@@ -2,6 +2,9 @@ import { IsInt, IsString, Min } from 'class-validator';
 
 export class CreateSparePartDto {
   @IsString()
+  partId: string;
+
+  @IsString()
   partName: string;
 
   @IsInt()

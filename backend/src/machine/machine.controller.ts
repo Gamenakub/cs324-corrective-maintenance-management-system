@@ -36,7 +36,7 @@ export class MachineController {
     return this.service.create(dto);
   }
 
-  @Patch()
+  @Post('update')
   async update(
     @Query('serialNo') serialNo: string,
     @Body() dto: UpdateMachineDto,

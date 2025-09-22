@@ -7,65 +7,61 @@ import { PurchaseRequestStatus } from './enums/purchase-request.enum';
 import { withTx } from '../db/tx';
 import { queryRowsTx, execTx } from '../db/tx-helper';
 
+// --- Types mapped to DB schema exactly ---
+
 type PurchaseRequestItem = {
-  purchaseRequestListId: number;
-  partId: number;
+  // ไม่มี id แยกในตาราง list → ใช้คีย์ร่วมแทน
+  purchaseRequestId: string;
+  partId: string;
   quantity: number;
-  note: string | null;
+  // note ไม่มีในสคีมา → เอาออก
   part?: {
-    partId: number;
+    partId: string;
     partName: string;
-    available: number;
+    // available เป็น boolean (tinyint) ใน DB → map เป็น number | boolean ก็ได้ แต่เราไม่เพิ่มมันตอนรับของ
+    available: 0 | 1;
     quantity: number;
-    unit?: string | null;
+    unit: string; // not null ใน DB
   };
 };
 
 type PurchaseRequest = {
-  purchaseRequestId: number;
+  purchaseRequestId: string;
   taskNo: number | null;
-  status: PurchaseRequestStatus;
-  approvedBy: number | null;
-  rejectReason: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+  status: PurchaseRequestStatus | string; // DB เป็น varchar(20)
+  approvedBy: string | null;
+  rejectedReason: string | null; // ชื่อคอลัมน์ใน DB คือ rejected_reason
+  requestDate: Date;
+  // created_at / updated_at ไม่มีใน DB → เอาออก
   items?: PurchaseRequestItem[];
-  sparePartRequest?: {
-    requestId: number;
-    status: string;
-  } | null;
+  // sparePartRequest ความสัมพันธ์ตรง ๆ ไม่มีคอลัมน์โยง → เอาออก
 };
 
+// Rows that reflect DB columns
 type PRRow = {
-  purchase_request_id: number;
+  purchase_request_id: string;
+  requested_by: string;
+  request_date: Date;
+  status: string;
+  rejected_reason: string | null;
+  approved_by: string | null;
   task_no: number | null;
-  status: PurchaseRequestStatus;
-  approved_by: number | null;
-  reject_reason: string | null;
-  created_at: Date;
-  updated_at: Date;
+  repair_request_id: number | null;
+  comment: string | null;
 };
 
 type PRItemRow = {
-  purchase_request_list_id: number;
-  purchase_request_id: number;
-  part_id: number;
+  purchase_request_id: string;
+  part_id: string;
   quantity: number;
-  note: string | null;
 };
 
 type PartRow = {
-  part_id: number;
+  part_id: string;
   part_name: string;
-  available: number;
+  unit: string;
   quantity: number;
-  unit: string | null;
-};
-
-type SPRRow = {
-  request_id: number;
-  status: string;
-  purchase_request_id?: number | null;
+  available: 0 | 1;
 };
 
 @Injectable()
@@ -73,17 +69,16 @@ export class PurchaseRequestService {
   constructor(private readonly db: DbService) {}
 
   private toItemObj = (it: any): PurchaseRequestItem => ({
-    purchaseRequestListId: it.purchase_request_list_id,
+    purchaseRequestId: it.purchase_request_id,
     partId: it.part_id,
     quantity: it.quantity,
-    note: it.note ?? null,
     part: it.part
       ? {
           partId: it.part.part_id,
           partName: it.part.part_name,
           available: it.part.available,
           quantity: it.part.quantity,
-          unit: it.part.unit ?? null,
+          unit: it.part.unit,
         }
       : undefined,
   });
@@ -93,18 +88,17 @@ export class PurchaseRequestService {
     taskNo: pr.task_no ?? null,
     status: pr.status,
     approvedBy: pr.approved_by ?? null,
-    rejectReason: pr.reject_reason ?? null,
-    createdAt: pr.created_at,
-    updatedAt: pr.updated_at,
+    rejectedReason: pr.rejected_reason ?? null,
+    requestDate: pr.request_date,
     items: pr.items ? pr.items.map(this.toItemObj) : undefined,
-    sparePartRequest: pr.sparePartRequest
-      ? { requestId: pr.sparePartRequest.request_id, status: pr.sparePartRequest.status }
-      : null,
   });
 
-  async approve(dto: DecidePurchaseRequestDto, approverUserId: number): Promise<PurchaseRequest> {
+  // --- Actions ---
+
+  // approverUserId เป็น user_id (varchar) ใน DB → ใช้ string
+  async approve(dto: DecidePurchaseRequestDto, approverUserId: string): Promise<PurchaseRequest> {
     const rows = await this.db.queryRows<Pick<PRRow, 'purchase_request_id' | 'status'>>(
-      `SELECT purchase_request_id, status FROM purchase_request WHERE purchase_request_id = ? LIMIT 1`,
+      `SELECT purchase_request_id, status FROM Spare_Part_Purchase WHERE purchase_request_id = ? LIMIT 1`,
       [dto.purchaseRequestId],
     );
     const pr = rows[0];
@@ -114,24 +108,24 @@ export class PurchaseRequestService {
     }
 
     await this.db.exec(
-      `UPDATE purchase_request
-       SET status = ?, approved_by = ?, reject_reason = NULL, updated_at = NOW()
+      `UPDATE Spare_Part_Purchase
+       SET status = ?, approved_by = ?, rejected_reason = NULL
        WHERE purchase_request_id = ?`,
       [PurchaseRequestStatus.APPROVE, approverUserId, pr.purchase_request_id],
     );
 
     const [updated] = await this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, task_no, status, approved_by, reject_reason, created_at, updated_at
-       FROM purchase_request WHERE purchase_request_id = ?`,
+      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, approved_by, task_no, repair_request_id, comment
+       FROM Spare_Part_Purchase WHERE purchase_request_id = ?`,
       [pr.purchase_request_id],
     );
 
     return this.toObj(updated);
   }
 
-  async reject(dto: DecidePurchaseRequestDto, approverUserId: number): Promise<PurchaseRequest> {
+  async reject(dto: DecidePurchaseRequestDto, approverUserId: string): Promise<PurchaseRequest> {
     const rows = await this.db.queryRows<Pick<PRRow, 'purchase_request_id' | 'status'>>(
-      `SELECT purchase_request_id, status FROM purchase_request WHERE purchase_request_id = ? LIMIT 1`,
+      `SELECT purchase_request_id, status FROM Spare_Part_Purchase WHERE purchase_request_id = ? LIMIT 1`,
       [dto.purchaseRequestId],
     );
     const pr = rows[0];
@@ -141,24 +135,24 @@ export class PurchaseRequestService {
     }
 
     await this.db.exec(
-      `UPDATE purchase_request
-       SET status = ?, approved_by = ?, reject_reason = ?, updated_at = NOW()
+      `UPDATE Spare_Part_Purchase
+       SET status = ?, approved_by = ?, rejected_reason = ?
        WHERE purchase_request_id = ?`,
       [PurchaseRequestStatus.REJECT, approverUserId, dto.reason ?? null, pr.purchase_request_id],
     );
 
     const [updated] = await this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, task_no, status, approved_by, reject_reason, created_at, updated_at
-       FROM purchase_request WHERE purchase_request_id = ?`,
+      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, approved_by, task_no, repair_request_id, comment
+       FROM Spare_Part_Purchase WHERE purchase_request_id = ?`,
       [pr.purchase_request_id],
     );
 
     return this.toObj(updated);
   }
 
-  async markOrdered(dto: MarkOrderedDto, _buyerUserId: number): Promise<PurchaseRequest> {
+  async markOrdered(dto: MarkOrderedDto, _buyerUserId: string): Promise<PurchaseRequest> {
     const rows = await this.db.queryRows<Pick<PRRow, 'purchase_request_id' | 'status'>>(
-      `SELECT purchase_request_id, status FROM purchase_request WHERE purchase_request_id = ? LIMIT 1`,
+      `SELECT purchase_request_id, status FROM Spare_Part_Purchase WHERE purchase_request_id = ? LIMIT 1`,
       [dto.purchaseRequestId],
     );
     const pr = rows[0];
@@ -168,27 +162,27 @@ export class PurchaseRequestService {
     }
 
     await this.db.exec(
-      `UPDATE purchase_request
-       SET status = ?, updated_at = NOW()
+      `UPDATE Spare_Part_Purchase
+       SET status = ?
        WHERE purchase_request_id = ?`,
       [PurchaseRequestStatus.ORDERED, pr.purchase_request_id],
     );
 
     const [updated] = await this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, task_no, status, approved_by, reject_reason, created_at, updated_at
-       FROM purchase_request WHERE purchase_request_id = ?`,
+      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, approved_by, task_no, repair_request_id, comment
+       FROM Spare_Part_Purchase WHERE purchase_request_id = ?`,
       [pr.purchase_request_id],
     );
 
     return this.toObj(updated);
   }
 
-  async receive(dto: ReceivePurchaseRequestDto, _receiverUserId: number): Promise<PurchaseRequest> {
+  async receive(dto: ReceivePurchaseRequestDto, _receiverUserId: string): Promise<PurchaseRequest> {
     return withTx(this.db, async (conn) => {
       const prs = await queryRowsTx<PRRow>(
         conn,
-        `SELECT purchase_request_id, task_no, status, approved_by, reject_reason, created_at, updated_at
-         FROM purchase_request WHERE purchase_request_id = ? FOR UPDATE`,
+        `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, approved_by, task_no, repair_request_id, comment
+         FROM Spare_Part_Purchase WHERE purchase_request_id = ? FOR UPDATE`,
         [dto.purchaseRequestId],
       );
       const pr = prs[0];
@@ -199,34 +193,35 @@ export class PurchaseRequestService {
 
       const items = await queryRowsTx<PRItemRow>(
         conn,
-        `SELECT purchase_request_list_id, purchase_request_id, part_id, quantity, note
-         FROM purchase_request_list
+        `SELECT purchase_request_id, part_id, quantity
+         FROM Spare_Part_Purchase_List
          WHERE purchase_request_id = ?`,
         [pr.purchase_request_id],
       );
 
       for (const it of items) {
+        // เพิ่มเฉพาะ quantity; available เป็น flag (ไม่ใช่ยอดคงเหลือ)
         await execTx(
           conn,
-          `UPDATE spare_part
-             SET available = available + ?, quantity = quantity + ?
+          `UPDATE Spare_Part
+             SET quantity = quantity + ?
            WHERE part_id = ?`,
-          [it.quantity, it.quantity, it.part_id],
+          [it.quantity, it.part_id],
         );
       }
 
       await execTx(
         conn,
-        `UPDATE purchase_request
-           SET status = ?, updated_at = NOW()
+        `UPDATE Spare_Part_Purchase
+           SET status = ?
          WHERE purchase_request_id = ?`,
         [PurchaseRequestStatus.RECEIVED, pr.purchase_request_id],
       );
 
       const [updated] = await queryRowsTx<PRRow>(
         conn,
-        `SELECT purchase_request_id, task_no, status, approved_by, reject_reason, created_at, updated_at
-         FROM purchase_request WHERE purchase_request_id = ?`,
+        `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, approved_by, task_no, repair_request_id, comment
+         FROM Spare_Part_Purchase WHERE purchase_request_id = ?`,
         [pr.purchase_request_id],
       );
 
@@ -236,8 +231,8 @@ export class PurchaseRequestService {
 
   async listByTask(taskNo: number): Promise<PurchaseRequest[]> {
     const prs = await this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, task_no, status, approved_by, reject_reason, created_at, updated_at
-       FROM purchase_request
+      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, approved_by, task_no, repair_request_id, comment
+       FROM Spare_Part_Purchase
        WHERE task_no = ?
        ORDER BY purchase_request_id DESC`,
       [taskNo],
@@ -249,58 +244,79 @@ export class PurchaseRequestService {
     const placeholders = ids.map(() => '?').join(',');
 
     const items = await this.db.queryRows<PRItemRow>(
-      `SELECT purchase_request_list_id, purchase_request_id, part_id, quantity, note
-       FROM purchase_request_list
+      `SELECT purchase_request_id, part_id, quantity
+       FROM Spare_Part_Purchase_List
        WHERE purchase_request_id IN (${placeholders})`,
       ids,
     );
 
-    const grouped: Record<number, PRItemRow[]> = {};
+    // ดึงรายละเอียดอะไหล่ (เติมชื่อ/หน่วย/สต๊อกปัจจุบัน)
+    const partIds = Array.from(new Set(items.map((i) => i.part_id)));
+    const partPlaceholders = partIds.map(() => '?').join(',');
+    const parts = partIds.length
+      ? await this.db.queryRows<PartRow>(
+          `SELECT part_id, part_name, unit, quantity, available
+           FROM Spare_Part
+           WHERE part_id IN (${partPlaceholders})`,
+          partIds,
+        )
+      : [];
+
+    const partMap = new Map(parts.map((p) => [p.part_id, p]));
+
+    const grouped: Record<string, (PRItemRow & { part?: PartRow })[]> = {};
     for (const it of items) {
-      (grouped[it.purchase_request_id] ||= []).push(it);
+      (grouped[it.purchase_request_id] ||= []).push({
+        ...it,
+        part: partMap.get(it.part_id),
+      });
     }
 
     return prs.map((p) =>
       this.toObj({
         ...p,
-        items: (grouped[p.purchase_request_id] || []).map((it) => this.toItemObj(it)),
+        items: (grouped[p.purchase_request_id] || []).map((it) =>
+          this.toItemObj({
+            purchase_request_id: it.purchase_request_id,
+            part_id: it.part_id,
+            quantity: it.quantity,
+            part: it.part,
+          }),
+        ),
       }),
     );
   }
 
-  async getDetail(id: number): Promise<PurchaseRequest | null> {
+  async getDetail(id: string): Promise<PurchaseRequest | null> {
     const rows = await this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, task_no, status, approved_by, reject_reason, created_at, updated_at
-       FROM purchase_request WHERE purchase_request_id = ? LIMIT 1`,
+      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, approved_by, task_no, repair_request_id, comment
+       FROM Spare_Part_Purchase WHERE purchase_request_id = ? LIMIT 1`,
       [id],
     );
     const pr = rows[0];
     if (!pr) return null;
 
     const items = await this.db.queryRows<
-      PRItemRow & { part_part_id?: number; part_part_name?: string; part_available?: number; part_quantity?: number; part_unit?: string | null }
+      PRItemRow & {
+        part_part_id?: string;
+        part_part_name?: string;
+        part_available?: 0 | 1;
+        part_quantity?: number;
+        part_unit?: string;
+      }
     >(
       `SELECT
-         l.purchase_request_list_id,
          l.purchase_request_id,
          l.part_id,
          l.quantity,
-         l.note,
          p.part_id      AS part_part_id,
          p.part_name    AS part_part_name,
          p.available    AS part_available,
          p.quantity     AS part_quantity,
          p.unit         AS part_unit
-       FROM purchase_request_list l
-       LEFT JOIN spare_part p ON p.part_id = l.part_id
+       FROM Spare_Part_Purchase_List l
+       LEFT JOIN Spare_Part p ON p.part_id = l.part_id
        WHERE l.purchase_request_id = ?`,
-      [id],
-    );
-
-    const sprRows = await this.db.queryRows<SPRRow>(
-      `SELECT request_id, status
-       FROM spare_part_request
-       WHERE purchase_request_id = ? LIMIT 1`,
       [id],
     );
 
@@ -308,21 +324,21 @@ export class PurchaseRequestService {
       ...pr,
       items: items.map((it) =>
         this.toItemObj({
-          ...it,
-          part: it.part_part_id
-            ? {
-                part_id: it.part_part_id,
-                part_name: it.part_part_name!,
-                available: it.part_available!,
-                quantity: it.part_quantity!,
-                unit: it.part_unit ?? null,
-              }
-            : undefined,
+          purchase_request_id: it.purchase_request_id,
+          part_id: it.part_id,
+          quantity: it.quantity,
+          part:
+            it.part_part_id !== undefined
+              ? {
+                  part_id: it.part_part_id!,
+                  part_name: it.part_part_name!,
+                  available: it.part_available!,
+                  quantity: it.part_quantity!,
+                  unit: it.part_unit!,
+                }
+              : undefined,
         }),
       ),
-      sparePartRequest: sprRows[0]
-        ? { request_id: sprRows[0].request_id, status: sprRows[0].status }
-        : null,
     });
 
     return prObj;
