@@ -5,10 +5,10 @@ import { UpdateTechnicianDto } from './dto/update-technician.dto';
 import * as bcrypt from 'bcrypt';
 
 type Technician = {
-  userId: string;                     // user_id ใน DB
-  name: string;                       // name ใน DB
+  userId: string;
+  name: string;
   role: 'MT';
-  signaturePath: string | null;       // map จาก sign_path
+  signaturePath: string | null;
   status: 'active' | 'inactive';
 };
 
@@ -131,7 +131,7 @@ export class MaintenanceTechnicianService {
       sets.push('password = ?');
       params.push(hashed);
     }
-    // บังคับคง role = 'MT' ให้สอดคล้องบริการนี้
+
     sets.push('role = ?');
     params.push('MT');
 

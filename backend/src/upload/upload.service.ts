@@ -7,7 +7,7 @@ export class UploadService {
 
   async saveSignaturePath(userId: number, filename: string) {
     const res = await this.db.exec(
-      `UPDATE users SET signature_path = ? WHERE id = ?`,
+      `UPDATE User SET sign_path = ? WHERE user_id = ?`,
       [filename, userId],
     );
     if (res.affectedRows === 0) throw new NotFoundException('User not found');
