@@ -6,6 +6,7 @@ import { UpdateRepairTaskDto } from './dto/update-repair-task.dto';
 import { withTx } from '../db/tx';
 import { queryRowsTx, execTx } from '../db/tx-helper';
 import { RepairTaskStatus } from './enums/repair-task-status.enum';
+import { SubmitTaskDto } from './dto/submit-task.dto';
 const TECHNICIAN_ROLE = 'MT';
 
 type RepairTask = {
@@ -131,7 +132,7 @@ export class RepairTaskService {
   async updateStatus(dto: UpdateRepairTaskDto, actorUserId: string) {
     const rows = await this.db.queryRows<TaskRow>(
       `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM Repair_Task WHERE task_no = ? LIMIT 1`,
+      FROM Repair_Task WHERE task_no = ? LIMIT 1`,
       [dto.taskNo],
     );
     const task = rows[0];
@@ -153,13 +154,22 @@ export class RepairTaskService {
       [...params, dto.taskNo],
     );
 
+    if (dto.newStatus === RepairTaskStatus.COMPLETE) {
+      await this.db.exec(
+        `INSERT INTO Status_Log (task_no, repair_request_id, status, datetime)
+        VALUES (?, ?, ?, NOW())`,
+        [dto.taskNo, task.repair_request_id, RepairTaskStatus.COMPLETE],
+      );
+    }
+
     const [updated] = await this.db.queryRows<TaskRow>(
       `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM Repair_Task WHERE task_no = ?`,
+      FROM Repair_Task WHERE task_no = ?`,
       [dto.taskNo],
     );
     return this.toObj(updated);
   }
+
 
   async listByRequest(repairRequestId: number) {
     const rows = await this.db.queryRows<TaskRow>(

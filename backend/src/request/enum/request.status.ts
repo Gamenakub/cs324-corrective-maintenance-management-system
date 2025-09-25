@@ -4,4 +4,6 @@ export enum RequestStatus {
   IN_PROGRESS = "in progress",
   DONE = "done",
   REJECTED = "rejected",
+  CLOSE = "closed",
+  REWORK = "rework"
 }
