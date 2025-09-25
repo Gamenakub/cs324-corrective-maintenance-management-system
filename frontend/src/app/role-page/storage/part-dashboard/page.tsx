@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '@/app/components/ui/button';
 import Add from '@mui/icons-material/Add';
 import Link from 'next/link';
+import { PageHeader } from '@/app/components/ui/page-header';
 
 type SparePart = {
   partId: number;
@@ -11,13 +12,12 @@ type SparePart = {
   unit: string;
   quantity: number;
   available: number;
-  status: string;
 };
 
 type PartsListResponse =
   | SparePart[]
   | {
-      items: any[]; // raw from backend
+      items: any[];
       total?: number;
       page?: number;
       pageSize?: number;
@@ -28,10 +28,9 @@ export default function PartDashboard() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
-  // ถ้ามี search และเพจจริง ให้ผูกกับ state/URLSearchParams ได้
   const page = 1;
   const pageSize = 200;
-  const q = ''; // ปรับตามการใช้งานจริง
+  const q = '';
 
   useEffect(() => {
     let alive = true;
@@ -75,29 +74,11 @@ export default function PartDashboard() {
     };
   }, [q, page, pageSize]);
 
-  const getStatus = (p: SparePart) => {
-    if (p.available === 0) return 'Out of Stock';
-    if (p.available < p.quantity / 2) return 'Low Stock';
-    return 'Available';
-  };
-
-  const countByStatus = (status: 'Available' | 'Low Stock' | 'Out of Stock') =>
-    parts.filter((p) => getStatus(p) === status).length;
-
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">
-        {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
-          <div className="flex justify-between items-center">
-            <h1 className="text-4xl font-bold">
-              หัวหน้าฝ่ายคลัง
-              <span className="pt-1 ml-2 text-4xl font-normal">/ รายการอะไหล่</span>
-            </h1>
-          </div>
-        </div>
+        <PageHeader />
 
-        {/* Loading / Error */}
         <div className="px-4 pt-4">
           {loading && (
             <div className="mb-4 w-full rounded-md border bg-white p-4">
@@ -112,18 +93,10 @@ export default function PartDashboard() {
         </div>
 
         {/* Summary cards */}
-        <div className="grid grid-cols-3 gap-4 mb-4 px-4 pt-4">
+        <div className="grid grid-cols-1 gap-4 mb-4 px-4 pt-4">
           <div className="bg-blue-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Total Parts</h3>
             <p className="text-2xl font-bold">{parts.length}</p>
-          </div>
-          <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Low Stock</h3>
-            <p className="text-2xl font-bold">{countByStatus('Low Stock')}</p>
-          </div>
-          <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Available</h3>
-            <p className="text-2xl font-bold">{countByStatus('Available')}</p>
           </div>
         </div>
 
@@ -140,7 +113,6 @@ export default function PartDashboard() {
                   <th className="text-left p-3 font-semibold">Quantity Stocked</th>
                   <th className="text-left p-3 font-semibold">Quantity Available</th>
                   <th className="text-left p-3 font-semibold">Unit</th>
-                  <th className="text-left p-3 font-semibold">Status</th>
                   <th className="text-left p-3 font-semibold">Actions</th>
                 </tr>
               </thead>
@@ -153,29 +125,17 @@ export default function PartDashboard() {
                     <td className="p-3">{p.available}</td>
                     <td className="p-3">{p.unit}</td>
                     <td className="p-3">
-                      <span
-                        className={`px-2 py-1 rounded text-xs font-medium ${
-                          getStatus(p) === 'Available'
-                            ? 'bg-green-100 text-green-600'
-                            : getStatus(p) === 'Low Stock'
-                            ? 'bg-yellow-100 text-yellow-700'
-                            : 'bg-red-100 text-red-600'
-                        }`}
-                      >
-                        {getStatus(p)}
-                      </span>
-                    </td>
-                    <td className="p-3">
-                      {/* ใช้ part_id ให้ตรงกับ controller */}
                       <Link href={`/role-page/storage/manage-part?part_id=${p.partId}`}>
-                        <Button className="text-white bg-blue-400 hover:bg-blue-500">ดูรายละเอียด</Button>
+                        <Button className="text-white bg-blue-400 hover:bg-blue-500">
+                          ดูรายละเอียด
+                        </Button>
                       </Link>
                     </td>
                   </tr>
                 ))}
                 {!loading && parts.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="p-4 text-center text-gray-500">
+                    <td colSpan={6} className="p-4 text-center text-gray-500">
                       ไม่พบข้อมูลอะไหล่
                     </td>
                   </tr>
@@ -209,6 +169,5 @@ function normalizePart(x: any): SparePart {
     quantity: x.quantity_stocked ?? x.quantityStocked ?? x.stock ?? 0,
     available: x.quantity_available ?? x.quantityAvailable ?? x.available ?? 0,
     unit: x.unit ?? x.uom ?? 'ชิ้น',
-    status: x.status
   };
 }

@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-import Link from 'next/link';
 import { Button } from '@/app/components/ui/button';
+import { PageHeader } from '@/app/components/ui/page-header';
 
 export default function RegisterPage() {
   const [firstName, setFirstName] = useState('');
@@ -68,14 +68,7 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-       <div className="sticky top-0 z-10 pb-4 pt-4 px-4 bg-white shadow-sm">
-          <div className="flex justify-between items-center">
-            <h1 className="text-4xl font-bold">
-              หัวหน้าฝ่ายซ่อมบำรุง
-              <span className="pt-1 ml-2 text-4xl font-normal">/ สร้างพนักงานซ่อมบำรุง</span>
-            </h1>
-          </div>
-        </div>
+      <PageHeader/>
       {/* Form Card */}
       <div className="max-w-3xl mx-auto bg-white shadow rounded-lg py-6 px-4 mt-6">
         <h1 className="text-3xl font-bold text-center mb-4">พนักงานซ่อมบำรุง</h1> 

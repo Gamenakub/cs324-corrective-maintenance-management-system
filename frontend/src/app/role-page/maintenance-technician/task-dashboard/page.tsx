@@ -2,23 +2,15 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "../../../components/ui/button";
 import Link from "next/link";
+import { PageHeader } from "@/app/components/ui/page-header";
+import { StatusBadge } from "@/app/components/ui/status-badge";
 
 type Assignment = {
   id: string;
   task: string;
   machine: string;
   description: string;
-  status: number; // 0-5
-};
-
-// 🔹 Status map
-const statusMap: Record<number, { label: string; color: string }> = {
-  0: { label: "New", color: "bg-gray-100 text-gray-700" },
-  1: { label: "In Progress", color: "bg-yellow-100 text-yellow-700" },
-  2: { label: "Waiting for approval", color: "bg-purple-100 text-purple-700" },
-  3: { label: "Waiting for Spare part", color: "bg-orange-100 text-orange-700" },
-  4: { label: "Waiting for parts purchase", color: "bg-red-100 text-red-700" },
-  5: { label: "Closed", color: "bg-green-100 text-green-700" },
+  status: number;
 };
 
 // 🔹 Dummy assignments
@@ -44,12 +36,7 @@ export default function TechnicianDashboard() {
     <div className="min-h-screen flex relative">
       <main className="flex-1">
         {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
-          <h1 className="text-4xl font-bold">
-            ช่างซ่อมบำรุง
-            <span className="pt-1 ml-2 text-4xl font-normal">/ รายการงานที่ได้รับมอบหมาย</span>
-          </h1>
-        </div>
+        <PageHeader/>
 
         {/* Summary cards */}
         <div className="grid grid-cols-3 gap-4 mb-4 px-4 pt-4">
@@ -88,9 +75,7 @@ export default function TechnicianDashboard() {
                   <td className="p-3">{a.machine}</td>
                   <td className="p-3">{a.description}</td>
                   <td className="p-3">
-                    <span className={`px-2 py-1 rounded text-xs font-medium ${statusMap[a.status].color}`}>
-                      {statusMap[a.status].label}
-                    </span>
+                    <StatusBadge type="task" status={a.status} />
                   </td>
                   <td className="p-3">
                     <Link href={`/role-page/maintenance-technician/task-detail`}>

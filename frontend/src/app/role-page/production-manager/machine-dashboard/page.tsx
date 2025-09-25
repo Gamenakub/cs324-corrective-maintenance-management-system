@@ -1,17 +1,16 @@
 'use client';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '../../../components/ui/button';
-import Add from '@mui/icons-material/Add';
 import Link from 'next/link';
-
-type MachineStatus = 'Operational' | 'In Maintenance' | 'Out of Service';
+import { PageHeader } from '@/app/components/ui/page-header';
+import { StatusBadge } from '@/app/components/ui/status-badge';
 
 type Machine = {
   serialNo: string;
   machineName: string;
   machineType: string;
   description: string;
-  status: MachineStatus;
+  status: number;
 };
 
 type MachinesListResponse =
@@ -41,7 +40,7 @@ export default function MachineDashboard() {
 
         const res = await fetch(`${process.env.API_URL}/machines`, {
           method: 'GET',
-          credentials: 'include', 
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
         });
 
@@ -51,16 +50,10 @@ export default function MachineDashboard() {
         }
 
         const data: MachinesListResponse = await res.json();
-
         const items = Array.isArray(data) ? data : data.items ?? [];
         if (!alive) return;
 
-        const normalized = items.map((m) => ({
-          ...m,
-          status: mapStatus(m.status),
-        })) as Machine[];
-
-        setMachines(normalized);
+        setMachines(items); // ✅ no conversion
       } catch (e: any) {
         if (!alive) return;
         setError(e?.message ?? 'โหลดข้อมูลเครื่องจักรไม่สำเร็จ');
@@ -75,7 +68,7 @@ export default function MachineDashboard() {
     };
   }, [page, pageSize]);
 
-  const countByStatus = (status: MachineStatus) =>
+  const countByStatus = (status: number) =>
     machines.filter((m) => m.status === status).length;
 
   const totalMachines = machines.length;
@@ -84,12 +77,7 @@ export default function MachineDashboard() {
     <div className="min-h-screen flex relative">
       <main className="flex-1">
         {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
-          <h1 className="text-4xl font-bold">
-            หัวหน้าฝ่ายผลิต
-            <span className="pt-1 ml-2 text-4xl font-normal">/ รายการเครื่องจักร</span>
-          </h1>
-        </div>
+        <PageHeader />
 
         {/* Loading / Error */}
         <div className="px-4 pt-4">
@@ -113,11 +101,11 @@ export default function MachineDashboard() {
           </div>
           <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-700">In Maintenance</h3>
-            <p className="text-2xl font-bold">{countByStatus('In Maintenance')}</p>
+            <p className="text-2xl font-bold">{countByStatus(1)}</p>
           </div>
           <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-700">Operational</h3>
-            <p className="text-2xl font-bold">{countByStatus('Operational')}</p>
+            <p className="text-2xl font-bold">{countByStatus(0)}</p>
           </div>
         </div>
 
@@ -135,34 +123,29 @@ export default function MachineDashboard() {
               </tr>
             </thead>
             <tbody>
-              {!loading && machines.map((m) => (
-                <tr key={m.serialNo} className="border-t">
-                  <td className="p-3">{m.serialNo}</td>
-                  <td className="p-3">{m.machineName}</td>
-                  <td className="p-3">{m.machineType}</td>
-                  <td className="p-3">{m.description}</td>
-                  <td className="p-3">
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-medium ${
-                        m.status === 'Operational'
-                          ? 'bg-green-100 text-green-600'
-                          : m.status === 'In Maintenance'
-                          ? 'bg-yellow-100 text-yellow-700'
-                          : 'bg-red-100 text-red-600'
-                      }`}
-                    >
-                      {m.status}
-                    </span>
-                  </td>
-                  <td className="p-3">
-                    <Link href={`/role-page/production-manager/manage-machine/${encodeURIComponent(m.serialNo)}`}>
-                      <Button className="text-white bg-blue-400 hover:bg-blue-500">
-                        ดูรายละเอียด
-                      </Button>
-                    </Link>
-                  </td>
-                </tr>
-              ))}
+              {!loading &&
+                machines.map((m) => (
+                  <tr key={m.serialNo} className="border-t">
+                    <td className="p-3">{m.serialNo}</td>
+                    <td className="p-3">{m.machineName}</td>
+                    <td className="p-3">{m.machineType}</td>
+                    <td className="p-3">{m.description}</td>
+                    <td className="p-3">
+                      <StatusBadge type="machine" status={m.status} />
+                    </td>
+                    <td className="p-3">
+                      <Link
+                        href={`/role-page/production-manager/manage-machine?serialNo=${encodeURIComponent(
+                          m.serialNo
+                        )}`}
+                      >
+                        <Button className="text-white bg-blue-400 hover:bg-blue-500">
+                          ดูรายละเอียด
+                        </Button>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
               {!loading && machines.length === 0 && (
                 <tr>
                   <td colSpan={6} className="p-4 text-center text-gray-500">
@@ -174,31 +157,6 @@ export default function MachineDashboard() {
           </table>
         </div>
       </main>
-
-      {/* Floating Action Button */}
-      <div className="fixed bottom-8 right-8">
-        <Link href="/role-page/production-manager/manage-machine">
-          <button
-            className="flex items-center justify-center bg-green-400 hover:bg-green-500 text-white w-14 h-14 rounded-full shadow-lg p-0"
-            style={{ minWidth: 0 }}
-          >
-            <Add className="w-6 h-6" />
-          </button>
-        </Link>
-      </div>
     </div>
   );
-}
-
-/** แปลงสถานะจาก backend ให้เป็น label ที่ UI ใช้ */
-function mapStatus(s: any): MachineStatus {
-  // รองรับรูปแบบเช่น 'OPERATIONAL' | 'IN_MAINTENANCE' | 'OUT_OF_SERVICE'
-  const v = String(s ?? '').trim().toUpperCase();
-  if (v === 'OPERATIONAL') return 'Operational';
-  if (v === 'IN_MAINTENANCE' || v === 'INMAINTENANCE') return 'In Maintenance';
-  if (v === 'OUT_OF_SERVICE' || v === 'OUTOFSERVICE') return 'Out of Service';
-  // ถ้า backend ส่งมาตรงตาม UI อยู่แล้ว
-  if (s === 'Operational' || s === 'In Maintenance' || s === 'Out of Service') return s;
-  // default
-  return 'Operational';
 }

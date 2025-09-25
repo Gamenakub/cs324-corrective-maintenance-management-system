@@ -4,18 +4,31 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/app/context/AuthContext';
 import {
-  DashboardOutlined,
+  Assignment,
+  AddCircleOutline,
+  PrecisionManufacturing,
+  BuildCircle,
+  Category,
+  NoteAdd,
+  ShoppingCart,
+  HomeRepairService,
+  Engineering,
+  RequestQuote,
+  ShoppingBag,
+  Inventory2,
+  Outbound,
+  ShoppingCartCheckout,
   SettingsOutlined,
   LogoutOutlined,
-  AssignmentOutlined,
-  Build,
-  Inventory2Outlined,
   AccountCircleOutlined,
+  PersonAddAlt,
+  AddBox,
 } from '@mui/icons-material';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 
 export default function Sidebar() {
   const router = useRouter();
+  const pathname = usePathname(); // 👈 ใช้เพื่อตรวจสอบ path ปัจจุบัน
   const { user, logout } = useAuth();
   if (!user) return null;
 
@@ -26,6 +39,7 @@ export default function Sidebar() {
 
   const role = user?.role as Role;
   if (!role || !menuByRole[role]) return null;
+
   return (
     <aside className="w-[200px] h-screen bg-white shadow-sm flex flex-col justify-between py-4 sticky top-0">
       {/* Logo + Menu */}
@@ -37,16 +51,21 @@ export default function Sidebar() {
 
         {/* Main Menu */}
         <div className="px-4 space-y-2">
-          {menuByRole[role].map((item, index) => (
-            <Link
-              key={index}
-              href={item.href}
-              className="flex items-center gap-2 w-full py-2 px-3 rounded-lg text-sm font-medium hover:bg-gray-100"
-            >
-              {item.icon}
-              {item.label}
-            </Link>
-          ))}
+          {menuByRole[role].map((item, index) => {
+            const isActive = pathname === item.href; // 👈 เช็คว่าหน้าปัจจุบันตรงกับ href หรือไม่
+            return (
+              <Link
+                key={index}
+                href={item.href}
+                className={`flex items-center gap-2 w-full py-2 px-3 rounded-lg text-sm font-medium
+                  ${isActive ? 'bg-gray-200 text-blue-600' : 'hover:bg-gray-100'}
+                `}
+              >
+                {item.icon}
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </div>
 
@@ -65,34 +84,40 @@ export default function Sidebar() {
         <button
           onClick={handleLogout}
           className="flex items-center gap-2 text-sm text-left hover:text-blue-500"
-        > <LogoutOutlined fontSize="small" />
-          ออกจากระบบ </button>
+        >
+          <LogoutOutlined fontSize="small" />
+          ออกจากระบบ
+        </button>
       </div>
     </aside>
   );
 }
-
 type Role = 'PM' | 'MT' | 'MM' | 'ST';
 
 const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: string }[]> = {
   PM: [
-    { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager/request-dashboard' },
-    { label: 'รายการเครื่องจักร', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager/machine-dashboard' },
-    { label: 'ประเภทเครื่องจักร', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager/machinetype-dashboard' },
-    { label: 'คำขอซื้ออะไหล่', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/production-manager/part-purchase-dashboard' },
+    { label: 'รายการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/production-manager/request-dashboard' },
+    { label: 'สร้างคำขอแจ้งซ่อม', icon: <AddCircleOutline fontSize="small" />, href: '/role-page/production-manager/create-request' },    
+    { label: 'รายการเครื่องจักร', icon: <PrecisionManufacturing fontSize="small" />, href: '/role-page/production-manager/machine-dashboard' },
+    { label: 'เพิ่มเครื่องจักร', icon: <BuildCircle fontSize="small" />, href: '/role-page/production-manager/manage-machine' },
+    { label: 'ประเภทเครื่องจักร', icon: <Category fontSize="small" />, href: '/role-page/production-manager/machinetype-dashboard' },
+    { label: 'เพิ่มประเภทเครื่องจักร', icon: <NoteAdd fontSize="small" />, href: '/role-page/production-manager/manage-machinetype' },
+    { label: 'คำขอซื้ออะไหล่', icon: <ShoppingCart fontSize="small" />, href: '/role-page/production-manager/part-purchase-dashboard' },
   ],
   MT: [
-    { label: 'งานซ่อมบำรุง', icon: <Build fontSize="small" />, href: '/role-page/maintenance-technician/task-dashboard' },
+    { label: 'งานซ่อมบำรุง', icon: <HomeRepairService fontSize="small" />, href: '/role-page/maintenance-technician/task-dashboard' },
   ],
   MM: [
-    { label: 'รายการซ่อมบำรุง', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/maintenance-manager/request-dashboard' },
-    { label: 'รายการช่างซ่อมบำรุง', icon: <AssignmentOutlined fontSize="small" />, href: '/role-page/maintenance-manager/technician-dashboard' },
-    { label: 'คำขอเบิกอะไหล่', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/maintenance-manager/part-request-dashboard' },
-    { label: 'คำขอซื้ออะไหล่', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/maintenance-manager/part-purchase-dashboard' },
+    { label: 'รายการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/maintenance-manager/request-dashboard' },
+    { label: 'รายการช่างซ่อมบำรุง', icon: <Engineering fontSize="small" />, href: '/role-page/maintenance-manager/technician-dashboard' },
+    { label: 'เพิ่มช่างซ่อมบำรุง', icon: <PersonAddAlt fontSize="small" />, href: '/role-page/maintenance-manager/manage-technician' },
+    { label: 'คำขอเบิกอะไหล่', icon: <RequestQuote fontSize="small" />, href: '/role-page/maintenance-manager/part-request-dashboard' },
+    { label: 'คำขอซื้ออะไหล่', icon: <ShoppingBag fontSize="small" />, href: '/role-page/maintenance-manager/part-purchase-dashboard' },
   ],
   ST: [
-    { label: 'รายการอะไหล่', icon: <Inventory2Outlined fontSize="small" />, href: '/role-page/storage/part-dashboard' },
-    { label: 'คำขอเบิกอะไหล่', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/storage/part-request-dashboard' },
-    { label: 'คำขอซื้ออะไหล่', icon: <DashboardOutlined fontSize="small" />, href: '/role-page/storage/part-purchase-dashboard' },
+    { label: 'รายการอะไหล่', icon: <Inventory2 fontSize="small" />, href: '/role-page/storage/part-dashboard' },
+    { label: 'เพิ่มอะไหล่', icon: <AddBox fontSize="small" />, href: '/role-page/storage/manage-part' },
+    { label: 'คำขอเบิกอะไหล่', icon: <Outbound fontSize="small" />, href: '/role-page/storage/part-request-dashboard' },
+    { label: 'คำขอซื้ออะไหล่', icon: <ShoppingCartCheckout fontSize="small" />, href: '/role-page/storage/part-purchase-dashboard' },
   ],
 };

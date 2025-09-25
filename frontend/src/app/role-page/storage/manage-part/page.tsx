@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Button } from '@/app/components/ui/Button';
+import { Button } from '@/app/components/ui/button';
 import { useAuth } from '@/app/context/AuthContext';
+import { PageHeader } from '@/app/components/ui/page-header';
 
 const units = ['ชิ้น', 'เส้น', 'เมตร'];
 
@@ -100,14 +101,7 @@ export default function ManagePartPage() {
   return (
     <div className="min-h-screen bg-gray-100">
       {/* Header */}
-      <div className="sticky top-0 z-10 pb-4 pt-4 px-4 bg-white shadow-sm">
-        <h1 className="text-4xl font-bold">
-          หัวหน้าฝ่ายคลัง
-          <span className="pt-1 ml-2 text-4xl font-normal">
-            / {partId ? 'แก้ไขอะไหล่' : 'สร้างอะไหล่'}
-          </span>
-        </h1>
-      </div>
+      <PageHeader />
 
       {/* Main Content */}
       <div className="max-w-3xl mx-auto py-6 px-4">

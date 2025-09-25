@@ -3,6 +3,8 @@ import React from "react";
 import { Button } from "../../../components/ui/button";
 import { Add } from "@mui/icons-material/";
 import Link from "next/link";
+import { PageHeader } from "@/app/components/ui/page-header";
+import { StatusBadge } from "@/app/components/ui/status-badge";
 
 type Request = {
   id: string;
@@ -10,7 +12,7 @@ type Request = {
   description: string;
   requestedBy: string;
   deadline: string;
-  status: "Scheduled" | "In Progress" | "Completed";
+  status: number;
 };
 
 const mockRequests: Request[] = [
@@ -20,7 +22,7 @@ const mockRequests: Request[] = [
     description: "Routine maintenance check",
     requestedBy: "Emily Carter",
     deadline: "2024-03-15",
-    status: "Scheduled",
+    status: 0,
   },
   {
     id: "REQ-002",
@@ -28,7 +30,7 @@ const mockRequests: Request[] = [
     description: "Conveyor belt malfunction",
     requestedBy: "David Lee",
     deadline: "2024-03-10",
-    status: "In Progress",
+    status: 1,
   },
   {
     id: "REQ-003",
@@ -36,7 +38,7 @@ const mockRequests: Request[] = [
     description: "Sensor calibration needed",
     requestedBy: "Sophia Clark",
     deadline: "2024-03-05",
-    status: "Completed",
+    status: 2,
   },
   {
     id: "REQ-004",
@@ -44,7 +46,7 @@ const mockRequests: Request[] = [
     description: "Hydraulic leak",
     requestedBy: "Michael Brown",
     deadline: "2024-03-01",
-    status: "In Progress",
+    status: 3,
   },
   {
     id: "REQ-005",
@@ -52,7 +54,15 @@ const mockRequests: Request[] = [
     description: "Motor replacement",
     requestedBy: "Olivia Davis",
     deadline: "2024-02-25",
-    status: "Completed",
+    status: 4,
+  },
+  {
+    id: "REQ-006",
+    machine: "Assembly Line 2",
+    description: "Motor replacement",
+    requestedBy: "Olivia Davis",
+    deadline: "2024-02-25",
+    status: 5,
   },
 ];
 
@@ -64,12 +74,7 @@ export default function Dashboard() {
     <div className="min-h-screen flex relative">
       <main className="flex-1">
         {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
-          <h1 className="text-4xl font-bold">
-            หัวหน้าฝ่ายซ่อมบำรุง
-            <span className="pt-1 ml-2 text-4xl font-normal">/ รายการซ่อมบำรุง</span>
-          </h1>
-        </div>
+        <PageHeader />
 
         {/* Summary cards */}
         <div className="grid grid-cols-3 gap-4 mb-4 px-4 pt-4">
@@ -79,11 +84,11 @@ export default function Dashboard() {
           </div>
           <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Pending</h3>
-            <p className="text-2xl font-bold">{countByStatus("In Progress")}</p>
+            <p className="text-2xl font-bold">{countByStatus(1)}</p>
           </div>
           <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
             <h3 className="text-sm text-gray-500">Complete</h3>
-            <p className="text-2xl font-bold">{countByStatus("Completed")}</p>
+            <p className="text-2xl font-bold">{countByStatus(5)}</p>
           </div>
         </div>
 
@@ -110,17 +115,7 @@ export default function Dashboard() {
                   <td className="p-3">{r.requestedBy}</td>
                   <td className="p-3">{r.deadline}</td>
                   <td className="p-3">
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-medium ${
-                        r.status === "Scheduled"
-                          ? "bg-blue-100 text-blue-600"
-                          : r.status === "In Progress"
-                          ? "bg-yellow-100 text-yellow-700"
-                          : "bg-green-100 text-green-600"
-                      }`}
-                    >
-                      {r.status}
-                    </span>
+                    <StatusBadge type={"repair"} status={r.status} />
                   </td>
                   <td className="p-3">
                     <Link href={`/role-page/maintenance-manager/request-detail/`}>
