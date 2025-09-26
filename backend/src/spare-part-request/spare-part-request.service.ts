@@ -190,10 +190,10 @@ export class SparePartRequestService {
         [RepairTaskStatus.WAITING_FOR_APPROVE, dto.taskNo],
       ).catch(() => null);
 
-      // ถ้าขาดสต๊อก → สร้างใบสั่งซื้อ (Spare_Part_Purchase)
+      // ถ้าขาดสต๊อก สร้างใบสั่งซื้อ (Spare_Part_Purchase)
       let prObj: PurchaseRequest | undefined;
       if (shortages.length) {
-        const prId = `${sprId}-${Date.now()}`; // PK เป็น varchar → สร้างรหัส (ปรับตามมาตรฐานของคุณ)
+        const prId = `${sprId}-${Date.now()}`;
         await execTx(
           conn,
           `INSERT INTO Spare_Part_Purchase
@@ -465,9 +465,6 @@ export class SparePartRequestService {
     });
   }
 
-  // -----------------------
-  // Technician receives parts
-  // -----------------------
   async receive(dto: ReceiveSparePartRequestDto, technicianUserId: string): Promise<{ sparePartRequest: SparePartRequest }> {
     return withTx(this.db, async (conn) => {
       const rows = await queryRowsTx<Pick<SPRRow, 'spare_part_request_id' | 'requested_by' | 'status' | 'task_no'>>(
