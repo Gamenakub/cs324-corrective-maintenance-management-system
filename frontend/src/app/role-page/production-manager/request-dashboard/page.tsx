@@ -1,10 +1,10 @@
 'use client';
 import React, { useState, useEffect } from "react";
-import { Button } from "../../../components/ui/button";
-import Link from "next/link";
 import { PageHeader } from "@/app/components/ui/page-header";
-import { StatusBadge } from "@/app/components/ui/status-badge";
+import { SummaryCards } from "@/app/components/ui/summary-card";
 import { repairStatusMap } from "@/app/utils/status";
+import { DataTable } from "@/app/components/ui/data-table";
+
 
 type Request = {
   id: number;
@@ -121,63 +121,23 @@ export default function Dashboard() {
         <PageHeader/>
 
         {/* Summary cards */}
-        <div className="grid grid-cols-3 gap-4 mb-4 px-4 pt-4">
-          <div className="bg-blue-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Requests</h3>
-            <p className="text-2xl font-bold">{requests.length}</p>
-          </div>
-          <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">In Progress</h3>
-            <p className="text-2xl font-bold">{countByStatus(1)}</p>
-          </div>
-          <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Closed</h3>
-            <p className="text-2xl font-bold">{countByStatus(6)}</p>
-          </div>
-        </div>
+        <div>
+          <SummaryCards
+        data={mockRequests}
+        statusMap={repairStatusMap}
+        />
 
-        {/* Table */}
-        <div className="overflow-auto border rounded-lg mr-4 ml-4">
-          {loading ? (
-            <p className="p-4 text-center text-gray-500">Loading...</p>
-          ) : (
-            <table className="min-w-full text-sm">
-              <thead className="bg-gray-100 text-gray-700">
-                <tr>
-                  <th className="text-left p-3 font-semibold">ID</th>
-                  <th className="text-left p-3 font-semibold">Machine</th>
-                  <th className="text-left p-3 font-semibold">Description</th>
-                  <th className="text-left p-3 font-semibold">Requested By</th>
-                  <th className="text-left p-3 font-semibold">Deadline</th>
-                  <th className="text-left p-3 font-semibold">Status</th>
-                  <th className="text-left p-3 font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {requests.map((r) => (
-                  <tr key={r.id} className="border-t">
-                    <td className="p-3">{r.id}</td>
-                    <td className="p-3">{r.machineId}</td>
-                    <td className="p-3">{r.description}</td>
-                    <td className="p-3">{r.requestedBy}</td>
-                    <td className="p-3">{r.deadline}</td>
-                    <td className="p-3">
-                      <StatusBadge type={"repair"} status={r.status} />
-                    </td>
-                    <td className="p-3">
-                      <Link href={`/role-page/production-manager/request-detail?requestId=${r.id}`}>
-                        <Button className="text-white bg-blue-400 hover:bg-blue-500">
-                          ดูรายละเอียด
-                        </Button>
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
         </div>
+        <DataTable
+        type="repair"
+        data={requests}
+        actionHref={(row: Request) =>
+          `/role-page/production-manager/request-detail?requestId=${row.id}`
+        }
+      />
       </main>
     </div>
   );
 }
+
+  

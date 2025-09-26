@@ -5,6 +5,7 @@ import { Button } from "./button";
 import { Dialog } from "./dialog";
 import { repairStatusMap } from "../../utils/status";
 import { StatusBadge } from "./status-badge";
+import { Printer } from "lucide-react";
 
 type MachineRepair = {
   machineId: number;
@@ -55,6 +56,12 @@ export function RequestDetail({ request, technicians, role }: RequestDetailProps
       request.machines[currentMachineIndex].selectedTech = tempTechSelection;
     }
     setOpen(false);
+  };
+
+  const handleOpenPDF = () => {
+    // You can adjust the path to match your routes
+    const url = `/form/maintenance-report?requestId=${request.id}`;
+    window.open(url, "_blank");
   };
 
   return (
@@ -146,6 +153,17 @@ export function RequestDetail({ request, technicians, role }: RequestDetailProps
           รับเรื่องแก้ไข
         </Button>
       )}
+
+       {/* ✅ Show PDF button when Closed (status === 6) */}
+          {status === 6 ? (
+            <Button
+              onClick={handleOpenPDF}
+              className="bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center gap-1"
+              title="เปิดรายงานการซ่อม (PDF)"
+            >
+              <Printer size={16} /> PDF
+            </Button>
+          ) : null}
 
       {/* Dialog Assign */}
       <Dialog

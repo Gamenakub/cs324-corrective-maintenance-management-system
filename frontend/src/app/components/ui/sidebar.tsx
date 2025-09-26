@@ -41,7 +41,7 @@ export default function Sidebar() {
   if (!role || !menuByRole[role]) return null;
 
   return (
-    <aside className="w-[200px] h-screen bg-white shadow-sm flex flex-col justify-between py-4 sticky top-0">
+    <aside className="w-[220px] h-screen bg-white shadow-sm flex flex-col justify-between py-4 sticky top-0">
       {/* Logo + Menu */}
       <div>
         <div className="flex items-center px-6 pb-6">
@@ -57,7 +57,7 @@ export default function Sidebar() {
               <Link
                 key={index}
                 href={item.href}
-                className={`flex items-center gap-2 w-full py-2 px-3 rounded-lg text-sm font-medium
+                className={`flex items- gap-2 w-full py-2 px-3 rounded-lg text-sm font-medium
                   ${isActive ? 'bg-gray-200 text-blue-600' : 'hover:bg-gray-100'}
                 `}
               >

@@ -33,7 +33,7 @@ export function StatusBadge({ type, status }: StatusBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center justify-center px-2 text-sm font-medium rounded-lg shadow w-[140px] h-[32px] ${statusData.color}`}
+      className={`inline-flex items-center justify-center px-2 text-sm font-bold rounded-lg shadow w-[140px] h-[32px] ${statusData.color}`}
     >
       {statusData.label}
     </span>

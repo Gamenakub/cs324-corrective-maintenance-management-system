@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/app/components/ui/page-header";
 import { PartItem } from "../../../components/ui/part-item";
 
 type Part = { id: string; name: string; qty: number; };
@@ -7,7 +8,7 @@ type Part = { id: string; name: string; qty: number; };
 type RequestData = {
   id: number;
   requestedBy: string;
-  status: "New" | "Waiting for Approval" | "Approved" | "Rejected" | "Done";
+  status: number;
   requestedDate: string;
   parts: Part[];
 };
@@ -17,7 +18,7 @@ export default function PurchasePage() {
     {
       id: 1,
       requestedBy: "John Smith",
-      status: "New",
+      status: 0,
       requestedDate: "2024-03-01",
       parts: [
         { id: "p1", name: "Motor", qty: 2 },
@@ -27,7 +28,7 @@ export default function PurchasePage() {
     {
       id: 2,
       requestedBy: "Alice Johnson",
-      status: "Approved",
+      status: 1,
       requestedDate: "2024-03-02",
       parts: [{ id: "p3", name: "Gear", qty: 1 }],
     },
@@ -37,7 +38,7 @@ export default function PurchasePage() {
     {
       id: 101,
       requestedBy: "Emily Carter",
-      status: "New",
+      status: 0,
       requestedDate: "2024-03-01",
       parts: [
         { id: "p1", name: "Motor", qty: 2 },
@@ -47,7 +48,7 @@ export default function PurchasePage() {
     {
       id: 102,
       requestedBy: "Sophia Clark",
-      status: "Done",
+      status: 5,
       requestedDate: "2024-03-04",
       parts: [{ id: "p4", name: "Sensor", qty: 2 }],
     },
