@@ -1,4 +1,7 @@
 import { StatusBadge } from "../components/ui/status-badge";
+import { SparePart } from "../dto/spare-part.dto";
+import { SparePartPurchaseStatus } from "../enum/spare-part-purchase-status.enum";
+import { SparePartRequestStatus } from "../enum/spare-part-request-status.enum";
 
 export type Column<T> = {
   key: keyof T | string; // field name in data OR custom renderer
@@ -20,7 +23,7 @@ const formatDate = (v: unknown) => {
 export type PartPurchaseRow = {
   id: string;
   requestDate: string;
-  status: number;
+  status: SparePartPurchaseStatus;
   approvedBy?: string;
   taskNo: string;
   repairRequestId: string;
@@ -32,7 +35,7 @@ export type PartPurchaseRow = {
 export type PartRequestRow = {
   id: string;
   requestDate: string;
-  status: number;
+  status: SparePartRequestStatus;
   approvedBy?: string;
   taskNo: string;
   repairRequestId: string;
@@ -80,22 +83,15 @@ export const tableConfigs: Record<string, Column<any>[]> = {
   ],
   task: [
     { key: "id", label: "Task ID" },
-    { key: "title", label: "Task" },
-    { key: "assignedTo", label: "Technician" },
+    { key: "task", label: "Task" },
+    { key: "machine", label: "Machine" },
+    { key: "description", label: "Description" },
     { key: "status", label: "Status", render: (row) => <StatusBadge type="task" status={row.status} /> },
   ],
   partRequest: [
     { key: "id", label: "Request ID" },
     { key: "requestDate", label: "Request Date", render: (row: PartRequestRow) => formatDate(row.requestDate) },
-    { key: "taskNo", label: "Task No" },
-    { key: "repairRequestId", label: "Repair Request" },
     { key: "requestedBy", label: "Requested By" },
-    { key: "operatedBy", label: "Storage Staff" },
-    {
-      key: "approvedBy",
-      label: "Approved By",
-      render: (row: PartRequestRow) => row.approvedBy ?? "-",
-    },
     {
       key: "parts",
       label: "Parts",
@@ -111,15 +107,7 @@ export const tableConfigs: Record<string, Column<any>[]> = {
   purchase: [
     { key: "id", label: "Request ID" },
     { key: "requestDate", label: "Request Date", render: (row: PartRequestRow) => formatDate(row.requestDate) },
-    { key: "taskNo", label: "Task No" },
-    { key: "repairRequestId", label: "Repair Request" },
     { key: "requestedBy", label: "Requested By" },
-    { key: "operatedBy", label: "Storage Staff" },
-    {
-      key: "approvedBy",
-      label: "Approved By",
-      render: (row: PartPurchaseRow) => row.approvedBy ?? "-",
-    },
     {
       key: "parts",
       label: "Parts",
@@ -128,7 +116,7 @@ export const tableConfigs: Record<string, Column<any>[]> = {
     {
       key: "status",
       label: "Status",
-      render: (row: PartPurchaseRow) => <StatusBadge type="request" status={row.status} />,
+      render: (row: PartPurchaseRow) => <StatusBadge type="purchase" status={row.status} />,
     },
   ],
 

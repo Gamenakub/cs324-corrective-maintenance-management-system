@@ -1,25 +1,51 @@
 "use client";
 import React from "react";
-import { technicianStatusMap } from "@/app/utils/status";
+import { userStatusMap } from "@/app/utils/status-map";
 import { DataTable } from "@/app/components/ui/data-table";
 import { SummaryCards } from "@/app/components/ui/summary-card";
-
-type Technician = {
-  id: string;
-  name: string;
-  status: number;
-};
+import type { User } from "@/app/dto/user.dto";
+import { UserStatus } from "@/app/enum/user-status.enum";
 
 // Mock data
-const mockTechnicians: Technician[] = [
-  { id: "TECH-001", name: "John Smith", status: 0 },
-  { id: "TECH-002", name: "Emily Carter", status: 1 },
-  { id: "TECH-003", name: "Michael Brown", status: 2 },
-  { id: "TECH-004", name: "Olivia Davis", status: 0 },
-  { id: "TECH-005", name: "David Lee", status: 1 },
+const mockusers: User[] = [
+  { 
+    user_id: "TECH-001", 
+    password: "dummy123", 
+    name: "John Smith", 
+    role: "maintenance-technician", 
+    status: UserStatus.ACTIVE 
+  },
+  { 
+    user_id: "TECH-002", 
+    password: "dummy123", 
+    name: "Emily Carter", 
+    role: "maintenance-technician", 
+    status: UserStatus.ACTIVE 
+  },
+  { 
+    user_id: "TECH-003", 
+    password: "dummy123", 
+    name: "Michael Brown", 
+    role: "maintenance-technician", 
+    status: UserStatus.IN_WORK 
+  },
+  { 
+    user_id: "TECH-004", 
+    password: "dummy123", 
+    name: "Olivia Davis", 
+    role: "maintenance-technician", 
+    status: UserStatus.ACTIVE 
+  },
+  { 
+    user_id: "TECH-005", 
+    password: "dummy123", 
+    name: "David Lee", 
+    role: "maintenance-technician", 
+    status: UserStatus.IN_WORK 
+  },
 ];
 
-export default function TechnicianDashboard() {
+export default function userDashboard() {
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">
@@ -34,15 +60,15 @@ export default function TechnicianDashboard() {
         {/* Summary cards */}
         <div>
           <SummaryCards
-        data={mockTechnicians}
-        statusMap={technicianStatusMap}
+        data={mockusers}
+        statusMap={userStatusMap}
         />
 
         </div>
         <DataTable
         type="technician"
-        data={mockTechnicians}
-        actionHref={(row: Technician) =>
+        data={mockusers.map(user => ({ ...user, id: user.user_id }))}
+        actionHref={(row: User & { id: string }) =>
           `/role-page/maintenance-manager/manage-technician?requestId=${row.id}`
         }
       />

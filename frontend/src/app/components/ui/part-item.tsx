@@ -5,47 +5,71 @@ import { Printer } from "lucide-react";
 import { Button } from "./button";
 import { RequestActions } from "./request-action";
 import { PurchaseActions } from "./purchase-action";
-import { requestStatusMap, purchaseStatusMap } from "../../utils/status";
+import { sparePartRequestStatusMap, sparePartPurchaseStatusMap } from "../../utils/status-map";
 import { StatusBadge } from "./status-badge";
+import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
+import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
 
 type Part = { id: string; name: string; qty: number };
-type Role = "production manager" | "maintenance manager" | "storage";
+type Role = "production manager" | "maintenance manager" | "storage" | "maintenance technician";
 
-type PartItemProps = {
-  id: number;
-  requestedBy: string;
-  status: number; // ใช้ int status
-  requestedDate: string;
-  parts: Part[];
-  mode: "request" | "purchase";
-  role: Role;
-  className?: string;
-};
+type PartItemProps =
+  | {
+      id: number;
+      requestedBy: string;
+      requestedDate: string;
+      parts: Part[];
+      mode: "request";
+      role: Role;
+      status: SparePartRequestStatus;
+      className?: string;
+    }
+  | {
+      id: number;
+      requestedBy: string;
+      requestedDate: string;
+      parts: Part[];
+      mode: "purchase";
+      role: Role;
+      status: SparePartPurchaseStatus;
+      className?: string;
+    };
 
-export function PartItem({
-  id,
-  requestedBy,
-  status: initialStatus,
-  requestedDate,
-  parts,
-  mode,
-  role,
-  className,
-}: PartItemProps) {
-  const [status, setStatus] = useState(initialStatus);
+export function PartItem(props: PartItemProps) {
+  const {
+    id,
+    requestedBy,
+    requestedDate,
+    parts,
+    mode,
+    role,
+    className,
+  } = props;
+
+  const [status, setStatus] = useState(props.status);
 
   const handleOpenPDF = () => {
     const baseUrl =
       mode === "request" ? "/form/requisition-form" : "/form/purchase-order";
-    window.open(`${baseUrl}`, "_blank");
+    window.open(baseUrl, "_blank");
   };
 
-  // เลือก statusMap ตาม mode
-  const statusMap = mode === "request" ? requestStatusMap : purchaseStatusMap;
-  const statusInfo = statusMap[status] || {
-    label: "Unknown",
-    color: "bg-gray-200 text-gray-600",
-  };
+  // 🔹 Pick correct status map and narrow types for TypeScript
+  const statusInfo =
+    mode === "request"
+      ? sparePartRequestStatusMap[status as SparePartRequestStatus] || {
+          label: "Unknown",
+          color: "bg-gray-200 text-gray-600",
+        }
+      : sparePartPurchaseStatusMap[status as SparePartPurchaseStatus] || {
+          label: "Unknown",
+          color: "bg-gray-200 text-gray-600",
+        };
+
+  // 🔹 Determine if PDF should show
+  const canPrintPDF =
+    (mode === "request" && status === SparePartRequestStatus.APPROVED) ||
+    (mode === "purchase" && status === SparePartPurchaseStatus.APPROVED);
 
   return (
     <div
@@ -82,22 +106,30 @@ export function PartItem({
       {/* Action buttons */}
       <div className="mt-4 flex justify-end gap-2">
         {mode === "request" && (
-          <RequestActions status={status} role={role} setStatus={setStatus} />
+          <RequestActions
+            status={status as SparePartRequestStatus}
+            role={role}
+            setStatus={setStatus as React.Dispatch<React.SetStateAction<SparePartRequestStatus>>}
+          />
         )}
 
         {mode === "purchase" && (
-          <PurchaseActions status={status} role={role} setStatus={setStatus} />
+          <PurchaseActions
+            status={status as SparePartPurchaseStatus}
+            role={role}
+            setStatus={setStatus as React.Dispatch<React.SetStateAction<SparePartPurchaseStatus>>}
+          />
         )}
 
-        {/* PDF ปริ้นเอกสารได้ทุกโหมดเมื่อ Approved */}
-        {status === 1 || status === 2 /* Approved ในแต่ละ flow */ ? (
+        {/* PDF button only when Approved */}
+        {canPrintPDF && (
           <Button
             onClick={handleOpenPDF}
             className="bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center gap-1"
           >
             <Printer size={16} /> PDF
           </Button>
-        ) : null}
+        )}
       </div>
     </div>
   );

@@ -3,15 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { PageHeader } from '@/app/components/ui/page-header';
 import { SummaryCards } from '@/app/components/ui/summary-card';
 import { DataTable } from '@/app/components/ui/data-table';
-import { machineStatusMap } from '@/app/utils/status';
-
-type Machine = {
-  serialNo: string;
-  machineName: string;
-  machineType: string;
-  description: string;
-  status: number;
-};
+import { machineStatusMap } from '@/app/utils/status-map';
+import type { Machine } from '@/app/dto/machine.dto';
 
 type MachinesListResponse =
   | Machine[]
@@ -92,10 +85,10 @@ export default function MachineDashboard() {
         {!loading && (
           <DataTable
             type="machine"
-            data={machines.map((m) => ({ ...m, id: m.serialNo }))}
+            data={machines.map((m) => ({ ...m, id: m.serial_no }))}
             actionHref={(row: Machine & { id: string }) =>
               `/role-page/production-manager/manage-machine?serialNo=${encodeURIComponent(
-                row.serialNo
+                row.serial_no
               )}`
             }
           />

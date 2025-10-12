@@ -1,66 +1,58 @@
-'use client';
+"use client";
 
 import { useState } from "react";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
-import { repairStatusMap } from "../../utils/status";
 import { StatusBadge } from "./status-badge";
 import { Printer } from "lucide-react";
-
-type MachineRepair = {
-  machineId: number;
-  selectedTech?: string;
-  description: string;
-  deadline: string;
-};
-
-type Request = {
-  id: number;
-  machines: MachineRepair[];
-  repairedBy: string;
-  status: number;
-};
-
-type Technician = {
-  id: number;
-  name: string;
-};
+import { RepairRequestStatus } from "@/app/enum/repair-request-status.enum";
+import type { MachineReqList } from "@/app/dto/machine.dto";
+import type { RepairRequest } from "@/app/dto/repair-request.dto";
+import type { User } from "@/app/dto/user.dto";
 
 type RequestDetailProps = {
-  request: Request;
-  technicians: Technician[];
-  role: "maintenance manager" | "production manager";
+  request: RepairRequest;
+  machines: (MachineReqList & { selectedTech?: string | null })[];
+  technicians: User[];
+  role: "maintenance manager" | "production manager" | "maintenance technician";
 };
 
-export function RequestDetail({ request, technicians, role }: RequestDetailProps) {
-  const [status, setStatus] = useState<number>(request.status);
+export function RequestDetail({
+  request,
+  machines,
+  technicians,
+  role,
+}: RequestDetailProps) {
+  const [status, setStatus] = useState<RepairRequestStatus>(request.status);
   const [open, setOpen] = useState(false);
   const [tempTechSelection, setTempTechSelection] = useState<string | null>(null);
-  const [currentMachineIndex, setCurrentMachineIndex] = useState<number | null>(null);
+  const [currentMachineIndex, setCurrentMachineIndex] = useState<number | null>(
+    null
+  );
 
-  // Flow Actions
-  const handleAccept = () => setStatus(1); // New -> Accepted
-  const handleDispatch = () => setStatus(2); // Accepted -> In Progress
-  const handleSubmitResult = () => setStatus(4); // In Progress -> Waiting for Approve
-  const handleApprove = () => setStatus(6); // Waiting for Approve -> Closed
-  const handleReject = () => setStatus(5); // Waiting for Approve -> Rework
-  const handleReworkDispatch = () => setStatus(2); // Rework -> In Progress
+  // --- Flow Actions ---
+  const handleAccept = () => setStatus(RepairRequestStatus.ACCEPTED);
+  const handleDispatch = () => setStatus(RepairRequestStatus.IN_PROGRESS);
+  const handleSubmitResult = () =>
+    setStatus(RepairRequestStatus.WAITING_FOR_APPROVAL);
+  const handleApprove = () => setStatus(RepairRequestStatus.CLOSED);
+  const handleReject = () => setStatus(RepairRequestStatus.REWORK);
+  const handleReworkDispatch = () => setStatus(RepairRequestStatus.IN_PROGRESS);
 
-  // Assign Technician
+  // --- Assign Technician ---
   const handleAssign = () => {
-    if (tempTechSelection === null) {
+    if (!tempTechSelection) {
       alert("กรุณาเลือกช่างซ่อมบำรุง");
       return;
     }
     if (currentMachineIndex !== null) {
-      request.machines[currentMachineIndex].selectedTech = tempTechSelection;
+      machines[currentMachineIndex].selectedTech = tempTechSelection;
     }
     setOpen(false);
   };
 
   const handleOpenPDF = () => {
-    // You can adjust the path to match your routes
-    const url = `/form/maintenance-report?requestId=${request.id}`;
+    const url = `/form/maintenance-report?requestId=${request.repair_request_id}`;
     window.open(url, "_blank");
   };
 
@@ -69,58 +61,66 @@ export function RequestDetail({ request, technicians, role }: RequestDetailProps
       {/* Header */}
       <div className="flex justify-between items-center border-b pb-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-700">REQ-{request.id}</h1>
-          <p className="text-lg">{request.repairedBy}</p>
+          <h1 className="text-xl font-bold text-gray-700">
+            REQ-{request.repair_request_id}
+          </h1>
         </div>
         <StatusBadge type="repair" status={status} />
       </div>
 
-      {/* เครื่องจักร */}
-      {request.machines.map((m, index) => (
-        <div key={m.machineId} className="border-b pb-3 mt-2">
-          <p className="font-medium text-gray-700">เครื่องจักร: {m.machineId}</p>
-          <p className="text-sm">{m.description}</p>
+      {/* Machines */}
+      {machines.map((m, index) => (
+        <div key={m.serial_no} className="border-b pb-3 mt-2">
+          <p className="font-medium text-gray-700">เครื่องจักร: {m.serial_no}</p>
+          <p className="text-sm">{m.description ?? "-"}</p>
           <p className="text-sm text-gray-500">
-            Deadline: {new Date(m.deadline).toLocaleString()}
+            Deadline:{" "}
+            {m.expected_date
+              ? new Date(m.expected_date).toLocaleString()
+              : "-"}
           </p>
 
-          {/* ปุ่มเลือกช่างซ่อม → เฉพาะ maintenance manager และสถานะ Accepted */}
-          {status === 1 && role === "maintenance manager" && (
-            <div className="flex gap-2 mt-2">
-              <Button
-                className="bg-indigo-400 hover:bg-indigo-500 text-white"
-                onClick={() => {
-                  setCurrentMachineIndex(index);
-                  setTempTechSelection(m.selectedTech || null);
-                  setOpen(true);
-                }}
-              >
-                เลือกช่างซ่อม
-              </Button>
-            </div>
-          )}
+          {/* Assign button */}
+          {status === RepairRequestStatus.ACCEPTED &&
+            role === "maintenance manager" && (
+              <div className="flex gap-2 mt-2">
+                <Button
+                  className="bg-indigo-400 hover:bg-indigo-500 text-white"
+                  onClick={() => {
+                    setCurrentMachineIndex(index);
+                    setTempTechSelection(m.selectedTech || null);
+                    setOpen(true);
+                  }}
+                >
+                  เลือกช่างซ่อม
+                </Button>
+              </div>
+            )}
 
-          {/* แสดงช่างที่เลือกแล้ว */}
+          {/* Assigned Technician */}
           {m.selectedTech && (
             <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded mt-1 inline-block">
               ช่างซ่อมบำรุง: TEC-{String(m.selectedTech).padStart(3, "0")}{" "}
-              {technicians.find((t) => t.id === Number(m.selectedTech))?.name}
+              {
+                technicians.find(
+                  (t) => String(t.user_id) === String(m.selectedTech)
+                )?.name
+              }
             </span>
           )}
         </div>
       ))}
 
-      {/* Action Buttons ตาม flow */}
-      {status === 0 && role === "maintenance manager" && (
+      {/* Flow buttons */}
+      {status === RepairRequestStatus.NEW && role === "maintenance manager" && (
         <Button className="bg-blue-500 text-white" onClick={handleAccept}>
           รับเรื่องแจ้งซ่อม
         </Button>
       )}
 
-      {/* ปุ่มแจกจ่ายงานย่อย → แสดงเมื่อเลือกช่างครบทุกเครื่อง */}
-      {status === 1 &&
+      {status === RepairRequestStatus.ACCEPTED &&
         role === "maintenance manager" &&
-        request.machines.every((m) => m.selectedTech) && (
+        machines.every((m) => m.selectedTech) && (
           <div className="pt-4">
             <Button
               className="bg-indigo-500 hover:bg-indigo-600 text-white"
@@ -131,41 +131,50 @@ export function RequestDetail({ request, technicians, role }: RequestDetailProps
           </div>
         )}
 
-      {status === 3 && role === "maintenance manager" && (
-        <Button className="bg-yellow-500 text-white" onClick={handleSubmitResult}>
-          ส่งผลการซ่อมทั้งหมด
-        </Button>
-      )}
-
-      {status === 4 && role === "production manager" && (
-        <div className="flex gap-2">
-          <Button className="bg-green-500 text-white" onClick={handleApprove}>
-            อนุมัติ
+      {status === RepairRequestStatus.IN_PROGRESS &&
+        role === "maintenance manager" && (
+          <Button
+            className="bg-yellow-500 text-white"
+            onClick={handleSubmitResult}
+          >
+            ส่งผลการซ่อมทั้งหมด
           </Button>
-          <Button className="bg-red-500 text-white" onClick={handleReject}>
-            ปฏิเสธ
-          </Button>
-        </div>
-      )}
+        )}
 
-      {status === 5 && role === "maintenance manager" && (
-        <Button className="bg-indigo-500 text-white" onClick={handleReworkDispatch}>
-          รับเรื่องแก้ไข
-        </Button>
-      )}
-
-       {/* ✅ Show PDF button when Closed (status === 6) */}
-          {status === 6 ? (
-            <Button
-              onClick={handleOpenPDF}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center gap-1"
-              title="เปิดรายงานการซ่อม (PDF)"
-            >
-              <Printer size={16} /> PDF
+      {status === RepairRequestStatus.WAITING_FOR_APPROVAL &&
+        role === "production manager" && (
+          <div className="flex gap-2">
+            <Button className="bg-green-500 text-white" onClick={handleApprove}>
+              อนุมัติ
             </Button>
-          ) : null}
+            <Button className="bg-red-500 text-white" onClick={handleReject}>
+              ปฏิเสธ
+            </Button>
+          </div>
+        )}
 
-      {/* Dialog Assign */}
+      {status === RepairRequestStatus.REWORK &&
+        role === "maintenance manager" && (
+          <Button
+            className="bg-indigo-500 text-white"
+            onClick={handleReworkDispatch}
+          >
+            รับเรื่องแก้ไข
+          </Button>
+        )}
+
+      {/* PDF button */}
+      {status === RepairRequestStatus.CLOSED && (
+        <Button
+          onClick={handleOpenPDF}
+          className="bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center gap-1"
+          title="เปิดรายงานการซ่อม (PDF)"
+        >
+          <Printer size={16} /> PDF
+        </Button>
+      )}
+
+      {/* Technician Select Dialog */}
       <Dialog
         title="เลือกช่างซ่อมบำรุง"
         open={open}
@@ -178,13 +187,13 @@ export function RequestDetail({ request, technicians, role }: RequestDetailProps
       >
         <div className="space-y-2 max-h-64 overflow-y-auto">
           {technicians.map((t) => (
-            <label key={t.id} className="flex items-center gap-2">
+            <label key={t.user_id} className="flex items-center gap-2">
               <input
                 type="radio"
                 name="technician"
-                value={t.id}
-                checked={tempTechSelection === String(t.id)}
-                onChange={() => setTempTechSelection(String(t.id))}
+                value={t.user_id}
+                checked={tempTechSelection === String(t.user_id)}
+                onChange={() => setTempTechSelection(String(t.user_id))}
               />
               <span>{t.name}</span>
             </label>

@@ -2,32 +2,32 @@
 
 import React from "react";
 import {
-  purchaseStatusMap,
-  requestStatusMap,
-  repairStatusMap,
-  taskStatusMap,
+  sparePartPurchaseStatusMap,
+  sparePartRequestStatusMap,
+  repairRequestStatusMap,
+  repairTaskStatusMap,
   machineStatusMap,
-  technicianStatusMap
-} from "../../utils/status";
+  userStatusMap,
+} from "../../utils/status-map";
 
 type MapType = "purchase" | "request" | "repair" | "task" | "machine" | "technician";
 
 const mapByType = {
-  purchase: purchaseStatusMap,
-  request: requestStatusMap,
-  repair: repairStatusMap,
-  task: taskStatusMap,
+  purchase: sparePartPurchaseStatusMap,
+  request: sparePartRequestStatusMap,
+  repair: repairRequestStatusMap,
+  task: repairTaskStatusMap,
   machine: machineStatusMap,
-  technician: technicianStatusMap
+  technician: userStatusMap,
 };
 
 interface StatusBadgeProps {
   type: MapType;
-  status: number;
+  status: string; // ✅ now string instead of number
 }
 
 export function StatusBadge({ type, status }: StatusBadgeProps) {
-  const map = mapByType[type];
+  const map = mapByType[type] as Record<string, { label: string; color: string }>;
   const statusData =
     map[status] ?? { label: "Unknown", color: "bg-gray-300 text-gray-600" };
 
