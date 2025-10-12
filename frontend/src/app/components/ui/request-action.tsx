@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
+import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
 
-type Role = "production manager" | "maintenance manager" | "storage";
+type Role = "production manager" | "maintenance manager" | "storage" | "maintenance technician";
 
 type RequestActionsProps = {
-  status: number;
+  status: SparePartRequestStatus;
   role: Role;
-  setStatus: (newStatus: number) => void;
+  setStatus: (newStatus: SparePartRequestStatus) => void;
 };
 
 export function RequestActions({ status, role, setStatus }: RequestActionsProps) {
@@ -17,24 +18,24 @@ export function RequestActions({ status, role, setStatus }: RequestActionsProps)
   const [openRejectDialog, setOpenRejectDialog] = useState(false);
 
   // ---- Functions ----
-  const handleApprove = () => setStatus(1); // Approved
+  const handleApprove = () => setStatus(SparePartRequestStatus.APPROVED); // Approved
   const handleReject = () => setOpenRejectDialog(true);
   const handleRejectConfirm = () => {
     if (!rejectReason.trim()) {
       alert("กรุณากรอกเหตุผลการปฏิเสธ");
       return;
     }
-    setStatus(2); // Rejected
+    setStatus(SparePartRequestStatus.REJECTED); // Rejected
     setOpenRejectDialog(false);
   };
-  const handleReceiveRequest = () => setStatus(3); // In Progress
-  const handleDispatch = () => setStatus(4); // Pending Receipt
-  const handleReceiveParts = () => setStatus(5); // Done
+  const handleReceiveRequest = () => setStatus(SparePartRequestStatus.IN_PROGRESS); // In Progress
+  const handleDispatch = () => setStatus(SparePartRequestStatus.PENDING_RECEIPT); // Pending Receipt
+  const handleReceiveParts = () => setStatus(SparePartRequestStatus.DONE); // Done
 
   return (
     <>
       {/* Maintenance Manager อนุมัติหรือปฏิเสธ */}
-      {status === 0 && role === "maintenance manager" && (
+      {status === SparePartRequestStatus.NEW && role === "maintenance manager" && (
         <>
           <Button className="bg-green-500 hover:bg-green-600 text-white" onClick={handleApprove}>
             อนุมัติ
@@ -46,7 +47,7 @@ export function RequestActions({ status, role, setStatus }: RequestActionsProps)
       )}
 
       {/* Storage รับใบขอเบิกอะไหล่ */}
-      {status === 1 && role === "storage" && (
+      {status === SparePartRequestStatus.APPROVED && role === "storage" && (
         <Button
           className="bg-purple-500 hover:bg-purple-600 text-white"
           onClick={handleReceiveRequest}
@@ -56,7 +57,7 @@ export function RequestActions({ status, role, setStatus }: RequestActionsProps)
       )}
 
       {/* Storage ดำเนินการตามใบอะไหล่/จ่ายอะไหล่ */}
-      {status === 3 && role === "storage" && (
+      {status === SparePartRequestStatus.IN_PROGRESS && role === "storage" && (
         <Button
           className="bg-indigo-500 hover:bg-indigo-600 text-white"
           onClick={handleDispatch}
@@ -66,7 +67,7 @@ export function RequestActions({ status, role, setStatus }: RequestActionsProps)
       )}
 
       {/* ผู้ขอหรือผู้รับ รับอะไหล่ */}
-      {status === 4 && (
+      {status === SparePartRequestStatus.PENDING_RECEIPT && role === "maintenance technician" &&(
         <Button className="bg-green-500 hover:bg-green-600 text-white" onClick={handleReceiveParts}>
           รับอะไหล่
         </Button>
@@ -99,13 +100,3 @@ export function RequestActions({ status, role, setStatus }: RequestActionsProps)
     </>
   );
 }
-
-
-export const requestStatusMap: Record<number, { label: string; color: string }> = {
-  0: { label: "New", color: "bg-gray-100 text-gray-700" },
-  1: { label: "Approved", color: "bg-green-100 text-green-700" },
-  2: { label: "Rejected", color: "bg-red-100 text-red-700" },
-  3: { label: "In Progress", color: "bg-blue-100 text-blue-700" },
-  4: { label: "Pending Receipt", color: "bg-indigo-100 text-indigo-700" },
-  5: { label: "Done", color: "bg-purple-100 text-purple-700" },
-};

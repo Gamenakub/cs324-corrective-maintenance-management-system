@@ -1,75 +1,104 @@
 "use client";
 import React from "react";
-import { Button } from "../../../components/ui/button";
-import { Add } from "@mui/icons-material/";
-import Link from "next/link";
 import { PageHeader } from "@/app/components/ui/page-header";
-import { StatusBadge } from "@/app/components/ui/status-badge";
+import { DataTable } from "@/app/components/ui/data-table";
+import { SummaryCards } from "@/app/components/ui/summary-card";
+import { repairRequestStatusMap } from "@/app/utils/status-map";
+import type { RepairRequest } from "@/app/dto/repair-request.dto";
+import type { MachineReqList } from "@/app/dto/machine.dto";
+import { RepairRequestStatus } from "@/app/enum/repair-request-status.enum";
 
-type Request = {
-  id: string;
-  machine: string;
-  description: string;
-  requestedBy: string;
-  deadline: string;
-  status: number;
-};
+const mockMachineReqs: MachineReqList[] = [
+  {
+    serial_no: "MCH-1001",
+    repair_request_id: 1001,
+    description: "Routine maintenance check for Injection Molder 3",
+    expected_date: new Date("2024-03-15"),
+    Comment: null,
+  },
+  {
+    serial_no: "MCH-2001",
+    repair_request_id: 1002,
+    description: "Conveyor belt malfunction on Assembly Line 1",
+    expected_date: new Date("2024-03-10"),
+    Comment: null,
+  },
+  {
+    serial_no: "MCH-3001",
+    repair_request_id: 1003,
+    description: "Sensor calibration needed for Packaging Machine 2",
+    expected_date: new Date("2024-03-05"),
+    Comment: null,
+  },
+  {
+    serial_no: "MCH-1002",
+    repair_request_id: 1004,
+    description: "Hydraulic leak on Injection Molder 1",
+    expected_date: new Date("2024-03-01"),
+    Comment: null,
+  },
+  {
+    serial_no: "MCH-2002",
+    repair_request_id: 1005,
+    description: "Motor replacement on Assembly Line 2",
+    expected_date: new Date("2024-02-25"),
+    Comment: null,
+  },
+  {
+    serial_no: "MCH-2003",
+    repair_request_id: 1006,
+    description: "Final inspection on Assembly Line 2",
+    expected_date: new Date("2024-02-28"),
+    Comment: null,
+  },
+];
 
-const mockRequests: Request[] = [
+const mockRequests: RepairRequest[] = [
   {
-    id: "REQ-001",
-    machine: "Injection Molder 3",
-    description: "Routine maintenance check",
-    requestedBy: "Emily Carter",
-    deadline: "2024-03-15",
-    status: 0,
+    repair_request_id: 1001,
+    request_date: new Date("2024-03-01"),
+    requested_by: 1, // user id
+    request_to: 2,   // assigned manager id
+    status: RepairRequestStatus.NEW,
   },
   {
-    id: "REQ-002",
-    machine: "Assembly Line 1",
-    description: "Conveyor belt malfunction",
-    requestedBy: "David Lee",
-    deadline: "2024-03-10",
-    status: 1,
+    repair_request_id: 1002,
+    request_date: new Date("2024-03-02"),
+    requested_by: 3,
+    request_to: 4,
+    status: RepairRequestStatus.ACCEPTED,
   },
   {
-    id: "REQ-003",
-    machine: "Packaging Machine 2",
-    description: "Sensor calibration needed",
-    requestedBy: "Sophia Clark",
-    deadline: "2024-03-05",
-    status: 2,
+    repair_request_id: 1003,
+    request_date: new Date("2024-03-03"),
+    requested_by: 5,
+    request_to: 6,
+    status: RepairRequestStatus.ASSIGNED,
   },
   {
-    id: "REQ-004",
-    machine: "Injection Molder 1",
-    description: "Hydraulic leak",
-    requestedBy: "Michael Brown",
-    deadline: "2024-03-01",
-    status: 3,
+    repair_request_id: 1004,
+    request_date: new Date("2024-03-04"),
+    requested_by: 7,
+    request_to: 8,
+    status: RepairRequestStatus.IN_PROGRESS,
   },
   {
-    id: "REQ-005",
-    machine: "Assembly Line 2",
-    description: "Motor replacement",
-    requestedBy: "Olivia Davis",
-    deadline: "2024-02-25",
-    status: 4,
+    repair_request_id: 1005,
+    request_date: new Date("2024-03-05"),
+    requested_by: 9,
+    request_to: 10,
+    status: RepairRequestStatus.WAITING_FOR_APPROVAL,
   },
   {
-    id: "REQ-006",
-    machine: "Assembly Line 2",
-    description: "Motor replacement",
-    requestedBy: "Olivia Davis",
-    deadline: "2024-02-25",
-    status: 5,
+    repair_request_id: 1006,
+    request_date: new Date("2024-03-06"),
+    requested_by: 11,
+    request_to: 12,
+    status: RepairRequestStatus.CLOSED,
   },
 ];
 
 export default function Dashboard() {
-  const countByStatus = (status: Request["status"]) =>
-    mockRequests.filter((r) => r.status === status).length;
-
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">
@@ -77,56 +106,30 @@ export default function Dashboard() {
         <PageHeader />
 
         {/* Summary cards */}
-        <div className="grid grid-cols-3 gap-4 mb-4 px-4 pt-4">
-          <div className="bg-blue-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Requests</h3>
-            <p className="text-2xl font-bold">{mockRequests.length}</p>
-          </div>
-          <div className="bg-yellow-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Pending</h3>
-            <p className="text-2xl font-bold">{countByStatus(1)}</p>
-          </div>
-          <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Complete</h3>
-            <p className="text-2xl font-bold">{countByStatus(5)}</p>
-          </div>
-        </div>
+        <div>
+          <SummaryCards
+        data={mockRequests}
+        statusMap={repairRequestStatusMap}
+        />
 
-        {/* Table */}
-        <div className="overflow-auto border rounded-lg mr-4 ml-4">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-100 text-gray-700">
-              <tr>
-                <th className="text-left p-3 font-semibold">ID</th>
-                <th className="text-left p-3 font-semibold">Machine</th>
-                <th className="text-left p-3 font-semibold">Description</th>
-                <th className="text-left p-3 font-semibold">Requested By</th>
-                <th className="text-left p-3 font-semibold">Deadline</th>
-                <th className="text-left p-3 font-semibold">Status</th>
-                <th className="text-left p-3 font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockRequests.map((r) => (
-                <tr key={r.id} className="border-t">
-                  <td className="p-3">{r.id}</td>
-                  <td className="p-3">{r.machine}</td>
-                  <td className="p-3">{r.description}</td>
-                  <td className="p-3">{r.requestedBy}</td>
-                  <td className="p-3">{r.deadline}</td>
-                  <td className="p-3">
-                    <StatusBadge type={"repair"} status={r.status} />
-                  </td>
-                  <td className="p-3">
-                    <Link href={`/role-page/maintenance-manager/request-detail/`}>
-                      <Button className="text-white bg-blue-400 hover:bg-blue-500">ดูรายละเอียด</Button>
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
+        <DataTable
+        type="repair"
+        data={mockRequests.map((req) => {
+          const machine = mockMachineReqs.find(m => m.repair_request_id === req.repair_request_id);
+          return {
+            id: req.repair_request_id,
+            machineId: machine?.serial_no ?? "-",
+            description: machine?.description ?? "-",
+            requestedBy: req.requested_by,
+            deadline: machine?.expected_date?.toLocaleDateString() ?? "-",
+            status: req.status,
+          };
+        })}
+        actionHref={(row: { id: string | number }) =>
+          `/role-page/maintenance-manager/request-detail?requestId=${row.id}`
+        }
+        />
       </main>
     </div>
   );

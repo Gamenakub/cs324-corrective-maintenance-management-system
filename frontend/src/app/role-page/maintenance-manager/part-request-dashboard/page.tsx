@@ -1,172 +1,144 @@
 "use client";
+
 import React from "react";
-import { Button } from "../../../components/ui/button";
-import Link from "next/link";
 import { PageHeader } from "@/app/components/ui/page-header";
-import { StatusBadge } from "@/app/components/ui/status-badge";
+import { DataTable } from "@/app/components/ui/data-table";
+import { SummaryCards } from "@/app/components/ui/summary-card";
+import { sparePartRequestStatusMap } from "@/app/utils/status-map";
+import type {
+  SparePartRequest,
+  SparePartRequestList,
+} from "@/app/dto/spare-part-request.dto";
+import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
+import type { SparePart } from "@/app/dto/spare-part.dto";
 
-type PartRequest = {
-  id: string;
-  requestDate: string;
-  status: number;
-  approvedBy?: string;
-  taskNo: string;
-  repairRequestId: string;
-  requestedBy: string;
-  operatedBy: string; // storage staff
-  parts: { name: string; qty: number }[];
-};
+// ✅ Dummy Spare Parts
+const mockSpareParts: SparePart[] = [
+  { part_id: "P-001", part_name: "Motor", unit: "pcs", quantity: 2, available: 10 },
+  { part_id: "P-002", part_name: "Belt", unit: "pcs", quantity: 4, available: 20 },
+  { part_id: "P-003", part_name: "Gear", unit: "pcs", quantity: 1, available: 15 },
+  { part_id: "P-004", part_name: "Sensor", unit: "pcs", quantity: 2, available: 8 },
+  { part_id: "P-005", part_name: "Bearing", unit: "pcs", quantity: 3, available: 12 },
+  { part_id: "P-006", part_name: "Pulley", unit: "pcs", quantity: 1, available: 5 },
+  { part_id: "P-007", part_name: "Bolt", unit: "pcs", quantity: 20, available: 100 },
+  { part_id: "P-008", part_name: "Nut", unit: "pcs", quantity: 40, available: 200 },
+];
 
-const mockPartRequests: PartRequest[] = [
+// ✅ Dummy Requests
+const mockPartRequests: SparePartRequest[] = [
   {
-    id: "PR-001",
-    requestDate: "2024-03-01",
-    status: 0, // New
-    taskNo: "T-101",
-    repairRequestId: "REQ-001",
-    requestedBy: "Emily Carter",
-    operatedBy: "John Smith",
-    parts: [
-      { name: "Motor", qty: 2 },
-      { name: "Belt", qty: 4 },
-    ],
+    spare_part_request_id: 1,
+    request_date: new Date("2024-03-01"),
+    status: SparePartRequestStatus.NEW,
+    requested_by: 101,
+    operated_by: 201,
+    task_no: 101,
+    repair_request_id: 1001,
   },
   {
-    id: "PR-002",
-    requestDate: "2024-03-02",
-    status: 1, // Approved
-    approvedBy: "Manager A",
-    taskNo: "T-102",
-    repairRequestId: "REQ-002",
-    requestedBy: "David Lee",
-    operatedBy: "Alice Johnson",
-    parts: [{ name: "Gear", qty: 1 }],
+    spare_part_request_id: 2,
+    request_date: new Date("2024-03-02"),
+    status: SparePartRequestStatus.APPROVED,
+    requested_by: 102,
+    operated_by: 202,
+    task_no: 102,
+    repair_request_id: 1002,
+    considered_by: 301,
   },
   {
-    id: "PR-003",
-    requestDate: "2024-03-03",
-    status: 2, // Rejected
-    approvedBy: "Manager B",
-    taskNo: "T-103",
-    repairRequestId: "REQ-003",
-    requestedBy: "Sophia Clark",
-    operatedBy: "Mike Lee",
-    parts: [{ name: "Sensor", qty: 2 }],
+    spare_part_request_id: 3,
+    request_date: new Date("2024-03-03"),
+    status: SparePartRequestStatus.REJECTED,
+    requested_by: 103,
+    operated_by: 203,
+    task_no: 103,
+    repair_request_id: 1003,
+    considered_by: 302,
+    rejected_reason: "Out of stock",
   },
   {
-    id: "PR-004",
-    requestDate: "2024-03-04",
-    status: 3, // In Progress
-    approvedBy: "Manager C",
-    taskNo: "T-104",
-    repairRequestId: "REQ-004",
-    requestedBy: "Olivia Brown",
-    operatedBy: "Kevin White",
-    parts: [{ name: "Pump", qty: 1 }],
+    spare_part_request_id: 4,
+    request_date: new Date("2024-03-04"),
+    status: SparePartRequestStatus.IN_PROGRESS,
+    requested_by: 104,
+    operated_by: 204,
+    task_no: 104,
+    repair_request_id: 1004,
   },
   {
-    id: "PR-005",
-    requestDate: "2024-03-05",
-    status: 4, // Pending Receipt
-    approvedBy: "Manager D",
-    taskNo: "T-105",
-    repairRequestId: "REQ-005",
-    requestedBy: "Liam Johnson",
-    operatedBy: "Emma Davis",
-    parts: [{ name: "Valve", qty: 3 }],
+    spare_part_request_id: 5,
+    request_date: new Date("2024-03-05"),
+    status: SparePartRequestStatus.PENDING_RECEIPT,
+    requested_by: 105,
+    operated_by: 205,
+    task_no: 105,
+    repair_request_id: 1005,
   },
   {
-    id: "PR-006",
-    requestDate: "2024-03-06",
-    status: 5, // Done
-    approvedBy: "Manager E",
-    taskNo: "T-106",
-    repairRequestId: "REQ-006",
-    requestedBy: "Noah Wilson",
-    operatedBy: "Sophia Miller",
-    parts: [{ name: "Bearing", qty: 5 }],
+    spare_part_request_id: 6,
+    request_date: new Date("2024-03-06"),
+    status: SparePartRequestStatus.DONE,
+    requested_by: 106,
+    operated_by: 206,
+    task_no: 106,
+    repair_request_id: 1006,
+    considered_by: 303,
   },
 ];
 
+// ✅ Dummy Request–Part Mapping
+const mockPartRequestLists: SparePartRequestList[] = [
+  { spare_part_request_id: 1, part_id: 1, quantity: 2 },
+  { spare_part_request_id: 1, part_id: 2, quantity: 4 },
+  { spare_part_request_id: 2, part_id: 3, quantity: 1 },
+  { spare_part_request_id: 3, part_id: 4, quantity: 2 },
+  { spare_part_request_id: 4, part_id: 5, quantity: 1 },
+  { spare_part_request_id: 5, part_id: 6, quantity: 3 },
+  { spare_part_request_id: 6, part_id: 7, quantity: 5 },
+];
+
 export default function PartRequestDashboard() {
-  const countByStatus = (status: PartRequest["status"]) =>
-    mockPartRequests.filter((r) => r.status === status).length;
+  // ✅ Prepare joined data for DataTable
+  const tableData = mockPartRequests.map((req) => {
+  const partItems = mockPartRequestLists
+    .filter((p) => p.spare_part_request_id === req.spare_part_request_id)
+    .map((pl) => {
+      const part = mockSpareParts.find(
+        (sp) => sp.part_id === `P-${String(pl.part_id).padStart(3, "0")}`
+      );
+      return part
+        ? { name: part.part_name, qty: pl.quantity }
+        : { name: "Unknown Part", qty: pl.quantity };
+    });
+
+  return {
+    id: req.spare_part_request_id.toString(),
+    requestDate: req.request_date.toISOString(),
+    requestedBy: `User-${req.requested_by}`,
+    parts: partItems,
+    status: req.status,
+  };
+});
 
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">
-        {/* Header */}
         <PageHeader />
 
-        {/* Summary */}
-        <div className="grid grid-cols-4 gap-4 mb-4 px-4 pt-4">
-          <div className="bg-blue-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Total Requests</h3>
-            <p className="text-2xl font-bold">{mockPartRequests.length}</p>
-          </div>
-          <div className="bg-gray-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">New</h3>
-            <p className="text-2xl font-bold">{countByStatus(0)}</p>
-          </div>
-          <div className="bg-green-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Approved</h3>
-            <p className="text-2xl font-bold">{countByStatus(2)}</p>
-          </div>
-          <div className="bg-red-200 p-4 rounded-lg text-center shadow-md">
-            <h3 className="text-sm text-gray-500">Rejected</h3>
-            <p className="text-2xl font-bold">{countByStatus(3)}</p>
-          </div>
-        </div>
+        {/* Summary cards */}
+        <SummaryCards
+          data={mockPartRequests.map((r) => ({ ...r, status: r.status }))}
+          statusMap={sparePartRequestStatusMap}
+        />
 
-        {/* Table */}
-        <div className="overflow-auto border rounded-lg mr-4 ml-4">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-100 text-gray-700">
-              <tr>
-                <th className="text-left p-3 font-semibold">ID</th>
-                <th className="text-left p-3 font-semibold">Request Date</th>
-                <th className="text-left p-3 font-semibold">Status</th>
-                <th className="text-left p-3 font-semibold">Approved By</th>
-                <th className="text-left p-3 font-semibold">Task No.</th>
-                <th className="text-left p-3 font-semibold">Repair Request ID</th>
-                <th className="text-left p-3 font-semibold">Requested By</th>
-                <th className="text-left p-3 font-semibold">Operated By</th>
-                <th className="text-left p-3 font-semibold">Parts</th>
-              </tr>
-            </thead>
-            <tbody>
-            {mockPartRequests.map((r) => (
-                <tr key={r.id} className="border-t">
-                <td className="p-3">{r.id}</td>
-                <td className="p-3">{r.requestDate}</td>
-                <td className="p-3">
-                   <StatusBadge type={"request"} status={r.status} />
-                </td>
-                <td className="p-3">{r.approvedBy || "-"}</td>
-                <td className="p-3">{r.taskNo}</td>
-                <td className="p-3">{r.repairRequestId}</td>
-                <td className="p-3">{r.requestedBy}</td>
-                <td className="p-3">{r.operatedBy}</td>
-                <td className="p-3">
-                    {r.parts.map((p) => (
-                    <div key={p.name}>
-                        {p.name} × {p.qty}
-                    </div>
-                    ))}
-                </td>
-                {/* ปุ่มดำเนินการ */}
-                <td className="p-3">
-                    <Link href={`/role-page/maintenance-manager/part-request-detail`}>
-                    <Button className="bg-blue-400 hover:bg-blue-500 text-white">
-                        ดำเนินการ
-                    </Button>
-                    </Link>
-                </td>
-                </tr>
-            ))}
-            </tbody>
-          </table>
-        </div>
+        {/* Data table */}
+        <DataTable
+          type="partRequest"
+          data={tableData}
+          actionHref={(row: { id: string }) =>
+            `/role-page/maintenance-manager/part-request-detail?requestId=${row.id}`
+          }
+        />
       </main>
     </div>
   );

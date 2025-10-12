@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
+import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
 
-type Role = "production manager" | "maintenance manager" | "storage";
+type Role = "production manager" | "maintenance manager" | "storage" | "maintenance technician";
 
 type PurchaseActionsProps = {
-  status: number;
+  status: SparePartPurchaseStatus;
   role: Role;
-  setStatus: (newStatus: number) => void;
+  setStatus: (newStatus: SparePartPurchaseStatus) => void;
 };
 
 export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProps) {
@@ -23,27 +24,27 @@ export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProp
       alert("กรุณากรอกความเห็นก่อนส่ง");
       return;
     }
-    setStatus(1); // Waiting for Approval
+    setStatus(SparePartPurchaseStatus.WAITING_FOR_APPROVAL); // Waiting for Approval
   };
 
-  const handleApprove = () => setStatus(2); // Approved
+  const handleApprove = () => setStatus(SparePartPurchaseStatus.APPROVED); // Approved
   const handleReject = () => setOpenRejectDialog(true);
   const handleRejectConfirm = () => {
     if (!rejectReason.trim()) {
       alert("กรุณากรอกเหตุผลการปฏิเสธ");
       return;
     }
-    setStatus(3); // Rejected
+    setStatus(SparePartPurchaseStatus.REJECTED); // Rejected
     setOpenRejectDialog(false);
   };
 
-  const handleReceiveRequest = () => setStatus(4); // In Progress
-  const handleReceiveParts = () => setStatus(5); // Done
+  const handleReceiveRequest = () => setStatus(SparePartPurchaseStatus.IN_PROGRESS); // In Progress
+  const handleReceiveParts = () => setStatus(SparePartPurchaseStatus.DONE); // Done
 
   return (
     <>
       {/* Production Manager แสดงความคิดเห็น */}
-      {status === 0 && role === "production manager" && (
+      {status === SparePartPurchaseStatus.NEW && role === "production manager" && (
         <div className="flex-1 flex flex-col">
           <textarea
             className="w-full border rounded p-2 mb-2"
@@ -62,7 +63,7 @@ export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProp
       )}
 
       {/* Maintenance Manager พิจารณา */}
-      {status === 1 && role === "maintenance manager" && (
+      {status === SparePartPurchaseStatus.WAITING_FOR_APPROVAL && role === "maintenance manager" && (
         <>
           <Button className="bg-green-500 hover:bg-green-600 text-white" onClick={handleApprove}>
             อนุมัติ
@@ -74,7 +75,7 @@ export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProp
       )}
 
       {/* Storage รับใบขอเบิกและซื้ออะไหล่ → In Progress */}
-      {status === 2 && role === "storage" && (
+      {status === SparePartPurchaseStatus.APPROVED && role === "storage" && (
         <Button
           className="bg-purple-500 hover:bg-purple-600 text-white"
           onClick={handleReceiveRequest}
@@ -84,7 +85,7 @@ export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProp
       )}
 
       {/* Storage รับอะไหล่เข้าคลัง → Done */}
-      {status === 4 && role === "storage" && (
+      {status === SparePartPurchaseStatus.IN_PROGRESS && role === "storage" && (
         <Button className="bg-purple-500 hover:bg-purple-600 text-white" onClick={handleReceiveParts}>
           รับอะไหล่เข้าคลัง
         </Button>

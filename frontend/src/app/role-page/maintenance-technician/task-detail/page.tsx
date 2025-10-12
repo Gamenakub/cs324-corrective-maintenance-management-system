@@ -1,136 +1,149 @@
 "use client";
 
 import { useState } from "react";
-import { TaskDetail, Task, SparePart } from "../../../components/ui/task-detail";
+import { TaskDetail } from "../../../components/ui/task-detail";
 import { PageHeader } from "@/app/components/ui/page-header";
 
-type Request = {
-  id: number;
-  requestedBy: string;
-  tasks: Task[];
-};
+import { RepairTask } from "@/app/dto/repair-task.dto";
+import { RepairRequest } from "@/app/dto/repair-request.dto";
+import { Machine } from "@/app/dto/machine.dto";
+import { SparePart } from "@/app/dto/spare-part.dto";
+
+import { RepairRequestStatus } from "@/app/enum/repair-request-status.enum";
+import { RepairTaskStatus } from "@/app/enum/repair-task-status.enum";
+import { MachineStatus } from "@/app/enum/machine-status.enum";
+
 
 export default function TaskDetailPage() {
-  const [requests, setRequests] = useState<Request[]>([
+  const [repairRequests] = useState<RepairRequest[]>([
     {
-      id: 1,
-      requestedBy: "David Lee",
-      tasks: [
-        {
-          id: 1,
-          status: 0, // New
-          machine: {
-            machineId: 101,
-            description: "Replace broken belt",
-            deadline: "2024-03-12T09:00:00Z",
-            spareParts: [],
-          },
-        },
-        {
-          id: 2,
-          status: 1, // In Progress
-          machine: {
-            machineId: 102,
-            description: "Lubricate gears",
-            deadline: "2024-03-15T12:00:00Z",
-            spareParts: [{ id: "p1", name: "มอเตอร์ไฟฟ้า", qty: 1, stock: 3 }],
-          },
-        },
-        {
-          id: 3,
-          status: 2, // Waiting for Approval
-          machine: {
-            machineId: 103,
-            description: "Replace filter",
-            deadline: "2024-03-18T14:00:00Z",
-            spareParts: [{ id: "p2", name: "สายพาน", qty: 2, stock: 2 }],
-          },
-        },
-        {
-          id: 4,
-          status: 3, // Waiting for Spare Part
-          machine: {
-            machineId: 104,
-            description: "Check hydraulic pump",
-            deadline: "2024-03-20T09:00:00Z",
-            spareParts: [{ id: "p3", name: "เฟือง", qty: 3, stock: 1 }],
-          },
-        },
-        {
-          id: 5,
-          status: 4, // Waiting for Purchase
-          machine: {
-            machineId: 105,
-            description: "Calibrate sensor",
-            deadline: "2024-03-22T11:00:00Z",
-            spareParts: [{ id: "p4", name: "ลูกปืน", qty: 5, stock: 2 }],
-          },
-          rejectReason: "ขาดอะไหล่ ต้องขอซื้อเพิ่ม",
-        },
-        {
-          id: 6,
-          status: 5, // Closed
-          machine: {
-            machineId: 106,
-            description: "Clean air filter",
-            deadline: "2024-03-25T08:00:00Z",
-            spareParts: [{ id: "p5", name: "ใบพัด", qty: 1, stock: 1 }],
-          },
-        },
-      ],
+      repair_request_id: 1000,
+      request_date: new Date("2025-03-01"),
+      requested_by: 1,
+      request_to: 2,
+      status: RepairRequestStatus.NEW,
+    },
+    {
+      repair_request_id: 1001,
+      request_date: new Date("2025-03-05"),
+      requested_by: 3,
+      request_to: 4,
+      status: RepairRequestStatus.IN_PROGRESS,
     },
   ]);
 
-  // อัพเดตสถานะของ Task
-  const handleUpdateStatus = (taskId: number, newStatus: number) => {
-    setRequests((prev) =>
-      prev.map((req) => ({
-        ...req,
-        tasks: req.tasks.map((t) =>
-          t.id === taskId
-            ? {
-                ...t,
-                status: newStatus,
-                // ถ้ากลับไป In Progress ให้ลบ rejectReason
-                rejectReason: newStatus === 1 ? undefined : t.rejectReason,
-              }
-            : t
-        ),
-      }))
+  // 🔹 Repair Tasks
+  const [repairTasks, setRepairTasks] = useState<RepairTask[]>([
+    {
+      task_no: 1,
+      repair_request_id: 1000,
+      technician_id: 10,
+      task_status: RepairTaskStatus.NEW,
+      start_date: new Date("2025-03-12T09:00:00Z"),
+      end_date: null,
+    },
+    {
+      task_no: 2,
+      repair_request_id: 1000,
+      technician_id: 11,
+      task_status: RepairTaskStatus.IN_PROGRESS,
+      start_date: new Date("2025-03-15T12:00:00Z"),
+      end_date: null,
+    },
+    {
+      task_no: 3,
+      repair_request_id: 1000,
+      technician_id: 12,
+      task_status: RepairTaskStatus.WAITING_FOR_APPROVAL,
+      start_date: new Date("2025-03-18T14:00:00Z"),
+      end_date: null,
+    },
+    {
+      task_no: 4,
+      repair_request_id: 1001,
+      technician_id: 13,
+      task_status: RepairTaskStatus.WAITING_FOR_PARTS_PURCHASE,
+      start_date: new Date("2025-03-20T09:00:00Z"),
+      end_date: null,
+    },
+    {
+      task_no: 5,
+      repair_request_id: 1001,
+      technician_id: 14,
+      task_status: RepairTaskStatus.WAITING_FOR_SPARE_PARTS,
+      start_date: new Date("2025-03-22T11:00:00Z"),
+      end_date: null,
+    },
+    {
+      task_no: 6,
+      repair_request_id: 1001,
+      technician_id: 15,
+      task_status: RepairTaskStatus.CLOSED,
+      start_date: new Date("2025-03-25T08:00:00Z"),
+      end_date: new Date("2025-03-25T15:30:00Z"),
+    },
+  ]);
+
+  // 🔹 Dummy Machines
+  const [machines] = useState<Machine[]>([
+    {
+      serial_no: "MC-001",
+      machine_name: "Injection Molder",
+      machine_status: MachineStatus.ACTIVE,
+      repair_status: null,
+      machine_type: "MOLDER",
+      description: "Plastic injection molding machine",
+    },
+    {
+      serial_no: "MC-002",
+      machine_name: "Conveyor Belt",
+      machine_status: MachineStatus.REPAIRING,
+      repair_status: null,
+      machine_type: "CONVEYOR",
+      description: "Assembly line conveyor belt",
+    },
+  ]);
+
+  // 🔹 Dummy Spare Parts
+  const [parts, setParts] = useState<SparePart[]>([
+    { part_id: "p1", part_name: "มอเตอร์ไฟฟ้า", unit: "pcs", quantity: 0, available: 3 },
+    { part_id: "p2", part_name: "สายพาน", unit: "pcs", quantity: 0, available: 5 },
+    { part_id: "p3", part_name: "เฟือง", unit: "pcs", quantity: 0, available: 2 },
+  ]);
+
+  // 🔹 Update Task Status
+  const handleUpdateStatus = (taskId: number, newStatus: RepairTaskStatus) => {
+    setRepairTasks((prev) =>
+      prev.map((t) =>
+        t.task_no === taskId ? { ...t, task_status: newStatus } : t
+      )
     );
   };
 
-  // อัพเดตอะไหล่ของ Task
-  const handleSaveParts = (taskId: number, parts: SparePart[]) => {
-    setRequests((prev) =>
-      prev.map((req) => ({
-        ...req,
-        tasks: req.tasks.map((t) =>
-          t.id === taskId
-            ? { ...t, machine: { ...t.machine, spareParts: parts } }
-            : t
-        ),
-      }))
-    );
+  // 🔹 Update Spare Parts
+  const handleSaveParts = (taskId: number, newParts: SparePart[]) => {
+    setParts(newParts);
+    console.log("Updated parts for task:", taskId, newParts);
   };
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Header */}
       <PageHeader />
-      {/* แสดงงานทั้งหมด */}
       <div className="p-4 space-y-4">
-        {requests.map((req) =>
-          req.tasks.map((task) => (
+        {repairTasks.map((task) => {
+          const machine = machines[task.task_no % machines.length]; // just assign dummy
+          return (
             <TaskDetail
-              key={task.id}
+              key={task.task_no}
               task={task}
+              machine={machine}
+              parts={parts}
               role="technician"
               onUpdateStatus={handleUpdateStatus}
               onSaveParts={handleSaveParts}
             />
-          ))
-        )}
+          );
+        })}
       </div>
     </div>
   );

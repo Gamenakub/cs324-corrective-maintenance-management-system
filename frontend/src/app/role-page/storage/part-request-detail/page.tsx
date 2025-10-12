@@ -1,127 +1,123 @@
-    "use client";
+"use client";
 
 import React from "react";
 import { PartItem } from "../../../components/ui/part-item";
+import { PageHeader } from "@/app/components/ui/page-header";
+import type { SparePart } from "@/app/dto/spare-part.dto";
+import type { SparePartRequest, SparePartRequestList } from "@/app/dto/spare-part-request.dto";
+import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
 
-type Part = {
-  id: string;
-  name: string;
-  qty: number;
-};
+// ✅ Dummy Spare Parts
+const mockSpareParts: SparePart[] = [
+  { part_id: "P-001", part_name: "Motor", unit: "pcs", quantity: 2, available: 10 },
+  { part_id: "P-002", part_name: "Belt", unit: "pcs", quantity: 4, available: 20 },
+  { part_id: "P-003", part_name: "Gear", unit: "pcs", quantity: 1, available: 15 },
+  { part_id: "P-004", part_name: "Sensor", unit: "pcs", quantity: 2, available: 8 },
+  { part_id: "P-005", part_name: "Bearing", unit: "pcs", quantity: 3, available: 12 },
+  { part_id: "P-006", part_name: "Pulley", unit: "pcs", quantity: 1, available: 5 },
+  { part_id: "P-007", part_name: "Bolt", unit: "pcs", quantity: 20, available: 100 },
+  { part_id: "P-008", part_name: "Nut", unit: "pcs", quantity: 40, available: 200 },
+];
 
-type PartRequest = {
-  id: number;
-  requestedBy: string;
-  approvedBy?: string;
-  status: number;
-  requestDate: string;
-  taskNo: string;
-  repairRequestId: string;
-  operatedBy: string;
-  parts: Part[];
-};
-
-const mockPartRequests: PartRequest[] = [
+// ✅ Dummy Spare Part Requests
+const mockPartRequests: SparePartRequest[] = [
   {
-    id: 1,
-    requestedBy: "Emily Carter",
-    approvedBy: undefined,
-    status: 0,
-    requestDate: "2024-03-01",
-    taskNo: "T-101",
-    repairRequestId: "REQ-001",
-    operatedBy: "John Smith",
-    parts: [
-      { id: "p1", name: "Motor", qty: 2 },
-      { id: "p2", name: "Belt", qty: 4 },
-    ],
+    spare_part_request_id: 1,
+    request_date: new Date("2024-03-01T08:00:00Z"),
+    status: SparePartRequestStatus.NEW,
+    requested_by: 101,
+    operated_by: 201,
   },
   {
-    id: 2,
-    requestedBy: "David Lee",
-    approvedBy: "Manager A",
-    status: 1,
-    requestDate: "2024-03-02",
-    taskNo: "T-102",
-    repairRequestId: "REQ-002",
-    operatedBy: "Alice Johnson",
-    parts: [{ id: "p3", name: "Gear", qty: 1 }],
+    spare_part_request_id: 2,
+    request_date: new Date("2024-03-02T09:00:00Z"),
+    status: SparePartRequestStatus.APPROVED,
+    requested_by: 102,
+    operated_by: 202,
+    considered_by: 301,
   },
   {
-    id: 3,
-    requestedBy: "David Lee",
-    approvedBy: "Manager A",
-    status: 2,
-    requestDate: "2024-03-02",
-    taskNo: "T-102",
-    repairRequestId: "REQ-002",
-    operatedBy: "Alice Johnson",
-    parts: [{ id: "p3", name: "Gear", qty: 1 }],
+    spare_part_request_id: 3,
+    request_date: new Date("2024-03-03T10:00:00Z"),
+    status: SparePartRequestStatus.REJECTED,
+    requested_by: 103,
+    operated_by: 203,
+    considered_by: 302,
+    rejected_reason: "Part not in stock",
   },
   {
-    id: 4,
-    requestedBy: "Sophia Clark",
-    approvedBy: "Manager B",
-    status: 3,
-    requestDate: "2024-03-03",
-    taskNo: "T-103",
-    repairRequestId: "REQ-003",
-    operatedBy: "Mike Lee",
-    parts: [{ id: "p4", name: "Sensor", qty: 2 }],
+    spare_part_request_id: 4,
+    request_date: new Date("2024-03-04T11:00:00Z"),
+    status: SparePartRequestStatus.IN_PROGRESS,
+    requested_by: 104,
+    operated_by: 204,
+    considered_by: 303,
   },
   {
-    id: 5,
-    requestedBy: "Olivia Davis",
-    approvedBy: "Manager C",
-    status: 4,
-    requestDate: "2024-03-04",
-    taskNo: "T-104",
-    repairRequestId: "REQ-004",
-    operatedBy: "Emma Wilson",
-    parts: [
-      { id: "p5", name: "Bearing", qty: 3 },
-      { id: "p6", name: "Pulley", qty: 1 },
-    ],
+    spare_part_request_id: 5,
+    request_date: new Date("2024-03-05T12:00:00Z"),
+    status: SparePartRequestStatus.PENDING_RECEIPT,
+    requested_by: 105,
+    operated_by: 205,
+    considered_by: 304,
   },
   {
-    id: 6,
-    requestedBy: "Olivia Davis",
-    approvedBy: "Manager C",
-    status: 5,
-    requestDate: "2024-03-04",
-    taskNo: "T-104",
-    repairRequestId: "REQ-004",
-    operatedBy: "Emma Wilson",
-    parts: [
-      { id: "p5", name: "Bearing", qty: 3 },
-      { id: "p6", name: "Pulley", qty: 1 },
-    ],
+    spare_part_request_id: 6,
+    request_date: new Date("2024-03-06T13:00:00Z"),
+    status: SparePartRequestStatus.DONE,
+    requested_by: 106,
+    operated_by: 206,
+    considered_by: 305,
   },
 ];
 
+// ✅ Dummy Request–Part Mapping
+const mockPartRequestLists: SparePartRequestList[] = [
+  { spare_part_request_id: 1, part_id: 1, quantity: 2 },
+  { spare_part_request_id: 1, part_id: 2, quantity: 4 },
+  { spare_part_request_id: 2, part_id: 3, quantity: 1 },
+  { spare_part_request_id: 3, part_id: 4, quantity: 2 },
+  { spare_part_request_id: 4, part_id: 5, quantity: 3 },
+  { spare_part_request_id: 5, part_id: 6, quantity: 1 },
+  { spare_part_request_id: 6, part_id: 7, quantity: 20 },
+  { spare_part_request_id: 6, part_id: 8, quantity: 40 },
+];
 
 export default function PartRequestDetailPage() {
   return (
     <div className="min-h-screen bg-gray-100">
       {/* Header */}
-        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm mb-4">
-          <h1 className="text-4xl font-bold">
-            หัวหน้าฝ่ายคลัง
-            <span className="pt-1 ml-2 text-4xl font-normal">/ คำขอเบิกอะไหล่</span>
-          </h1>
-        </div>
-        <div className="flex flex-col gap-4 max-w-7xl mx-auto p-4">
-      {mockPartRequests.map((pr) => (
-        <PartItem
-              key={pr.id}
-              id={pr.id}
-              requestedBy={pr.requestedBy}
+      <PageHeader />
+
+      {/* Requests */}
+      <div className="flex flex-col gap-4 max-w-7xl mx-auto p-4">
+        {mockPartRequests.map((pr) => {
+          // join SparePartRequest with SparePartRequestList + SparePart info
+          const parts = mockPartRequestLists
+            .filter((pl) => pl.spare_part_request_id === pr.spare_part_request_id)
+            .map((pl) => {
+              const part = mockSpareParts.find((sp) => sp.part_id === `P-00${pl.part_id}`);
+              return {
+                id: part?.part_id ?? String(pl.part_id),
+                name: part?.part_name ?? "Unknown Part",
+                qty: pl.quantity,
+              };
+            });
+
+          return (
+            <PartItem
+              key={pr.spare_part_request_id}
+              id={pr.spare_part_request_id}
+              requestedBy={`User-${pr.requested_by}`}
               status={pr.status}
-              requestedDate={pr.requestDate}
-              parts={pr.parts}
-              mode="request" role={"storage"}        />
-      ))}
-    </div>
+              requestedDate={pr.request_date.toISOString()}
+              parts={parts}
+              mode="request"
+              role="storage"
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }
