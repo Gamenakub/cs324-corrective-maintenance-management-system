@@ -9,7 +9,6 @@ import {
 import { RequestStatus } from './enum/request.status';
 import { MachineRepairStatus } from 'src/machine/enums/machine-status.enum';
 
-// service = รวมกฎธุรกิจ เอา repo มาเรียงเป็น use case ที่ชัดเจน
 type RepairRequest = {
   repairRequestId: number;
   description: string;
@@ -43,7 +42,7 @@ export class RequestService {
       description: r.description,
       requestedBy: r.requested_by,
       requestTo: r.request_to,
-      deadline: r.deadline instanceof Date ? r.deadline.toISOString() : r.deadline,
+      deadline: r.deadline instanceof Date ? this.formatDate(r.deadline) : r.deadline,
       status: r.status,
       machine,
     };
@@ -55,7 +54,7 @@ private toMachineReqObj = (r: any): MachineRequest => {
     description: r.description ?? null,
     expectedDate:
       r.expected_date instanceof Date
-        ? r.expected_date.toISOString().split('T')[0]
+        ? this.formatDate(r.expected_date)
         : String(r.expected_date),
   };
 };
@@ -167,7 +166,7 @@ private toMachineReqObj = (r: any): MachineRequest => {
     return this.toObj(updated!);
   }
 
-async getMachineReqByReqId(repairRequestId: number) {
+async getMachineReqByReqId(repairRequestId: number): Promise<MachineRequest[]> {
   // ตรวจสอบว่ามีคำขอจริงไหม
   const req = await this.repo.findById(repairRequestId);
   if (!req) throw new NotFoundException('Repair request not found');
