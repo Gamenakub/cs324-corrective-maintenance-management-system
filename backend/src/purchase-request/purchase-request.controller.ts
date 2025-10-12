@@ -8,7 +8,7 @@ import { ReceivePurchaseRequestDto } from './dto/recieved-purchase-request.dto';
 import { Roles } from '../auth/decorators/role.decorator';
 import { Role } from '../auth/enums/roles.enum';
 
-@Controller('purchase-requests')
+@Controller('purchase-request')
 export class PurchaseRequestController {
   constructor(private readonly service: PurchaseRequestService) {}
 

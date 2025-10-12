@@ -16,7 +16,7 @@ import { Role } from '../auth/enums/roles.enum';
 import { RepairTaskStatus } from './enums/repair-task-status.enum';
 import { SubmitTaskDto } from './dto/submit-task.dto';
 
-@Controller('repair-tasks')
+@Controller('repair-task')
 export class RepairTaskController {
   constructor(private readonly service: RepairTaskService) {}
 

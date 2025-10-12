@@ -13,7 +13,7 @@ import { CreateMachineDto } from './dto/create-machine.dto';
 import { UpdateMachineDto } from './dto/update-machine.dto';
 import { MachineService } from './machine.service';
 
-@Controller('machines')
+@Controller('machine')
 export class MachineController {
   constructor(private readonly service: MachineService) {}
 

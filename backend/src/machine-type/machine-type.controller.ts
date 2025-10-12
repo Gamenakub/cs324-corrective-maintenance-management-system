@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Param,
   Patch,
   Post,
   Query,
@@ -11,18 +12,18 @@ import { CreateMachineTypeDto } from './dto/create-machine-type.dto';
 import { UpdateMachineTypeDto } from './dto/update-machine-type.dto';
 import { MachineTypeService } from './machine-type.service';
 
-@Controller('machine-types') //localhost:3001/machine-types/
+@Controller('machine-type') //localhost:3001/machine-types/
 export class MachineTypeController {
   constructor(private readonly service: MachineTypeService) {}
 
   @Get()
-  async list(@Query('q') q?: string) {
+  async list(@Param('q') q?: string) {
     return this.service.list(q);
   }
 
   @Get('detail')
-  async get(@Query('machine_type') machine_type: string) {
-    return this.service.get(machine_type);
+  async get(@Param('machine_type') machineType: string) {
+    return this.service.get(machineType);
   }
 
   @Post()

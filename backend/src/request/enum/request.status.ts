@@ -5,5 +5,6 @@ export enum RequestStatus {
   DONE = "done",
   REJECTED = "rejected",
   CLOSE = "closed",
-  REWORK = "rework"
+  REWORK = "rework",
+  ACCEPT = "accepted"
 }

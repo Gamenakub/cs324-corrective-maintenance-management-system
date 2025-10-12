@@ -13,7 +13,7 @@ import { CreateSparePartDto } from './dto/create-spare-part.dto';
 import { UpdateSparePartDto } from './dto/update-spare-part.dto';
 import { SparePartService } from './spare-part.service';
 
-@Controller('spare-parts')
+@Controller('spare-part')
 export class SparePartController {
   constructor(private readonly service: SparePartService) {}
 

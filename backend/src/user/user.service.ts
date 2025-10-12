@@ -23,8 +23,8 @@ export class UserService {
 
   async findByUserId(userId: string) {
     const rows = await this.db.queryRows<UserRow>(
-      'SELECT user_id, name, password, role, status, sign_path FROM `User` WHERE user_id = ? LIMIT 1',
-      [userId],
+      'SELECT user_id, name, password, role, status, sign_path FROM `User` WHERE user_id = ? AND status = ? LIMIT 1',
+      [userId,"active"],
     );
     return rows[0] || null;
   }

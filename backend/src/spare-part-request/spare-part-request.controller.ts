@@ -5,7 +5,7 @@ import { ReceiveSparePartRequestDto } from './dto/receive-spare-part.dto';
 import { Roles } from '../auth/decorators/role.decorator';
 import { Role } from '../auth/enums/roles.enum';
 import { Request } from 'express';
-@Controller('spare-part-requests')
+@Controller('spare-part-request')
 export class SparePartRequestController {
   constructor(private readonly service: SparePartRequestService) {}
 

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
-import { DbService } from '../db/db.service';
+import { MachineTypeRepository, MachineTypeRow } from './machine-type.repository';
 import { CreateMachineTypeDto } from './dto/create-machine-type.dto';
 import { UpdateMachineTypeDto } from './dto/update-machine-type.dto';
 
@@ -8,68 +8,33 @@ type MachineType = {
   description: string | null;
 };
 
-type MachineTypeRow = {
-  machine_type: string;
-  description: string | null;
-};
-
 @Injectable()
 export class MachineTypeService {
-  constructor(private readonly db: DbService) {}
+  constructor(private readonly repo: MachineTypeRepository) {}
 
   private toObj(mt: MachineTypeRow): MachineType {
-    return {
-      machineType: mt.machine_type,
-      description: mt.description,
-    };
+    return { machineType: mt.machine_type, description: mt.description };
   }
 
   async list(q?: string) {
-    const whereParts: string[] = [];
-    const params: any[] = [];
-
-    if (q) {
-      whereParts.push('(machine_type LIKE ? OR description LIKE ?)');
-      const kw = `%${q}%`;
-      params.push(kw, kw);
-    }
-
-    const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
-
-    const rows = await this.db.queryRows<MachineTypeRow>(
-      `SELECT machine_type, description
-       FROM Machine_Type
-       ${whereSql}
-       ORDER BY machine_type ASC`,
-      params,
-    );
-
+    const rows = await this.repo.findMany(q);
     return { items: rows.map((r) => this.toObj(r)) };
   }
 
   async get(machineType: string): Promise<MachineType> {
-    const rows = await this.db.queryRows<MachineTypeRow>(
-      `SELECT machine_type, description
-       FROM Machine_Type
-       WHERE machine_type = ?
-       LIMIT 1`,
-      [machineType],
-    );
-    const mt = rows[0];
-    if (!mt) throw new NotFoundException('Machine type not found');
+    const mt = await this.repo.findByType(machineType);
+    if (!mt) {
+      throw new NotFoundException('Machine type not found');
+    }
     return this.toObj(mt);
   }
 
   async create(dto: CreateMachineTypeDto): Promise<MachineType> {
     try {
-      await this.db.exec(
-        `INSERT INTO Machine_Type (machine_type, description)
-         VALUES (?, ?)`,
-        [dto.machineType, dto.description ?? null],
-      );
+      await this.repo.insert(dto);
       return this.get(dto.machineType);
     } catch (e: any) {
-      if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
+      if (e?.errno === 1062) {
         throw new ConflictException('Machine type already exists');
       }
       throw e;
@@ -77,53 +42,25 @@ export class MachineTypeService {
   }
 
   async update(machineType: string, dto: UpdateMachineTypeDto): Promise<MachineType> {
-    const exists = await this.db.queryRows<Pick<MachineTypeRow, 'machine_type'>>(
-      `SELECT machine_type FROM Machine_Type WHERE machine_type = ? LIMIT 1`,
-      [machineType],
-    );
-    if (!exists[0]) throw new NotFoundException('Machine type not found');
-
-    const sets: string[] = [];
-    const params: any[] = [];
-
-    if (dto.description !== undefined) {
-      sets.push('description = ?');
-      params.push(dto.description);
-    }
-    if (dto.machineType !== undefined) {
-      sets.push('machine_type = ?');
-      params.push(dto.machineType);
-    }
-
-    if (sets.length) {
-      try {
-        await this.db.exec(
-          `UPDATE Machine_Type SET ${sets.join(', ')} WHERE machine_type = ?`,
-          [...params, machineType],
-        );
-      } catch (e: any) {
-        if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
-          throw new ConflictException('Machine type already exists');
-        }
-        throw e;
+    const exists = await this.repo.exists(machineType);
+    if (!exists) throw new NotFoundException('Machine type not found');
+    try {
+      await this.repo.updateFields(machineType, dto);
+    } catch (e: any) {
+      if (e?.errno === 1062) {
+        throw new ConflictException('Machine type already exists');
       }
+      throw e;
     }
-
     return this.get(dto.machineType ?? machineType);
   }
 
   async remove(machineType: string): Promise<MachineType> {
-    const exists = await this.db.queryRows<Pick<MachineTypeRow, 'machine_type'>>(
-      `SELECT machine_type FROM Machine_Type WHERE machine_type = ? LIMIT 1`,
-      [machineType],
-    );
-    if (!exists[0]) throw new NotFoundException('Machine type not found');
-
-    await this.db.exec(
-      `DELETE FROM Machine_Type WHERE machine_type = ?`,
-      [machineType],
-    );
-
+    const exists = await this.repo.exists(machineType);
+    if (!exists) {
+      throw new NotFoundException('Machine type not found');
+    }
+    await this.repo.deleteByType(machineType);
     return { machineType, description: null };
   }
 }

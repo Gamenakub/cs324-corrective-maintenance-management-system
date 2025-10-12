@@ -1,15 +1,15 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { DbService } from '../db/db.service';
-import { withTx, } from '../db/tx';
-import { queryRowsTx, execTx } from '../db/tx-helper';
+import { withTx } from '../db/tx';
+import { RequestRepository, RRRow } from './request.repository';
 import {
   CreateMaintenanceRequestsDto,
   CreateMaintenanceRequestsResponseDto,
 } from './dto/request.dto';
-import { RepairTaskStatus } from 'src/repair-task/enums/repair-task-status.enum';
 import { RequestStatus } from './enum/request.status';
 import { MachineRepairStatus } from 'src/machine/enums/machine-status.enum';
 
+// service = รวมกฎธุรกิจ เอา repo มาเรียงเป็น use case ที่ชัดเจน
 type RepairRequest = {
   repairRequestId: number;
   description: string;
@@ -17,34 +17,26 @@ type RepairRequest = {
   requestTo: string;
   deadline: string;
   status: string;
-  machine?: {
-    serialNo: string;
-    name: string;
-    description: string | null;
-  };
+  machine?: { serialNo: string; name: string; description: string | null };
 };
 
-type RRRow = {
-  repair_request_id: number;
-  description: string;
-  requested_by: string;
-  request_to: string;
-  deadline: Date;
-  status: string;
-  serial_no?: string | null;
+type MachineRequest = {
+  serialNo: string;
+  description: string | null;
+  expectedDate: string;
 };
 
 @Injectable()
 export class RequestService {
-  constructor(private readonly db: DbService) {}
+  constructor(
+    private readonly db: DbService,
+    private readonly repo: RequestRepository,
+  ) {}
 
+  // แปลง row เป็น object สำหรับคืนค่าให้ controller
   private toObj = (r: any): RepairRequest => {
     const machine = r.machine
-      ? {
-          serialNo: r.machine.serial_no,
-          name: r.machine.name,
-          description: r.machine.description ?? null,
-        }
+      ? { serialNo: r.machine.serial_no, name: r.machine.name, description: r.machine.description ?? null }
       : undefined;
     return {
       repairRequestId: r.repair_request_id,
@@ -57,257 +49,136 @@ export class RequestService {
     };
   };
 
+private toMachineReqObj = (r: any): MachineRequest => {
+  return {
+    serialNo: r.serial_no,
+    description: r.description ?? null,
+    expectedDate:
+      r.expected_date instanceof Date
+        ? r.expected_date.toISOString().split('T')[0]
+        : String(r.expected_date),
+  };
+};
+
+
   private formatDate(d: Date) {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
-}
+  }
 
-async createMany(dto: CreateMaintenanceRequestsDto): Promise<CreateMaintenanceRequestsResponseDto> {
-  const inserted: RRRow[] = [];
+  // สร้างคำขอหลายรายการในรอบเดียว
+  async createMany(dto: CreateMaintenanceRequestsDto): Promise<CreateMaintenanceRequestsResponseDto> {
+    const inserted: RRRow[] = [];
 
-  await withTx(this.db, async (conn) => {
-    for (const r of dto.requests) {
-      // validate ว่ามีเครื่องจริง
-      const [m] = await queryRowsTx<{ serial_no: string }>(
-        conn,
-        `SELECT serial_no FROM machine WHERE serial_no = ? LIMIT 1`,
-        [String(r.serialNo)],
-      );
-      if (!m) throw new NotFoundException(`Machine not found: ${r.serialNo}`);
+    await withTx(this.db, async (conn) => {
+      for (const r of dto.requests) {
+        const serials: string[] = Array.isArray((r as any).serialNos)
+          ? (r as any).serialNos.map(String)
+          : [String((r as any).serialNo)].filter(Boolean);
 
-      const deadlineDate = new Date(r.deadline);
-      if (Number.isNaN(+deadlineDate)) {
-        throw new BadRequestException(`Invalid deadline: ${r.deadline}`);
+        const deadlineDate = new Date(r.deadline);
+        if (Number.isNaN(+deadlineDate)) throw new BadRequestException(`Invalid deadline: ${r.deadline}`);
+        const deadlineStr = this.formatDate(deadlineDate);
+
+        // สร้างคำขอ
+        const rrRes = await this.repo.insertRepairRequestTx(conn, {
+          requestedBy: String(r.requestedBy),
+          requestTo: String(r.requestTo),
+        });
+        const rrId = rrRes.insertId;
+
+        // ใส่รายการเครื่อง
+        for (const sn of serials) {
+          await this.repo.insertMachineReqTx(conn, {
+            serialNo: sn,
+            rrId,
+            description: String(r.description ?? ''),
+            expectedDate: deadlineStr,
+          });
+        }
+
+        // ตั้งสถานะเครื่องทั้งหมดเป็น REPAIRING
+        await this.repo.updateMachinesStatusByRequestTx(conn, rrId, MachineRepairStatus.REPAIRING);
+
+        // คืนค่าที่สร้าง (อ่านจากหัวคำขอ)
+        const row = await this.repo.findByIdTx(conn, rrId);
+        if (row) inserted.push(row);
       }
-      const deadlineStr = this.formatDate(deadlineDate);
+    });
 
-      const res = await execTx(
-        conn,
-        `INSERT INTO Repair_Request
-           (request_date, requested_by, request_to, status, serial_no, description, deadline)
-         VALUES (CURDATE(), ?, ?, 'PENDING', ?, ?, ?)`,
-        [String(r.requestedBy), String(r.requestTo), String(r.serialNo), String(r.description), deadlineStr],
-      );
+    return { items: inserted.map((rr) => this.toObj(rr)) };
+  }
 
-      // INSERT Machine_Req_List
-      await execTx(
-        conn,
-        `INSERT INTO Machine_Req_List (serial_no, repair_request_id, description, expected_date)
-         VALUES (?, ?, ?, ?)`,
-        [String(r.serialNo), res.insertId, String(r.description), deadlineStr],
-      );
-
-      // เปลี่ยนสถานะเครื่องจักรเป็น Repairing
-      await execTx(
-        conn,
-        `UPDATE machine m
-           JOIN Machine_Req_List l ON l.serial_no = m.serial_no
-         SET m.repair_status = ?
-         WHERE l.repair_request_id = ?`,
-        [MachineRepairStatus.REPAIRING, res.insertId],
-      );
-
-      // คืนค่า
-      const [row] = await queryRowsTx<RRRow>(
-        conn,
-        `SELECT repair_request_id, description, requested_by, request_to, deadline, status, serial_no
-         FROM Repair_Request
-         WHERE repair_request_id = ?`,
-        [res.insertId],
-      );
-      inserted.push(row);
-    }
-  });
-
-  return { items: inserted.map((rr) => this.toObj(rr)) };
-}
-
+  // list คำขอพร้อม filter
   async list(params?: { status?: string; machineId?: string; requestedBy?: string }): Promise<RepairRequest[]> {
-    const where: string[] = [];
-    const p: any[] = [];
-    if (params?.status) {
-      where.push('rr.status = ?');
-      p.push(params.status);
-    }
-    if (params?.requestedBy !== undefined) {
-      where.push('rr.requested_by = ?');
-      p.push(params.requestedBy);
-    }
-    if (params?.machineId) {
-      where.push('rr.serial_no = ?');
-      p.push(params.machineId);
-    }
-    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-
-    const rows = await this.db.queryRows<
-      RRRow & { m_serial_no?: string; m_name?: string; m_desc?: string | null }
-    >(
-      `SELECT
-         rr.repair_request_id,
-         rr.request_date,
-         rr.requested_by,
-         rr.request_to,
-         rr.status,
-         rr.serial_no,
-         m.serial_no AS m_serial_no,
-         m.name      AS m_name,
-         m.description AS m_desc
-       FROM Repair_Request rr
-       LEFT JOIN machine m ON m.serial_no = rr.serial_no
-       ${whereSql}
-       ORDER BY rr.repair_request_id DESC`,
-      p,
-    );
-
-    return rows.map((r) =>
-      this.toObj({
-        ...r,
-        machine: r.m_serial_no
-          ? { serial_no: r.m_serial_no, name: r.m_name!, description: r.m_desc ?? null }
-          : undefined,
-      }),
-    );
+    const rows = await this.repo.list({ status: params?.status, requestedBy: params?.requestedBy });
+    return rows.map(r => this.toObj(r));
   }
 
+  // รับคำขอเข้าระบบ (เปลี่ยน PENDING/REWORK เป็น ACCEPTED)
   async acceptRequest(repairRequestId: number): Promise<RepairRequest> {
-    const rows = await this.db.queryRows<RRRow>(
-      `SELECT repair_request_id, request_date, requested_by, request_to, status
-       FROM Repair_Request WHERE repair_request_id = ? LIMIT 1`,
-      [repairRequestId],
-    );
-    const req = rows[0];
+    const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
-    if (req.status !== RequestStatus.PENDING && req.status !== RequestStatus.REWORK) throw new BadRequestException('Only pending requests can be accepted');
-
-    await this.db.exec(
-      `UPDATE Repair_Request SET status = 'ACCEPTED' WHERE repair_request_id = ?`,
-      [repairRequestId],
-    );
-
-    const [updated] = await this.db.queryRows<RRRow>(
-      `SELECT repair_request_id, request_date, requested_by, request_to, status
-       FROM Repair_Request WHERE repair_request_id = ?`,
-      [repairRequestId],
-    );
-
-    return this.toObj(updated);
+    if (req.status !== RequestStatus.PENDING && req.status !== RequestStatus.REWORK) {
+      throw new BadRequestException('Only pending requests can be accepted');
+    }
+    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.ACCEPT);
+    const updated = await this.repo.findById(repairRequestId);
+    return this.toObj(updated!);
   }
 
+  // ปิดงานคำขอ (เช็คให้งานย่อยครบถ้วนก่อน)
   async completeRequest(repairRequestId: number): Promise<RepairRequest> {
-    // เช็คว่ามี Repair_Request นี้จริงไหม
-    const reqRows = await this.db.queryRows<RRRow>(
-      `SELECT repair_request_id, description, requested_by, request_to, deadline, status, serial_no
-       FROM Repair_Request
-       WHERE repair_request_id = ? LIMIT 1`,
-      [repairRequestId],
-    );
-    const req = reqRows[0];
+    const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
 
-    // ตรวจว่ามีงานย่อยไหม และทุกงานต้อง COMPLETE
-    const [agg] = await this.db.queryRows<{ total: number; pending: number }>(
-      `SELECT COUNT(*) AS total,
-              SUM(task_status <> 'COMPLETE') AS pending
-       FROM Repair_Task
-       WHERE repair_request_id = ?`,
-      [repairRequestId],
-    );
+    const agg = await this.repo.getTaskAggregate(repairRequestId);
+    if (!agg || agg.total === 0) throw new BadRequestException('This request has no tasks to complete');
+    if (agg.pending > 0) throw new BadRequestException('All subtasks must be COMPLETE before finishing the request');
 
-    if (!agg || agg.total === 0) {
-      throw new BadRequestException('This request has no tasks to complete');
-    }
-    if (agg.pending > 0) {
-      throw new BadRequestException('All subtasks must be COMPLETE before finishing the request');
-    }
-
-    // อัปเดตสถานะของ Repair_Request เป็น COMPLETED
-    await this.db.exec(
-      `UPDATE Repair_Request
-         SET status = ?
-       WHERE repair_request_id = ?`,
-      [RequestStatus.DONE,repairRequestId],
-    );
-
-    // ดึงค่าล่าสุดส่งกลับ
-    const [updated] = await this.db.queryRows<RRRow>(
-      `SELECT repair_request_id, description, requested_by, request_to, deadline, status, serial_no
-       FROM Repair_Request
-       WHERE repair_request_id = ?`,
-      [repairRequestId],
-    );
-
-    return this.toObj(updated);
+    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.DONE);
+    const updated = await this.repo.findById(repairRequestId);
+    return this.toObj(updated!);
   }
 
+  // ลูกค้าตรวจรับงานแล้ว ปิดคำขอ และคืนสถานะเครื่องเป็น AVAILABLE
   async acceptResult(repairRequestId: number): Promise<RepairRequest> {
     return withTx(this.db, async (conn) => {
-      // ตรวจว่ามีคำขอจริง
-      const [req] = await queryRowsTx<RRRow>(
-        conn,
-        `SELECT repair_request_id, description, requested_by, request_to, deadline, status, serial_no
-        FROM Repair_Request
-        WHERE repair_request_id = ? LIMIT 1`,
-        [repairRequestId],
-      );
+      const req = await this.repo.findByIdTx(conn, repairRequestId);
       if (!req) throw new NotFoundException('Repair request not found');
 
-      // อัปเดตสถานะคำขอเป็น close
-      await execTx(
-        conn,
-        `UPDATE Repair_Request
-          SET status = ?
-        WHERE repair_request_id = ?`,
-        [RequestStatus.CLOSE, repairRequestId],
-      );
+      await this.repo.updateRequestStatusTx(conn, repairRequestId, RequestStatus.CLOSE);
+      await this.repo.updateMachinesStatusByRequestTx(conn, repairRequestId, MachineRepairStatus.AVAILABLE);
 
-      // เปลี่ยนสถานะ machine เป็น available
-      await execTx(
-        conn,
-        `UPDATE machine m
-          JOIN Machine_Req_List l ON l.serial_no = m.serial_no
-        SET m.repair_status = ?
-        WHERE l.repair_request_id = ?`,
-        [MachineRepairStatus.AVAILABLE, repairRequestId],
-      );
-
-      // คืนค่า
-      const [updated] = await queryRowsTx<RRRow>(
-        conn,
-        `SELECT repair_request_id, description, requested_by, request_to, deadline, status, serial_no
-        FROM Repair_Request
-        WHERE repair_request_id = ?`,
-        [repairRequestId],
-      );
-      return this.toObj(updated);
+      const updated = await this.repo.findByIdTx(conn, repairRequestId);
+      return this.toObj(updated!);
     });
   }
 
-  async reworkRequest(repairRequestId: number): Promise<RepairRequest> {
-    const rows = await this.db.queryRows<RRRow>(
-      `SELECT repair_request_id, description, requested_by, request_to, deadline, status, serial_no
-      FROM Repair_Request
-      WHERE repair_request_id = ? LIMIT 1`,
-      [repairRequestId],
-    );
-    const req = rows[0];
+  // ส่งแก้งาน (ตั้งสถานะ REWORK)
+  async rejectResult(repairRequestId: number): Promise<RepairRequest> {
+    const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
 
-    await this.db.exec(
-      `UPDATE Repair_Request
-        SET status = ?
-      WHERE repair_request_id = ?`,
-      [RequestStatus.REWORK, repairRequestId],
-    );
-
-    const [updated] = await this.db.queryRows<RRRow>(
-      `SELECT repair_request_id, description, requested_by, request_to, deadline, status, serial_no
-      FROM Repair_Request
-      WHERE repair_request_id = ?`,
-      [repairRequestId],
-    );
-    return this.toObj(updated);
+    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.REWORK);
+    const updated = await this.repo.findById(repairRequestId);
+    return this.toObj(updated!);
   }
+
+async getMachineReqByReqId(repairRequestId: number) {
+  // ตรวจสอบว่ามีคำขอจริงไหม
+  const req = await this.repo.findById(repairRequestId);
+  if (!req) throw new NotFoundException('Repair request not found');
+
+  const rows = await this.repo.findMachineReqByReqId(repairRequestId);
+
+  // ถ้าไม่มีรายการเครื่อง
+  if (!rows || rows.length === 0)
+    throw new NotFoundException('No machine requests found for this request');
+
+  return rows.map(this.toMachineReqObj);
+}
 
 }

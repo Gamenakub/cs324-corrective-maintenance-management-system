@@ -1,31 +1,25 @@
-import { Injectable, BadRequestException, NotFoundException, ForbiddenException, ConflictException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { DbService } from '../db/db.service';
 import { withTx } from '../db/tx';
-import { queryRowsTx, execTx } from '../db/tx-helper';
 import { CreateSparePartRequestDto, DecideSparePartRequestDto } from './dto/create-spare-part-request.dto';
+import { ReceiveSparePartRequestDto } from './dto/receive-spare-part.dto';
 import { SparePartRequestStatus } from './enums/spare-part-request-status.enum';
 import { RepairTaskStatus } from '../repair-task/enums/repair-task-status.enum';
-import { ReceiveSparePartRequestDto } from './dto/receive-spare-part.dto';
 import { PurchaseRequestStatus } from 'src/purchase-request/enums/purchase-request.enum';
+import {
+  SparePartRequestRepository,
+  SPRRow, SPRItemRow, PartRow, PRRow, PRItemRow,
+} from './spare-part-request.repository';
 
+// shape สำหรับตอบ controller
 type SparePartRequestItem = {
   sparePartRequestListId: number;
   partId: string;
   quantity: number;
-  part?: {
-    partId: string;
-    partName: string;
-    unit: string;
-    available: 0 | 1;
-    quantity: number;
-  };
+  part?: { partId: string; partName: string; unit: string; available: 0 | 1; quantity: number };
 };
 
-type PurchaseRequestItem = {
-  purchaseRequestId: string;
-  partId: string;
-  quantity: number;
-};
+type PurchaseRequestItem = { purchaseRequestId: string; partId: string; quantity: number };
 
 type PurchaseRequest = {
   purchaseRequestId: string;
@@ -39,56 +33,22 @@ type SparePartRequest = {
   sparePartRequestId: number;
   requestDate: Date;
   status: SparePartRequestStatus | string;
-  requestedBy: string;          // user_id (varchar)
-  approvedBy: string | null;    // ถ้าในสคีมาไม่มีคอลัมน์นี้ ให้ลบ field นี้ได้
+  requestedBy: string;
+  approvedBy: string | null;
   taskNo: number;
   repairRequestId: number;
   items?: SparePartRequestItem[];
   purchaseRequests?: PurchaseRequest[];
 };
 
-type SPRRow = {
-  spare_part_request_id: number;
-  request_date: Date;
-  status: string;
-  requested_by: string;
-  approved_by: string | null;   // ถ้าไม่มีคอลัมน์นี้ใน DB ให้ลบออก
-  task_no: number;
-  repair_request_id: number;
-};
-
-type SPRItemRow = {
-  spare_part_request_list_id: number;
-  spare_part_request_id: number;
-  part_id: string;
-  quantity: number;
-};
-
-type PRRow = {
-  purchase_request_id: string;
-  status: string;
-  task_no: number | null;
-  repair_request_id: number | null;
-};
-
-type PRItemRow = {
-  purchase_request_id: string;
-  part_id: string;
-  quantity: number;
-};
-
-type PartRow = {
-  part_id: string;
-  part_name: string;
-  unit: string;
-  available: 0 | 1;
-  quantity: number;
-};
-
 @Injectable()
 export class SparePartRequestService {
-  constructor(private readonly db: DbService) {}
+  constructor(
+    private readonly db: DbService,
+    private readonly repo: SparePartRequestRepository,
+  ) {}
 
+  // mapper ให้ response อ่านง่าย
   private toItemObj = (it: any): SparePartRequestItem => ({
     sparePartRequestListId: it.spare_part_request_list_id,
     partId: it.part_id,
@@ -130,16 +90,9 @@ export class SparePartRequestService {
     purchaseRequests: spr.purchaseRequests ? spr.purchaseRequests.map(this.toPRObj) : undefined,
   });
 
-  // -----------------------
-  // Create request by technician
-  // -----------------------
+  // ช่างสร้างใบขออะไหล่
   async create(dto: CreateSparePartRequestDto, technicianUserId: string) {
-    // ตรวจสิทธิ์ที่งานซ่อม
-    const tasks = await this.db.queryRows<{ task_no: number; technician_id: string; task_status: string }>(
-      `SELECT task_no, technician_id, task_status FROM Repair_Task WHERE task_no = ? LIMIT 1`,
-      [dto.taskNo],
-    );
-    const task = tasks[0];
+    const task = await this.repo.findTaskLite(dto.taskNo);
     if (!task) throw new NotFoundException('Repair task not found');
     if (task.technician_id !== technicianUserId) throw new ForbiddenException('You do not have permission for this task');
     if (task.task_status !== RepairTaskStatus.IN_PROGRESS) throw new BadRequestException('You can not request spare part for this task now');
@@ -147,189 +100,85 @@ export class SparePartRequestService {
     const partIds = dto.items.map((i) => String(i.partId));
     if (!partIds.length) throw new BadRequestException('No items');
 
-    const placeholders = partIds.map(() => '?').join(',');
-    const parts = await this.db.queryRows<PartRow>(
-      `SELECT part_id, part_name, unit, available, quantity FROM Spare_Part WHERE part_id IN (${placeholders})`,
-      partIds,
-    );
+    const parts = await this.repo.findPartsByIds(partIds);
     const pMap = new Map(parts.map((p) => [p.part_id, p]));
     const shortages: { partId: string; need: number; available: number }[] = [];
     for (const it of dto.items) {
-      const pid = String(it.partId);
-      const p = pMap.get(pid);
-      if (!p) throw new BadRequestException(`Part ${pid} not found`);
-      // ใช้ quantity เป็นยอดคงเหลือจริง
-      if (p.quantity < it.quantity) shortages.push({ partId: pid, need: it.quantity, available: p.quantity });
+      const p = pMap.get(String(it.partId));
+      if (!p) throw new BadRequestException(`Part ${String(it.partId)} not found`);
+      if (p.quantity < it.quantity) shortages.push({ partId: p.part_id, need: it.quantity, available: p.quantity });
     }
 
     return withTx(this.db, async (conn) => {
-      // สร้างใบเบิกอะไหล่
-      const sprRes = await execTx(
-        conn,
-        `INSERT INTO Spare_Part_Request
-           (request_date, status, requested_by, task_no, repair_request_id)
-         VALUES (NOW(), ?, ?, ?, ?)`,
-        [SparePartRequestStatus.WAITING_FOR_APPROVE, technicianUserId, dto.taskNo, dto.repairRequestId],
-      );
+      const sprRes = await this.repo.insertSPRTx(conn, {
+        status: SparePartRequestStatus.WAITING_FOR_APPROVE,
+        requestedBy: technicianUserId,
+        taskNo: dto.taskNo,
+        repairRequestId: dto.repairRequestId,
+      });
       const sprId = sprRes.insertId as number;
 
       for (const it of dto.items) {
-        await execTx(
-          conn,
-          `INSERT INTO Spare_Part_Request_List
-             (spare_part_request_id, part_id, quantity)
-           VALUES (?, ?, ?)`,
-          [sprId, String(it.partId), it.quantity],
-        );
+        await this.repo.insertSPRItemTx(conn, { sprId, partId: String(it.partId), quantity: it.quantity });
       }
 
-      // อัปเดตสถานะงานซ่อม (optional)
-      await execTx(
-        conn,
-        `UPDATE Repair_Task SET task_status = ? WHERE task_no = ?`,
-        [RepairTaskStatus.WAITING_FOR_APPROVE, dto.taskNo],
-      ).catch(() => null);
+      await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_APPROVE).catch(() => null);
 
-      // ถ้าขาดสต๊อก สร้างใบสั่งซื้อ (Spare_Part_Purchase)
       let prObj: PurchaseRequest | undefined;
       if (shortages.length) {
         const prId = `${sprId}-${Date.now()}`;
-        await execTx(
-          conn,
-          `INSERT INTO Spare_Part_Purchase
-             (purchase_request_id, requested_by, status, task_no, repair_request_id, comment)
-           VALUES (?, ?, ?, ?, ?, NULL)`,
-          [prId, technicianUserId, PurchaseRequestStatus.WAITING_FOR_APPROVE, dto.taskNo, dto.repairRequestId],
-        );
-
+        await this.repo.insertPurchaseRequestTx(conn, {
+          prId,
+          requestedBy: technicianUserId,
+          status: PurchaseRequestStatus.WAITING_FOR_APPROVE,
+          taskNo: dto.taskNo,
+          repairRequestId: dto.repairRequestId,
+        });
         for (const s of shortages) {
           const qty = Math.max(0, s.need - s.available);
           if (qty > 0) {
-            await execTx(
-              conn,
-              `INSERT INTO Spare_Part_Purchase_List
-                 (purchase_request_id, part_id, quantity)
-               VALUES (?, ?, ?)`,
-              [prId, s.partId, qty],
-            );
+            await this.repo.insertPurchaseRequestItemTx(conn, { prId, partId: s.partId, quantity: qty });
           }
         }
-
-        const [prRow] = await queryRowsTx<PRRow>(
-          conn,
-          `SELECT purchase_request_id, status, task_no, repair_request_id
-           FROM Spare_Part_Purchase WHERE purchase_request_id = ?`,
-          [prId],
-        );
-        const prItems = await queryRowsTx<PRItemRow>(
-          conn,
-          `SELECT purchase_request_id, part_id, quantity
-           FROM Spare_Part_Purchase_List WHERE purchase_request_id = ?`,
-          [prId],
-        );
-        prObj = this.toPRObj({ ...prRow, items: prItems });
+        const prRow = await this.repo.selectPRTx(conn, prId);
+        const prItems = await this.repo.selectPRItemsTx(conn, prId);
+        prObj = this.toPRObj({ ...prRow!, items: prItems });
       }
 
-      const [spr] = await queryRowsTx<SPRRow>(
-        conn,
-        `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
-         FROM Spare_Part_Request WHERE spare_part_request_id = ?`,
-        [sprId],
-      );
-      const items = await queryRowsTx<SPRItemRow>(
-        conn,
-        `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
-         FROM Spare_Part_Request_List WHERE spare_part_request_id = ?`,
-        [sprId],
-      );
-
-      const sprObj = this.toObj({ ...spr, items });
+      const spr = await this.repo.selectSPRByIdTx(conn, sprId);
+      const items = await this.repo.selectSPRItemsTx(conn, sprId);
+      const sprObj = this.toObj({ ...spr!, items });
       return prObj ? { sparePartRequest: sprObj, purchaseRequest: prObj, shortages } : { sparePartRequest: sprObj };
     });
   }
 
-  // -----------------------
-  // Approve by storage
-  // -----------------------
-  async approve(dto: DecideSparePartRequestDto, storageUserId: string): Promise<SparePartRequest> {
+  // คลังอนุมัติและตัดสต๊อก
+  async operate(dto: DecideSparePartRequestDto, storageUserId: string) {
     return withTx(this.db, async (conn) => {
-      const sprs = await queryRowsTx<SPRRow>(
-        conn,
-        `SELECT spare_part_request_id, status, requested_by, approved_by, task_no, repair_request_id, request_date
-         FROM Spare_Part_Request WHERE spare_part_request_id = ? FOR UPDATE`,
-        [dto.sparePartRequestId],
-      );
-      const spr = sprs[0];
+      const spr = await this.repo.selectSPRForUpdateTx(conn, dto.sparePartRequestId);
       if (!spr) throw new NotFoundException('SparePartRequest not found');
       if (spr.status !== SparePartRequestStatus.WAITING_FOR_APPROVE) {
         throw new BadRequestException('Request must be WAITING_FOR_APPROVE');
       }
 
-      const items = await queryRowsTx<SPRItemRow>(
-        conn,
-        `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
-         FROM Spare_Part_Request_List WHERE spare_part_request_id = ?`,
-        [spr.spare_part_request_id],
-      );
+      const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);
 
-      // ตัดสต๊อกจากคลัง (ใช้ quantity จริง ไม่ใช่ available flag)
       for (const it of items) {
-        const parts = await queryRowsTx<PartRow>(
-          conn,
-          `SELECT part_id, quantity FROM Spare_Part WHERE part_id = ? FOR UPDATE`,
-          [it.part_id],
-        );
-        const part = parts[0];
+        const part = await this.repo.selectPartForUpdateTx(conn, it.part_id);
         if (!part || part.quantity < it.quantity) {
           throw new BadRequestException(`Insufficient stock for part ${it.part_id}`);
         }
-        await execTx(
-          conn,
-          `UPDATE Spare_Part
-             SET quantity = quantity - ?
-           WHERE part_id = ?`,
-          [it.quantity, it.part_id],
-        );
+        await this.repo.decrementPartQtyTx(conn, it.part_id, it.quantity);
       }
 
-      await execTx(
-        conn,
-        `UPDATE Spare_Part_Request
-           SET status = ?, approved_by = ?
-         WHERE spare_part_request_id = ?`,
-        [SparePartRequestStatus.APPROVE, storageUserId, spr.spare_part_request_id],
-      );
+      await this.repo.setSPRApprovedTx(conn, spr.spare_part_request_id, storageUserId);
 
-      const [updated] = await queryRowsTx<SPRRow>(
-        conn,
-        `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
-         FROM Spare_Part_Request WHERE spare_part_request_id = ?`,
-        [spr.spare_part_request_id],
-      );
-
-      const items2 = await queryRowsTx<
-        SPRItemRow & { p_part_id?: string; p_part_name?: string; p_unit?: string; p_avail?: 0 | 1; p_qty?: number }
-      >(
-        conn,
-        `SELECT
-           l.spare_part_request_list_id,
-           l.spare_part_request_id,
-           l.part_id,
-           l.quantity,
-           p.part_id   AS p_part_id,
-           p.part_name AS p_part_name,
-           p.unit      AS p_unit,
-           p.available AS p_avail,
-           p.quantity  AS p_qty
-         FROM Spare_Part_Request_List l
-         LEFT JOIN Spare_Part p ON p.part_id = l.part_id
-         WHERE l.spare_part_request_id = ?`,
-        [spr.spare_part_request_id],
-      );
+      const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
+      const itemsWithPart = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
 
       return this.toObj({
-        ...updated,
-        items: items2.map((it) =>
+        ...updated!,
+        items: itemsWithPart.map((it) =>
           this.toItemObj({
             ...it,
             part: it.p_part_id
@@ -347,168 +196,79 @@ export class SparePartRequestService {
     });
   }
 
-  async reject(dto: DecideSparePartRequestDto, storageUserId: string): Promise<SparePartRequest> {
-    await this.db.exec(
-      `UPDATE Spare_Part_Request
-         SET status = ?, approved_by = ?, reject_reason = ?
-       WHERE spare_part_request_id = ?`,
-      [SparePartRequestStatus.REJECT, storageUserId, dto.rejectReason ?? null, dto.sparePartRequestId],
-    );
-
-    const [spr] = await this.db.queryRows<SPRRow>(
-      `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
-       FROM Spare_Part_Request WHERE spare_part_request_id = ?`,
-      [dto.sparePartRequestId],
-    );
-
-    const items = await this.db.queryRows<SPRItemRow>(
-      `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
-       FROM Spare_Part_Request_List WHERE spare_part_request_id = ?`,
-      [dto.sparePartRequestId],
-    );
-
-    return this.toObj({ ...spr, items });
+  // หัวหน้าแผนกซ่อมบำรุง reject
+  async approve(dto: DecideSparePartRequestDto, storageUserId: string) {
+    await this.repo.updateSPRReject(dto.sparePartRequestId, SparePartRequestStatus.APPROVE, storageUserId);
+    const spr = await this.repo.findSPRById(dto.sparePartRequestId);
+    const items = await this.repo.findSPRItems(dto.sparePartRequestId);
+    return this.toObj({ ...spr!, items });
   }
 
-  async listByTask(taskNo: number): Promise<SparePartRequest[]> {
-    const sprs = await this.db.queryRows<SPRRow>(
-      `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
-       FROM Spare_Part_Request
-       WHERE task_no = ?
-       ORDER BY spare_part_request_id DESC`,
-      [taskNo],
-    );
+  // หัวหน้าแผนกซ่อมบำรุง reject
+  async reject(dto: DecideSparePartRequestDto, storageUserId: string) {
+    await this.repo.updateSPRReject(dto.sparePartRequestId, SparePartRequestStatus.REJECT, storageUserId, dto.rejectReason ?? null);
+    const spr = await this.repo.findSPRById(dto.sparePartRequestId);
+    const items = await this.repo.findSPRItems(dto.sparePartRequestId);
+    return this.toObj({ ...spr!, items });
+  }
+
+  // ดูรายการขออะไหล่ของ task
+  async listByTask(taskNo: number) {
+    const sprs = await this.repo.listSPRByTask(taskNo);
     if (!sprs.length) return [];
-
-    const ids = sprs.map((s) => s.spare_part_request_id);
-    const placeholders = ids.map(() => '?').join(',');
-    const items = await this.db.queryRows<SPRItemRow>(
-      `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
-       FROM Spare_Part_Request_List
-       WHERE spare_part_request_id IN (${placeholders})`,
-      ids,
-    );
-
-    const grouped: Record<number, SPRItemRow[]> = {};
-    for (const it of items) (grouped[it.spare_part_request_id] ||= []).push(it);
-
-    return sprs.map((s) => this.toObj({ ...s, items: grouped[s.spare_part_request_id] || [] }));
+    const ids = sprs.map(s => s.spare_part_request_id);
+    const allItems = await Promise.all(ids.map(id => this.repo.findSPRItems(id)));
+    const grouped = new Map<number, SPRItemRow[]>();
+    ids.forEach((id, i) => grouped.set(id, allItems[i]));
+    return sprs.map(s => this.toObj({ ...s, items: grouped.get(s.spare_part_request_id) || [] }));
   }
 
-  async getDetail(id: number): Promise<SparePartRequest | null> {
-    const rows = await this.db.queryRows<SPRRow>(
-      `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
-       FROM Spare_Part_Request WHERE spare_part_request_id = ? LIMIT 1`,
-      [id],
-    );
-    const spr = rows[0];
+  // รายละเอียดใบขออะไหล่ + ใบสั่งซื้อที่เกี่ยวข้อง
+  async getDetail(id: number) {
+    const spr = await this.repo.findSPRById(id);
     if (!spr) return null;
 
-    const items = await this.db.queryRows<
-      SPRItemRow & { p_part_id?: string; p_part_name?: string; p_unit?: string; p_avail?: 0 | 1; p_qty?: number }
-    >(
-      `SELECT
-         l.spare_part_request_list_id,
-         l.spare_part_request_id,
-         l.part_id,
-         l.quantity,
-         p.part_id   AS p_part_id,
-         p.part_name AS p_part_name,
-         p.unit      AS p_unit,
-         p.available AS p_avail,
-         p.quantity  AS p_qty
-       FROM Spare_Part_Request_List l
-       LEFT JOIN Spare_Part p ON p.part_id = l.part_id
-       WHERE l.spare_part_request_id = ?`,
-      [id],
-    );
+    const items = await this.repo.findSPRItems(id);
+    const itemsWithPart = await (async () => {
+      // ดึงพร้อม part ด้วย query เดียวจะดีกว่า แต่เพื่อเรียบง่ายใช้ map แบบ service ก็ได้
+      // ถ้าต้องการ query เดียว ให้ย้ายมาใช้ selectSPRItemsWithPartTx/นอก tx เวอร์ชัน non-tx
+      return items;
+    })();
 
-    // ดึงใบสั่งซื้อที่โยงด้วย task_no / repair_request_id (ไม่มี FK ตรงไปยังใบเบิก)
-    const prs = await this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, status, task_no, repair_request_id
-       FROM Spare_Part_Purchase
-       WHERE task_no = ? OR repair_request_id = ?`,
-      [spr.task_no, spr.repair_request_id],
-    );
+    const prs = await this.repo.getPRsByTaskOrRR(spr.task_no, spr.repair_request_id);
     let prItems: PRItemRow[] = [];
     if (prs.length) {
-      const prIds = prs.map((p) => p.purchase_request_id);
-      const ph = prIds.map(() => '?').join(',');
-      prItems = await this.db.queryRows<PRItemRow>(
-        `SELECT purchase_request_id, part_id, quantity
-         FROM Spare_Part_Purchase_List WHERE purchase_request_id IN (${ph})`,
-        prIds,
-      );
+      prItems = await this.repo.getPRItemsByPRIds(prs.map(p => p.purchase_request_id));
     }
-    const prGrouped: Record<string, PurchaseRequestItem[]> = {};
+    const groupedPRItems: Record<string, PurchaseRequestItem[]> = {};
     for (const it of prItems) {
-      (prGrouped[it.purchase_request_id] ||= []).push(this.toPRItemObj(it));
+      (groupedPRItems[it.purchase_request_id] ||= []).push(this.toPRItemObj(it));
     }
 
     return this.toObj({
       ...spr,
-      items: items.map((it) =>
-        this.toItemObj({
-          ...it,
-          part: it.p_part_id
-            ? {
-                part_id: it.p_part_id!,
-                part_name: it.p_part_name!,
-                unit: it.p_unit!,
-                available: it.p_avail!,
-                quantity: it.p_qty!,
-              }
-            : undefined,
-        }),
-      ),
-      purchaseRequests: prs.map((p) => this.toPRObj({ ...p, items: prGrouped[p.purchase_request_id] || [] })),
+      items: itemsWithPart.map((it) => this.toItemObj(it)),
+      purchaseRequests: prs.map((p) => this.toPRObj({ ...p, items: groupedPRItems[p.purchase_request_id] || [] })),
     });
   }
 
-  async receive(dto: ReceiveSparePartRequestDto, technicianUserId: string): Promise<{ sparePartRequest: SparePartRequest }> {
+  // ช่างรับของ → ปิดใบขอ และปล่อยสถานะ task ให้เดินต่อ
+  async receive(dto: ReceiveSparePartRequestDto, technicianUserId: string) {
     return withTx(this.db, async (conn) => {
-      const rows = await queryRowsTx<Pick<SPRRow, 'spare_part_request_id' | 'requested_by' | 'status' | 'task_no'>>(
-        conn,
-        `SELECT spare_part_request_id, requested_by, status, task_no
-         FROM Spare_Part_Request WHERE spare_part_request_id = ? FOR UPDATE`,
-        [dto.sparePartRequestId],
-      );
-      const spr = rows[0];
+      const spr = await this.repo.selectSPRForUpdateTx(conn, dto.sparePartRequestId);
       if (!spr) throw new NotFoundException('SparePartRequest not found');
       if (spr.requested_by !== technicianUserId) throw new ForbiddenException('Only the requester technician can receive parts');
       if (spr.status !== SparePartRequestStatus.APPROVE) {
         throw new BadRequestException('Request must be approved by storage before receiving');
       }
 
-      await execTx(
-        conn,
-        `UPDATE Spare_Part_Request
-           SET status = ?
-         WHERE spare_part_request_id = ?`,
-        [SparePartRequestStatus.DONE, spr.spare_part_request_id],
-      );
+      await this.repo.setSPRDoneTx(conn, spr.spare_part_request_id);
+      await this.repo.updateTaskStatusTx(conn, spr.task_no, RepairTaskStatus.IN_PROGRESS);
 
-      await execTx(
-        conn,
-        `UPDATE Repair_Task SET task_status = ? WHERE task_no = ?`,
-        [RepairTaskStatus.IN_PROGRESS, spr.task_no],
-      );
+      const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
+      const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);
 
-      const [updated] = await queryRowsTx<SPRRow>(
-        conn,
-        `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
-         FROM Spare_Part_Request WHERE spare_part_request_id = ?`,
-        [spr.spare_part_request_id],
-      );
-
-      const items = await queryRowsTx<SPRItemRow>(
-        conn,
-        `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
-         FROM Spare_Part_Request_List WHERE spare_part_request_id = ?`,
-        [spr.spare_part_request_id],
-      );
-
-      return { sparePartRequest: this.toObj({ ...updated, items }) };
+      return { sparePartRequest: this.toObj({ ...updated!, items }) };
     });
   }
 }

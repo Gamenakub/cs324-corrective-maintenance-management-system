@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Post, Patch, Query, ParseIntPipe  } from '@nestjs/common';
 import { RequestService } from './request.service';
 import {
   CreateMaintenanceRequestsDto,
@@ -35,14 +35,26 @@ export class RequestController {
   }
 
   @Roles(Role.ProductionManager)
+  @Patch('accept-request')
+  async acceptRequest(@Query('repairRequestId') id: string) {
+    return this.service.acceptRequest(Number(id));
+  }
+
+  @Roles(Role.ProductionManager)
   @Patch('accept-result')
   async acceptResult(@Query('repairRequestId') id: string) {
     return this.service.acceptResult(Number(id));
   }
 
   @Roles(Role.ProductionManager)
-  @Patch('rework')
-  async rework(@Query('repairRequestId') id: string) {
-    return this.service.reworkRequest(Number(id));
+  @Patch('reject-result')
+  async rejectResult(@Query('repairRequestId') id: string) {
+    return this.service.rejectResult(Number(id));
+  }
+
+  @Roles(Role.MaintenanceManager)
+  @Get('machine-request')
+  async getMachineRequestsByRequestId(@Query('requestId', ParseIntPipe) requestId: number,) {
+    return this.service.getMachineReqByReqId(requestId);
   }
 }

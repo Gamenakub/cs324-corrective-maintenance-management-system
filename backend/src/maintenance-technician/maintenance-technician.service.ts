@@ -1,9 +1,10 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { DbService } from '../db/db.service';
+import { MaintenanceTechnicianRepository, UserRow } from './maintenance-technician.repository';
 import { CreateTechnicianDto } from './dto/create-technician.dto';
 import { UpdateTechnicianDto } from './dto/update-technician.dto';
 import * as bcrypt from 'bcrypt';
 
+// ฟีลด์ที่จะคืนค่ากลับไปให้ Controller
 type Technician = {
   userId: string;
   name: string;
@@ -12,19 +13,11 @@ type Technician = {
   status: 'active' | 'inactive';
 };
 
-type UserRow = {
-  user_id: string;
-  password: string;
-  name: string;
-  role: string;
-  sign_path: string | null;
-  status: 'active' | 'inactive';
-};
-
 @Injectable()
 export class MaintenanceTechnicianService {
-  constructor(private readonly db: DbService) {}
+  constructor(private readonly repo: MaintenanceTechnicianRepository) {}
 
+  // แปลงจาก row เป็น object
   private toObj(u: UserRow): Technician {
     return {
       userId: u.user_id,
@@ -35,70 +28,32 @@ export class MaintenanceTechnicianService {
     };
   }
 
-  async list(q?: string, page = 1, pageSize = 20): Promise<{
-    page: number; pageSize: number; total: number; items: Technician[];
-  }> {
-    const offset = (page - 1) * pageSize;
-
-    const whereParts: string[] = ['role = ?', 'status = ?'];
-    const params: any[] = ['MT', 'active'];
-
-    if (q) {
-      whereParts.push('(user_id LIKE ? OR name LIKE ?)');
-      const kw = `%${q}%`;
-      params.push(kw, kw);
-    }
-    const whereSql = `WHERE ${whereParts.join(' AND ')}`;
-
-    const items = await this.db.queryRows<UserRow>(
-      `SELECT user_id, password, name, role, sign_path, status
-       FROM User
-       ${whereSql}
-       ORDER BY user_id DESC
-       LIMIT ? OFFSET ?`,
-      [...params, pageSize, offset],
-    );
-
-    const [countRow] = await this.db.queryRows<{ cnt: number }>(
-      `SELECT COUNT(*) AS cnt
-       FROM User
-       ${whereSql}`,
-      params,
-    );
-
+  // list
+  async list(q?: string, page = 1, pageSize = 20) {
+    const items = await this.repo.findMany(q, page, pageSize);
+    const total = await this.repo.count(q);
     return {
       page,
       pageSize,
-      total: countRow?.cnt ?? 0,
+      total,
       items: items.map((r) => this.toObj(r)),
     };
   }
 
+  // ดึง technician ที่ active
   async get(userId: string): Promise<Technician> {
-    const rows = await this.db.queryRows<UserRow>(
-      `SELECT user_id, password, name, role, sign_path, status
-       FROM User
-       WHERE user_id = ? AND role = 'MT' AND status = 'active'
-       LIMIT 1`,
-      [userId],
-    );
-    const u = rows[0];
+    const u = await this.repo.findActiveById(userId);
     if (!u) throw new NotFoundException('Technician not found');
     return this.toObj(u);
   }
 
+  // สร้าง technician ใหม่
   async create(dto: CreateTechnicianDto): Promise<Technician> {
-    // dto ที่ “คล้าย/ตรงกับ DB” ที่ควรมี: userId, name, password, signaturePath?
     const hashed = await bcrypt.hash(dto.password, 10);
     try {
-      await this.db.exec(
-        `INSERT INTO User (user_id, password, name, role, sign_path, status)
-         VALUES (?, ?, ?, 'MT', ?, 'active')`,
-        [dto.userId, hashed, dto.name, dto.signaturePath ?? null],
-      );
+      await this.repo.insertMT(dto.userId, hashed, dto.name, dto.signaturePath ?? null);
       return this.get(dto.userId);
     } catch (e: any) {
-      // MariaDB duplicate key → ER_DUP_ENTRY
       if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
         throw new ConflictException('User ID already exists');
       }
@@ -106,70 +61,38 @@ export class MaintenanceTechnicianService {
     }
   }
 
+  // อัปเดตข้อมูลของ technician
   async update(userId: string, dto: UpdateTechnicianDto): Promise<Technician> {
-    const exists = await this.db.queryRows<Pick<UserRow, 'user_id' | 'role'>>(
-      `SELECT user_id, role FROM User WHERE user_id = ? LIMIT 1`,
-      [userId],
-    );
-    if (!exists[0] || exists[0].role !== 'MT') {
-      throw new NotFoundException('Technician not found');
-    }
+    const exists = await this.repo.existsMT(userId);
+    if (!exists) throw new NotFoundException('Technician not found');
 
-    const sets: string[] = [];
-    const params: any[] = [];
+    const updateFields: { name?: string; signaturePath?: string | null; password?: string; forceRoleMT?: boolean } = { forceRoleMT: true };
+    if (dto.name !== undefined) updateFields.name = dto.name;
+    if (dto.signaturePath !== undefined) updateFields.signaturePath = dto.signaturePath;
+    if (dto.password) updateFields.password = await bcrypt.hash(dto.password, 10);
 
-    if (dto.name !== undefined) {
-      sets.push('name = ?');
-      params.push(dto.name);
-    }
-    if (dto.signaturePath !== undefined) {
-      sets.push('sign_path = ?');
-      params.push(dto.signaturePath);
-    }
-    if (dto.password) {
-      const hashed = await bcrypt.hash(dto.password, 10);
-      sets.push('password = ?');
-      params.push(hashed);
-    }
-
-    sets.push('role = ?');
-    params.push('MT');
-
-    if (sets.length) {
-      try {
-        await this.db.exec(
-          `UPDATE User SET ${sets.join(', ')} WHERE user_id = ?`,
-          [...params, userId],
-        );
-      } catch (e: any) {
-        if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
-          throw new ConflictException('Duplicate key');
-        }
-        throw e;
+    try {
+      await this.repo.updateFieldsMT(userId, updateFields);
+    } catch (e: any) {
+      if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
+        throw new ConflictException('Duplicate key');
       }
+      throw e;
     }
-    return this.get(userId);
+
+    const row = await this.repo.findAnyById(userId);
+    if (!row) throw new NotFoundException('Technician not found');
+    return this.toObj(row);
   }
 
+  // ลบแบบ soft delete
   async remove(userId: string): Promise<Technician> {
-    const exists = await this.db.queryRows<Pick<UserRow, 'user_id' | 'role'>>(
-      `SELECT user_id, role FROM User WHERE user_id = ? LIMIT 1`,
-      [userId],
-    );
-    if (!exists[0] || exists[0].role !== 'MT') {
-      throw new NotFoundException('Technician not found');
-    }
+    const exists = await this.repo.existsMT(userId);
+    if (!exists) throw new NotFoundException('Technician not found');
 
-    await this.db.exec(
-      `UPDATE User SET status = 'inactive' WHERE user_id = ?`,
-      [userId],
-    );
-    // คืนค่าหลัง soft-delete (ยัง get ได้ถ้าเปลี่ยน get ให้ไม่กรอง active; ที่นี่คงเดิม)
-    // เพื่อความสอดคล้อง จะดึงข้อมูลแบบไม่กรอง active:
-    const [row] = await this.db.queryRows<UserRow>(
-      `SELECT user_id, password, name, role, sign_path, status FROM User WHERE user_id = ? LIMIT 1`,
-      [userId],
-    );
+    await this.repo.softDelete(userId);
+
+    const row = await this.repo.findAnyById(userId);
     if (!row) throw new NotFoundException('Technician not found');
     return this.toObj(row);
   }
