@@ -30,7 +30,7 @@ export class MachineRepository {
       `SELECT serial_no, machine_name, machine_type, description, machine_status, repair_status
        FROM Machine
        ${whereSql}
-       ORDER BY serial_no DESC
+       ORDER BY serial_no ASC
        LIMIT ? OFFSET ?`,
       [...params, pageSize, offset],
     );
@@ -85,7 +85,7 @@ export class MachineRepository {
   async insert(dto: CreateMachineDto) {
     return this.db.exec(
       `INSERT INTO Machine (serial_no, machine_name, machine_type, description, machine_status, repair_status)
-       VALUES (?, ?, ?, ?, COALESCE(?, 'active'), COALESCE(?, 'available for repair'))`,
+       VALUES (?, ?, ?, ?, COALESCE(?, 'active'), COALESCE(?, 'available'))`,
       [
         dto.serialNo,
         dto.machineName,

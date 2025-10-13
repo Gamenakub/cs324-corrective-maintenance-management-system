@@ -1,5 +1,5 @@
 'use client';
-import MaintenanceReport from "@/app/components/forms/maintenancereport";
+import MaintenanceReport from "@/app/components/papers/maintenancereport";
 
 export default function Page() {
   const dummyData = {

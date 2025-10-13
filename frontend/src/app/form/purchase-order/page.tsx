@@ -1,6 +1,6 @@
 'use client';
 import { useSearchParams } from "next/navigation";
-import PurchaseOrder from "@/app/components/forms/purchaseorder";
+import PurchaseOrder from "@/app/components/papers/purchaseorder";
 
 export default function PurchaseOrderPage() {
   const params = useSearchParams();

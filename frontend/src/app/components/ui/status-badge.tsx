@@ -6,30 +6,41 @@ import {
   sparePartRequestStatusMap,
   repairRequestStatusMap,
   repairTaskStatusMap,
-  machineStatusMap,
   userStatusMap,
+  machineStatusMap,
+  machineRepairStatusMap,
 } from "../../utils/status-map";
 
-type MapType = "purchase" | "request" | "repair" | "task" | "machine" | "technician";
+type MapType =
+  | "purchase"
+  | "request"
+  | "repair"
+  | "task"
+  | "machine"
+  | "machine_rep"
+  | "technician";
 
 const mapByType = {
   purchase: sparePartPurchaseStatusMap,
   request: sparePartRequestStatusMap,
   repair: repairRequestStatusMap,
   task: repairTaskStatusMap,
-  machine: machineStatusMap,
+  machine: machineStatusMap,          // ✅ FIXED
+  machine_rep: machineRepairStatusMap, // ✅ FIXED
   technician: userStatusMap,
 };
 
 interface StatusBadgeProps {
   type: MapType;
-  status: string; // ✅ now string instead of number
+  status: string;
 }
 
 export function StatusBadge({ type, status }: StatusBadgeProps) {
+  const normalizedStatus = status?.trim()?.toLowerCase() ?? "";
+
   const map = mapByType[type] as Record<string, { label: string; color: string }>;
   const statusData =
-    map[status] ?? { label: "Unknown", color: "bg-gray-300 text-gray-600" };
+    map[normalizedStatus] ?? { label: "Unknown", color: "bg-gray-300 text-gray-600" };
 
   return (
     <span

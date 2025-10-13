@@ -1,7 +1,7 @@
 
 'use client';
 import { useSearchParams } from "next/navigation";
-import RequisitionForm from "@/app/components/forms/requisitionform";
+import RequisitionForm from "@/app/components/papers/requisitionform";
 
 export default function RequisitionFormPage() {
   const params = useSearchParams();

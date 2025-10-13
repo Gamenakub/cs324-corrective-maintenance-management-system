@@ -19,6 +19,11 @@ export class RequestController {
     return this.service.createMany(dto);
   }
 
+  @Get(':id')
+  async getDetail(@Param('id') id: string) {
+    return this.service.getDetail(Number(id));
+  }
+
   @Get()
   async list(
     @Query('status') status?: string,
@@ -58,3 +63,7 @@ export class RequestController {
     return this.service.getMachineReqByReqId(requestId);
   }
 }
+function Param(arg0: string): (target: RequestController, propertyKey: "getDetail", parameterIndex: 0) => void {
+  throw new Error('Function not implemented.');
+}
+

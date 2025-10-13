@@ -71,16 +71,6 @@ export default function Sidebar() {
 
       {/* Bottom Options */}
       <div className="px-4 flex flex-col gap-4 pb-4">
-        <Link href="/profile" className="flex items-center gap-2 text-sm hover:text-blue-500">
-          <AccountCircleOutlined fontSize="small" />
-          โปรไฟล์
-        </Link>
-
-        <Link href="/settings" className="flex items-center gap-2 text-sm hover:text-blue-500">
-          <SettingsOutlined fontSize="small" />
-          ตั้งค่า
-        </Link>
-
         <button
           onClick={handleLogout}
           className="flex items-center gap-2 text-sm text-left hover:text-blue-500"
@@ -103,12 +93,14 @@ const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: str
     { label: 'รายการประเภทเครื่องจักร', icon: <Category fontSize="small" />, href: '/role-page/production-manager/machinetype-dashboard' },
     { label: 'เพิ่มประเภทเครื่องจักร', icon: <NoteAdd fontSize="small" />, href: '/role-page/production-manager/manage-machinetype' },
     { label: 'รายการคำขอซื้ออะไหล่', icon: <ShoppingCart fontSize="small" />, href: '/role-page/production-manager/part-purchase-dashboard' },
+    { label: 'รายงานการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/production-manager/report' },
   ],
   MT: [
     { label: 'รายการงานซ่อมบำรุง', icon: <HomeRepairService fontSize="small" />, href: '/role-page/maintenance-technician/task-dashboard' },
     { label: 'รายการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/maintenance-technician/request-dashboard' },
     { label: 'รายการคำขอเบิกอะไหล่', icon: <RequestQuote fontSize="small" />, href: '/role-page/maintenance-technician/part-request-dashboard' },
     { label: 'รายการคำขอซื้ออะไหล่', icon: <ShoppingBag fontSize="small" />, href: '/role-page/maintenance-technician/part-purchase-dashboard' },
+    { label: 'รายงานการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/maintenance-technician/report' },
   ],
   MM: [
     { label: 'รายการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/maintenance-manager/request-dashboard' },
@@ -116,11 +108,13 @@ const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: str
     { label: 'เพิ่มช่างซ่อมบำรุง', icon: <PersonAddAlt fontSize="small" />, href: '/role-page/maintenance-manager/manage-technician' },
     { label: 'รายการคำขอเบิกอะไหล่', icon: <RequestQuote fontSize="small" />, href: '/role-page/maintenance-manager/part-request-dashboard' },
     { label: 'รายการคำขอซื้ออะไหล่', icon: <ShoppingBag fontSize="small" />, href: '/role-page/maintenance-manager/part-purchase-dashboard' },
+    { label: 'รายงานการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/maintenance-manager/report' },
   ],
   ST: [
     { label: 'รายการอะไหล่', icon: <Inventory2 fontSize="small" />, href: '/role-page/storage/part-dashboard' },
     { label: 'เพิ่มอะไหล่', icon: <AddBox fontSize="small" />, href: '/role-page/storage/manage-part' },
     { label: 'รายการคำขอเบิกอะไหล่', icon: <Outbound fontSize="small" />, href: '/role-page/storage/part-request-dashboard' },
     { label: 'รายการคำขอซื้ออะไหล่', icon: <ShoppingCartCheckout fontSize="small" />, href: '/role-page/storage/part-purchase-dashboard' },
+    { label: 'รายงานการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/storage/report' },
   ],
 };

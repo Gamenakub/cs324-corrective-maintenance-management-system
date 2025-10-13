@@ -93,6 +93,30 @@ export class RequestService {
     return { items: inserted.map((rr) => this.toObj(rr)) };
   }
 
+    async getOne(id: number) {
+    const conn = await this.db.getConnection();
+    try {
+      const request = await this.repo.findByIdTx(conn, id);
+      if (!request) throw new NotFoundException('Repair request not found');
+
+      // ✅ also fetch related machines
+      const machines = await this.db.queryRows(
+        `SELECT serial_no, description, expected_date
+        FROM Machine_Req_List
+        WHERE repair_request_id = ?`,
+        [id],
+      );
+
+      return {
+        ...request,
+        machines,
+      };
+    } finally {
+      conn.release();
+    }
+  }
+
+
   async list(params?: { status?: string; machineId?: string; requestedBy?: string }): Promise<RepairRequest[]> {
     const rows = await this.repo.list({ status: params?.status, requestedBy: params?.requestedBy });
     return rows.map((r) => this.toObj(r));

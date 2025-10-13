@@ -5,7 +5,7 @@ import { Button } from "./button";
 import { Dialog } from "./dialog";
 import { StatusBadge } from "./status-badge";
 
-import { repairTaskStatusMap, machineStatusMap } from "../../utils/status-map";
+import { repairTaskStatusMap, machineStatusMap, machineRepairStatusMap } from "../../utils/status-map";
 import { RepairTaskStatus } from "../../enum/repair-task-status.enum";
 
 import type { SparePart } from "../../dto/spare-part.dto";
@@ -61,13 +61,13 @@ export function TaskDetail({
       {/* Machine Info */}
       <div className="space-y-1">
         <p className="text-sm font-semibold">Machine Info</p>
-        <p className="text-sm">Serial No: {machine.serial_no}</p>
-        <p className="text-sm">Name: {machine.machine_name}</p>
-        <p className="text-sm">Type: {machine.machine_type}</p>
+        <p className="text-sm">Serial No: {machine.serialNo}</p>
+        <p className="text-sm">Name: {machine.machineName}</p>
+        <p className="text-sm">Type: {machine.machineType}</p>
         <p className="text-sm">
           Status:{" "}
-          <span className={machineStatusMap[machine.machine_status].color}>
-            {machineStatusMap[machine.machine_status].label}
+          <span className={machineRepairStatusMap[machine.repairStatus].color}>
+            {machineRepairStatusMap[machine.repairStatus].label}
           </span>
         </p>
       </div>
