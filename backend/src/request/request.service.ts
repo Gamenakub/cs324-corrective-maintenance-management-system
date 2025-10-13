@@ -5,24 +5,18 @@ import { RequestRepository, RRRow } from './request.repository';
 import {
   CreateMaintenanceRequestsDto,
   CreateMaintenanceRequestsResponseDto,
+  MachineRequest,
 } from './dto/request.dto';
 import { RequestStatus } from './enum/request.status';
 import { MachineRepairStatus } from 'src/machine/enums/machine-status.enum';
 
 type RepairRequest = {
   repairRequestId: number;
-  description: string;
   requestedBy: string;
   requestTo: string;
-  deadline: string;
+  requestDate: string;
   status: string;
-  machine?: { serialNo: string; name: string; description: string | null };
-};
-
-type MachineRequest = {
-  serialNo: string;
-  description: string | null;
-  expectedDate: string;
+  machine?: MachineRequest;
 };
 
 @Injectable()
@@ -32,34 +26,6 @@ export class RequestService {
     private readonly repo: RequestRepository,
   ) {}
 
-  // แปลง row เป็น object สำหรับคืนค่าให้ controller
-  private toObj = (r: any): RepairRequest => {
-    const machine = r.machine
-      ? { serialNo: r.machine.serial_no, name: r.machine.name, description: r.machine.description ?? null }
-      : undefined;
-    return {
-      repairRequestId: r.repair_request_id,
-      description: r.description,
-      requestedBy: r.requested_by,
-      requestTo: r.request_to,
-      deadline: r.deadline instanceof Date ? this.formatDate(r.deadline) : r.deadline,
-      status: r.status,
-      machine,
-    };
-  };
-
-private toMachineReqObj = (r: any): MachineRequest => {
-  return {
-    serialNo: r.serial_no,
-    description: r.description ?? null,
-    expectedDate:
-      r.expected_date instanceof Date
-        ? this.formatDate(r.expected_date)
-        : String(r.expected_date),
-  };
-};
-
-
   private formatDate(d: Date) {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -67,7 +33,28 @@ private toMachineReqObj = (r: any): MachineRequest => {
     return `${y}-${m}-${day}`;
   }
 
-  // สร้างคำขอหลายรายการในรอบเดียว
+  private toMachineReqObj = (r: any): MachineRequest => ({
+    serialNo: r.serial_no,
+    description: r.description ?? null,
+    expectedDate:
+      r.expected_date instanceof Date
+        ? this.formatDate(r.expected_date)
+        : String(r.expected_date),
+  });
+
+  private toObj = (r: any): RepairRequest => {
+    const machine = r.machine ? this.toMachineReqObj(r.machine) : undefined;
+    return {
+      repairRequestId: r.repair_request_id,
+      requestedBy: r.requested_by,
+      requestTo: r.request_to,
+      requestDate:
+        r.request_date instanceof Date ? this.formatDate(r.request_date) : String(r.request_date),
+      status: r.status,
+      machine,
+    };
+  };
+
   async createMany(dto: CreateMaintenanceRequestsDto): Promise<CreateMaintenanceRequestsResponseDto> {
     const inserted: RRRow[] = [];
 
@@ -77,31 +64,27 @@ private toMachineReqObj = (r: any): MachineRequest => {
           ? (r as any).serialNos.map(String)
           : [String((r as any).serialNo)].filter(Boolean);
 
-        const deadlineDate = new Date(r.deadline);
-        if (Number.isNaN(+deadlineDate)) throw new BadRequestException(`Invalid deadline: ${r.deadline}`);
-        const deadlineStr = this.formatDate(deadlineDate);
+        const expectedDate = new Date(r.deadline);
+        if (Number.isNaN(+expectedDate)) throw new BadRequestException(`Invalid date: ${r.deadline}`);
+        const expectedDateStr = this.formatDate(expectedDate);
 
-        // สร้างคำขอ
         const rrRes = await this.repo.insertRepairRequestTx(conn, {
           requestedBy: String(r.requestedBy),
           requestTo: String(r.requestTo),
         });
         const rrId = rrRes.insertId;
 
-        // ใส่รายการเครื่อง
         for (const sn of serials) {
           await this.repo.insertMachineReqTx(conn, {
             serialNo: sn,
             rrId,
             description: String(r.description ?? ''),
-            expectedDate: deadlineStr,
+            expectedDate: expectedDateStr,
           });
         }
 
-        // ตั้งสถานะเครื่องทั้งหมดเป็น REPAIRING
         await this.repo.updateMachinesStatusByRequestTx(conn, rrId, MachineRepairStatus.REPAIRING);
 
-        // คืนค่าที่สร้าง (อ่านจากหัวคำขอ)
         const row = await this.repo.findByIdTx(conn, rrId);
         if (row) inserted.push(row);
       }
@@ -110,39 +93,35 @@ private toMachineReqObj = (r: any): MachineRequest => {
     return { items: inserted.map((rr) => this.toObj(rr)) };
   }
 
-  // list คำขอพร้อม filter
   async list(params?: { status?: string; machineId?: string; requestedBy?: string }): Promise<RepairRequest[]> {
     const rows = await this.repo.list({ status: params?.status, requestedBy: params?.requestedBy });
-    return rows.map(r => this.toObj(r));
+    return rows.map((r) => this.toObj(r));
   }
 
-  // รับคำขอเข้าระบบ (เปลี่ยน PENDING/REWORK เป็น ACCEPTED)
   async acceptRequest(repairRequestId: number): Promise<RepairRequest> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
-    if (req.status !== RequestStatus.PENDING && req.status !== RequestStatus.REWORK) {
+    if (req.status !== RequestStatus.PENDING && req.status !== RequestStatus.REWORK)
       throw new BadRequestException('Only pending requests can be accepted');
-    }
     await this.repo.updateRequestStatus(repairRequestId, RequestStatus.ACCEPT);
     const updated = await this.repo.findById(repairRequestId);
     return this.toObj(updated!);
   }
 
-  // ปิดงานคำขอ (เช็คให้งานย่อยครบถ้วนก่อน)
   async completeRequest(repairRequestId: number): Promise<RepairRequest> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
 
     const agg = await this.repo.getTaskAggregate(repairRequestId);
     if (!agg || agg.total === 0) throw new BadRequestException('This request has no tasks to complete');
-    if (agg.pending > 0) throw new BadRequestException('All subtasks must be COMPLETE before finishing the request');
+    if (agg.pending > 0)
+      throw new BadRequestException('All subtasks must be COMPLETE before finishing the request');
 
     await this.repo.updateRequestStatus(repairRequestId, RequestStatus.DONE);
     const updated = await this.repo.findById(repairRequestId);
     return this.toObj(updated!);
   }
 
-  // ลูกค้าตรวจรับงานแล้ว ปิดคำขอ และคืนสถานะเครื่องเป็น AVAILABLE
   async acceptResult(repairRequestId: number): Promise<RepairRequest> {
     return withTx(this.db, async (conn) => {
       const req = await this.repo.findByIdTx(conn, repairRequestId);
@@ -156,7 +135,6 @@ private toMachineReqObj = (r: any): MachineRequest => {
     });
   }
 
-  // ส่งแก้งาน (ตั้งสถานะ REWORK)
   async rejectResult(repairRequestId: number): Promise<RepairRequest> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
@@ -166,18 +144,14 @@ private toMachineReqObj = (r: any): MachineRequest => {
     return this.toObj(updated!);
   }
 
-async getMachineReqByReqId(repairRequestId: number): Promise<MachineRequest[]> {
-  // ตรวจสอบว่ามีคำขอจริงไหม
-  const req = await this.repo.findById(repairRequestId);
-  if (!req) throw new NotFoundException('Repair request not found');
+  async getMachineReqByReqId(repairRequestId: number): Promise<MachineRequest[]> {
+    const req = await this.repo.findById(repairRequestId);
+    if (!req) throw new NotFoundException('Repair request not found');
 
-  const rows = await this.repo.findMachineReqByReqId(repairRequestId);
+    const rows = await this.repo.findMachineReqByReqId(repairRequestId);
+    if (!rows || rows.length === 0)
+      throw new NotFoundException('No machine requests found for this request');
 
-  // ถ้าไม่มีรายการเครื่อง
-  if (!rows || rows.length === 0)
-    throw new NotFoundException('No machine requests found for this request');
-
-  return rows.map(this.toMachineReqObj);
-}
-
+    return rows.map(this.toMachineReqObj);
+  }
 }

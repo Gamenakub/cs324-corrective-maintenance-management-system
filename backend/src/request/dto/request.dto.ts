@@ -1,6 +1,6 @@
 import {
   IsArray, ArrayMinSize, ValidateNested,
-  IsString, IsISO8601, MinLength, IsInt
+  IsString, IsISO8601, MinLength
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -11,7 +11,6 @@ export class RequestItemDto {
   serialNo!: string;
 
   @IsString()
-  @MinLength(1)
   @Type(() => String)
   description!: string;
 
@@ -36,13 +35,19 @@ export class CreateMaintenanceRequestsDto {
   requests!: RequestItemDto[];
 }
 
+export type MachineRequest = {
+  serialNo: string;
+  description: string | null;
+  expectedDate: string;
+};
+
 export class CreateMaintenanceRequestsResponseDto {
   items!: Array<{
-    repairRequestId: string | number;
-    description: string;
+    repairRequestId: number;
     requestedBy: string;
     requestTo: string;
-    deadline: string;
-    status?: string;
+    requestDate: string;
+    status: string;
+    machine?: MachineRequest
   }>;
 }
