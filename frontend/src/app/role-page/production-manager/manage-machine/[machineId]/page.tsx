@@ -43,7 +43,7 @@ export default function EditMachinePage() {
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const handleSubmit = async () => {
-    if (machineId) {
+    if (!machineId) {
       alert('ไม่พบ Machine ID ใน URL');
       return;
     }
@@ -65,7 +65,7 @@ export default function EditMachinePage() {
       machineTypeId: selectedType.machineTypeId,
     };
 
-    const ok = await updateMachine(machineId, payload);
+    const ok = await updateMachine(Number(machineId), payload);
     if (ok) alert('บันทึกการแก้ไขสำเร็จ');
   };
 

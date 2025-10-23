@@ -28,8 +28,8 @@ export function useMachineTypeList() {
         const data = await res.json();
         const items = Array.isArray(data) ? data : data.items ?? [];
         
-        const mapped: MachineType[] = items.map((it: any, idx: number) => ({
-          id: idx + 1,
+        const mapped: MachineType[] = items.map((it: any) => ({
+          machineTypeId: it.machineTypeId,
           machineType: it.machineType,
           description: it.description ?? "",
           parts: it.spareParts ?? [],

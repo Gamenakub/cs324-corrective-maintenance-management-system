@@ -12,13 +12,13 @@ export function useUpdateMachine() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  async function updateMachine(serialNo: string, payload: UpdateMachinePayload) {
+  async function updateMachine(machineId: number, payload: UpdateMachinePayload) {
     try {
       setLoading(true);
       setError(null);
       setSuccess(false);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/${serialNo}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/${machineId}`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

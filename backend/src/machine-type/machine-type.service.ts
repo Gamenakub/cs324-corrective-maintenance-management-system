@@ -30,7 +30,7 @@ export class MachineTypeService {
       : [];
 
     return {
-      machineTypeId: r.machine_id ?? null,
+      machineTypeId: r.machine_type_id ?? null,
       machineType: r.machine_type ?? null,
       description: r.description ?? r.machine_type_desc ?? null,
       parts,

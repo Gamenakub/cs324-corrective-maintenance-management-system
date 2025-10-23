@@ -36,7 +36,7 @@ export function TaskDetail({
   // ✅ update quantity
   const handlePartChange = (partId: string, qty: number) => {
     const updated = tempParts.map((p) =>
-      p.part_id === partId ? { ...p, quantity: qty } : p
+      p.partId === partId ? { ...p, quantity: qty } : p
     );
     setTempParts(updated);
     onSaveParts(task.task_no, updated.filter((p) => p.quantity > 0));

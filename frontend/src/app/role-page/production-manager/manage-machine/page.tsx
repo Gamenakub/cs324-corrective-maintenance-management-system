@@ -36,12 +36,11 @@ export default function CreateMachinePage() {
       return;
     }
 
-    // ✅ Build payload including machineTypeId
     const payload = {
       serialNo: form.serialNo.trim(),
       machineName: form.name.trim(),
       description: form.description.trim(),
-      machineTypeId: selectedType.machineTypeId, // <-- important line
+      machineTypeId: selectedType.machineTypeId,
     };
 
     try {
