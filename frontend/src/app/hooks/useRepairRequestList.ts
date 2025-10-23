@@ -23,7 +23,7 @@ export function useRepairRequestList() {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/maintenance-request`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-request`, {
           method: 'GET',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },

@@ -1,9 +1,10 @@
-import { RepairRequestStatus } from "../enum/repair-request-status.enum";
+import { RepairRequestMachine } from "./repair-request-machine.dto";
 
 export interface RepairRequest {
-  repairRequestId: number; 
+  repairRequestId: number;
+  requestedBy: string;
+  requestTo: string;
   requestDate: Date;
-  requestedBy: number;
-  requestTo: number;
-  status: RepairRequestStatus;
+  status: string;
+  machine?: RepairRequestMachine[];
 }
