@@ -6,136 +6,137 @@ import { RequestDetail } from "../../../components/ui/request-detail";
 import { RepairRequestStatus } from "@/app/enum/repair-request-status.enum";
 import type { RepairRequest } from "@/app/dto/repair-request.dto";
 import type { MachineReqList } from "@/app/dto/machine.dto";
-import { User } from "@/app/dto/user.dto";
+import type { User } from "@/app/dto/user.dto";
 import { UserStatus } from "@/app/enum/user-status.enum";
+import { UserRole } from "@/app/enum/user-role.enum";
 
+// ✅ Dummy Technicians (camelCase)
 const technicians: User[] = [
   {
-    user_id: "1",
+    userId: "1",
     password: "dummy123",
     name: "นาย ก ช่างไฟ",
-    role: "maintenance-technician",
+    role: UserRole.MT,
     status: UserStatus.ACTIVE,
   },
   {
-    user_id: "2",
+    userId: "2",
     password: "dummy123",
     name: "นางสาว ข ช่างเครื่อง",
-    role: "maintenance-technician",
+    role: UserRole.MT,
     status: UserStatus.ACTIVE,
   },
   {
-    user_id: "3",
+    userId: "3",
     password: "dummy123",
     name: "นาย ค ช่างเชื่อม",
-    role: "maintenance-technician",
+    role: UserRole.MT,
     status: UserStatus.ACTIVE,
   },
 ];
 
-
-// ✅ Dummy Repair Requests
+// ✅ Dummy Repair Requests (camelCase)
 const mockRepairRequests: RepairRequest[] = [
   {
-    repair_request_id: 1,
-    request_date: new Date("2024-03-01"),
-    requested_by: 101,
-    request_to: 201,
+    repairRequestId: 1,
+    requestDate: new Date("2024-03-01"),
+    requestedBy: 101,
+    requestTo: 201,
     status: RepairRequestStatus.NEW,
   },
   {
-    repair_request_id: 2,
-    request_date: new Date("2024-03-02"),
-    requested_by: 102,
-    request_to: 202,
+    repairRequestId: 2,
+    requestDate: new Date("2024-03-02"),
+    requestedBy: 102,
+    requestTo: 202,
     status: RepairRequestStatus.ACCEPTED,
   },
   {
-    repair_request_id: 3,
-    request_date: new Date("2024-03-03"),
-    requested_by: 103,
-    request_to: 203,
+    repairRequestId: 3,
+    requestDate: new Date("2024-03-03"),
+    requestedBy: 103,
+    requestTo: 203,
     status: RepairRequestStatus.IN_PROGRESS,
   },
   {
-    repair_request_id: 4,
-    request_date: new Date("2024-03-04"),
-    requested_by: 104,
-    request_to: 204,
+    repairRequestId: 4,
+    requestDate: new Date("2024-03-04"),
+    requestedBy: 104,
+    requestTo: 204,
     status: RepairRequestStatus.WAITING_FOR_APPROVAL,
   },
   {
-    repair_request_id: 5,
-    request_date: new Date("2024-03-05"),
-    requested_by: 105,
-    request_to: 205,
+    repairRequestId: 5,
+    requestDate: new Date("2024-03-05"),
+    requestedBy: 105,
+    requestTo: 205,
     status: RepairRequestStatus.REWORK,
   },
   {
-    repair_request_id: 6,
-    request_date: new Date("2024-03-06"),
-    requested_by: 106,
-    request_to: 206,
+    repairRequestId: 6,
+    requestDate: new Date("2024-03-06"),
+    requestedBy: 106,
+    requestTo: 206,
     status: RepairRequestStatus.CLOSED,
   },
 ];
 
-// ✅ Dummy MachineReqList
+// ✅ Dummy MachineReqList (camelCase)
 const mockMachineReqList: MachineReqList[] = [
   {
-    serial_no: "MC-100",
-    repair_request_id: 1,
+    serialNo: "MC-100",
+    repairRequestId: 1,
     description: "ตรวจสอบระบบไฟฟ้า",
-    expected_date: new Date("2024-03-20T09:00:00Z"),
+    expectedDate: new Date("2024-03-20T09:00:00Z"),
   },
   {
-    serial_no: "MC-101",
-    repair_request_id: 1,
+    serialNo: "MC-101",
+    repairRequestId: 1,
     description: "ตรวจสอบสายพาน",
-    expected_date: new Date("2024-03-20T15:00:00Z"),
+    expectedDate: new Date("2024-03-20T15:00:00Z"),
   },
   {
-    serial_no: "MC-200",
-    repair_request_id: 2,
+    serialNo: "MC-200",
+    repairRequestId: 2,
     description: "เปลี่ยนฟิวส์",
-    expected_date: new Date("2024-03-21T10:00:00Z"),
+    expectedDate: new Date("2024-03-21T10:00:00Z"),
   },
   {
-    serial_no: "MC-300",
-    repair_request_id: 3,
+    serialNo: "MC-300",
+    repairRequestId: 3,
     description: "ปรับตั้งมอเตอร์",
-    expected_date: new Date("2024-03-22T14:00:00Z"),
+    expectedDate: new Date("2024-03-22T14:00:00Z"),
   },
   {
-    serial_no: "MC-400",
-    repair_request_id: 4,
+    serialNo: "MC-400",
+    repairRequestId: 4,
     description: "ตรวจสอบเซนเซอร์",
-    expected_date: new Date("2024-03-23T11:00:00Z"),
+    expectedDate: new Date("2024-03-23T11:00:00Z"),
   },
   {
-    serial_no: "MC-500",
-    repair_request_id: 5,
+    serialNo: "MC-500",
+    repairRequestId: 5,
     description: "เชื่อมโครงเหล็กใหม่",
-    expected_date: new Date("2024-03-24T16:00:00Z"),
+    expectedDate: new Date("2024-03-24T16:00:00Z"),
   },
   {
-    serial_no: "MC-600",
-    repair_request_id: 6,
+    serialNo: "MC-600",
+    repairRequestId: 6,
     description: "ล้างเครื่องจักร",
-    expected_date: new Date("2024-03-25T13:00:00Z"),
+    expectedDate: new Date("2024-03-25T13:00:00Z"),
   },
 ];
 
 export default function Page() {
-  // ✅ Adapt RepairRequest + MachineReqList into `Request` type for RequestDetail
+  // ✅ Adapt RepairRequest + MachineReqList for RequestDetail
   const [requests, setRequests] = useState(() =>
     mockRepairRequests.map((req) => ({
-      id: req.repair_request_id, // <-- RequestDetail expects `id`
-      requestedBy: `User-${req.requested_by}`, // fake username from ID
-      repairedBy: "", // can later be filled when assigned
+      id: req.repairRequestId,
+      requestedBy: `User-${req.requestedBy}`,
+      repairedBy: "",
       status: req.status,
       machines: mockMachineReqList.filter(
-        (m) => m.repair_request_id === req.repair_request_id
+        (m) => m.repairRequestId === req.repairRequestId
       ),
     }))
   );
@@ -147,12 +148,12 @@ export default function Page() {
   const handleReportAll = () => {
     setRequests(
       mockRepairRequests.map((req) => ({
-        id: req.repair_request_id,
-        requestedBy: `User-${req.requested_by}`,
+        id: req.repairRequestId,
+        requestedBy: `User-${req.requestedBy}`,
         repairedBy: "",
         status: req.status,
         machines: mockMachineReqList.filter(
-          (m) => m.repair_request_id === req.repair_request_id
+          (m) => m.repairRequestId === req.repairRequestId
         ),
       }))
     );
@@ -166,17 +167,16 @@ export default function Page() {
 
       {/* Request Details */}
       {mockRepairRequests.map((req) => (
-      <RequestDetail
-      key={req.repair_request_id}
-      request={req}
-      machines={mockMachineReqList.filter(
-        (m) => m.repair_request_id === req.repair_request_id
-      )}
-      technicians={technicians}
-      role="maintenance technician"
-      />
-    ))}
-
+        <RequestDetail
+          key={req.repairRequestId}
+          request={req}
+          machines={mockMachineReqList.filter(
+            (m) => m.repairRequestId === req.repairRequestId
+          )}
+          technicians={technicians}
+          role="maintenance technician"
+        />
+      ))}
 
       {/* ปุ่มรายงานผล (แสดงเมื่อทุกงาน Closed) */}
       {allDone && (

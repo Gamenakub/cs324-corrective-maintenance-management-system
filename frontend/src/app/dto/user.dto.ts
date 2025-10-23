@@ -1,10 +1,11 @@
+import { UserRole } from "../enum/user-role.enum";
 import { UserStatus } from "../enum/user-status.enum";
 
 export interface User {
-  user_id: string;
+  userId: string;
   password: string;
   name: string;
-  role: "PM" | "MM" | "MT" | "ST";
-  sign_path?: string | null;
+  role: UserRole;
+  signPath?: string | null;
   status: UserStatus ;
 }
