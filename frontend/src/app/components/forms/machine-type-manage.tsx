@@ -86,34 +86,46 @@ export default function MachineTypeForm({
       </div>
 
       {/* Parts table */}
-      <div>
-        <label className="block text-sm font-medium mb-1">ชิ้นส่วนที่ใช้</label>
-        {safeForm.parts.length > 0 ? (
-          <table className="w-full mt-2 border text-sm">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="border px-2 py-1 text-left">รหัส</th>
-                <th className="border px-2 py-1 text-left">ชื่อชิ้นส่วน</th>
-              </tr>
-            </thead>
-            <tbody>
-              {/* {safeForm.parts.map((id) => {
-                const part = availableParts.find((p) => p.partId === id);
-                return (
-                  <tr key={id}>
-                    <td className="border px-2 py-1">{part?.partId ?? id}</td>
-                    <td className="border px-2 py-1">{part?.partName ?? '-'}</td>
-                  </tr>
-                );
-              })} */}
-            </tbody>
-          </table>
-        ) : (
-          <p className="text-gray-500 text-sm italic mt-1">
-            ยังไม่ได้เลือกชิ้นส่วน
-          </p>
-        )}
-      </div>
+<div>
+  <label className="block text-sm font-medium mb-1">ชิ้นส่วนที่ใช้</label>
+
+  {loadingParts ? (
+    <p className="text-gray-500 text-sm">กำลังโหลดข้อมูลชิ้นส่วน...</p>
+  ) : partsError ? (
+    <p className="text-red-500 text-sm">{partsError}</p>
+  ) : safeForm.parts.length > 0 ? (
+    <table className="w-full mt-2 border text-sm rounded-md overflow-hidden">
+      <thead className="bg-gray-100">
+        <tr>
+          <th className="border px-2 py-1 text-left">รหัสชิ้นส่วน</th>
+          <th className="border px-2 py-1 text-left">ชื่อชิ้นส่วน</th>
+          <th className="border px-2 py-1 text-left">หน่วย</th>
+          <th className="border px-2 py-1 text-right">จำนวนที่มี</th>
+        </tr>
+      </thead>
+      <tbody>
+        {safeForm.parts.map((id) => {
+          const part = availableParts.find(
+            (p) => p.partId.toLowerCase() === id.toLowerCase()
+          );
+          return (
+            <tr key={id}>
+              <td className="border px-2 py-1">{part?.partId ?? id}</td>
+              <td className="border px-2 py-1">{part?.partName ?? '-'}</td>
+              <td className="border px-2 py-1">{part?.unit ?? '-'}</td>
+              <td className="border px-2 py-1 text-right">{part?.available ?? '-'}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  ) : (
+    <p className="text-gray-500 text-sm italic mt-1">
+      ยังไม่ได้เลือกชิ้นส่วน
+    </p>
+  )}
+</div>
+
 
       {/* Buttons */}
       <div className="flex justify-between mt-4">

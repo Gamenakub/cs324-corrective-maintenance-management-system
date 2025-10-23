@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { Button } from '@/app/components/ui/button';
+import { useUserDetail } from '@/app/hooks/users/useUserDetail'; // ✅ import your hook
 
-type TechnicianDetail = {
-  user_id: string;
-  name: string;
-  role: string;
-  status: string;
+type TechnicianFormProps = {
+  userId: string | null;
 };
 
-export default function TechnicianForm({ userId }: { userId: string | null }) {
-  const isEdit = !!userId;
+export default function TechnicianForm({ userId }: TechnicianFormProps) {
+  const isEdit = Boolean(userId);
+
+  // ✅ use custom hook for fetching user detail
+  const { user, loading: loadingDetail, error: detailError } = useUserDetail(userId ?? '');
 
   const [form, setForm] = useState({
     userId: '',
@@ -19,62 +20,24 @@ export default function TechnicianForm({ userId }: { userId: string | null }) {
     password: '',
   });
 
-  const [loadingDetail, setLoadingDetail] = useState(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
-
-  // โหลดข้อมูลตอนแก้ไข
+  /** ✅ When user detail changes, populate form */
   useEffect(() => {
-    if (!isEdit) {
+    if (user) {
+      setForm({
+        userId: user.userId ?? '',
+        name: user.name ?? '',
+        password: '',
+      });
+    } else if (!isEdit) {
       setForm({ userId: '', name: '', password: '' });
-      setDetailError(null);
-      setLoadingDetail(false);
-      return;
     }
+  }, [user, isEdit]);
 
-    let alive = true;
-    (async () => {
-      try {
-        setLoadingDetail(true);
-        setDetailError(null);
+  /** ✅ Handle input changes */
+  const handleChange = (field: string, value: string) =>
+    setForm((prev) => ({ ...prev, [field]: value }));
 
-        // ✅ Adjusted API endpoint — works with NestJS getById or detail query
-        const res = await fetch(
-          `${process.env.API_URL}/users/detail?userId=${encodeURIComponent(userId!)}`,
-          {
-            method: 'GET',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-          },
-        );
-
-        if (!res.ok)
-          throw new Error(await res.text().catch(() => `Fetch failed: ${res.status}`));
-
-        const data = (await res.json()) as TechnicianDetail;
-        console.log('Loaded user detail:', data);
-
-        if (!alive) return;
-        setForm({
-          userId: data.user_id ?? '',
-          name: data.name ?? '',
-          password: '',
-        });
-      } catch (e: any) {
-        if (!alive) return;
-        setDetailError(e?.message ?? 'ไม่พบข้อมูลช่างซ่อมบำรุง');
-      } finally {
-        if (alive) setLoadingDetail(false);
-      }
-    })();
-
-    return () => {
-      alive = false;
-    };
-  }, [isEdit, userId]);
-
-  const handleChange = (k: string, v: string) =>
-    setForm((p) => ({ ...p, [k]: v }));
-
+  /** ✅ Handle form submission */
   const handleSubmit = async () => {
     if (!form.userId || !form.name || (!isEdit && !form.password)) {
       alert('กรุณากรอกข้อมูลให้ครบถ้วน');
@@ -85,47 +48,36 @@ export default function TechnicianForm({ userId }: { userId: string | null }) {
       const payload = {
         userId: form.userId.trim(),
         name: form.name.trim(),
-        password: form.password.trim(),
+        ...(form.password ? { password: form.password.trim() } : {}),
         role: 'MT',
       };
 
-      let res: Response;
-      if (isEdit) {
-        res = await fetch(
-          `${process.env.API_URL}/users/${encodeURIComponent(form.userId)}`,
-          {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify(payload),
-          },
-        );
-      } else {
-        res = await fetch(`${process.env.API_URL}/users`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify(payload),
-        });
-      }
+      const url = isEdit
+        ? `${process.env.NEXT_PUBLIC_API_URL}/users/${encodeURIComponent(form.userId)}`
+        : `${process.env.NEXT_PUBLIC_API_URL}/users`;
+
+      const res = await fetch(url, {
+        method: isEdit ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      });
 
       if (!res.ok) {
-        const t = await res.text().catch(() => '');
-        alert(t || (isEdit ? 'แก้ไขข้อมูลล้มเหลว' : 'สร้างช่างซ่อมบำรุงล้มเหลว'));
-        return;
+        const text = await res.text().catch(() => '');
+        throw new Error(text || (isEdit ? 'แก้ไขข้อมูลล้มเหลว' : 'สร้างผู้ใช้ล้มเหลว'));
       }
 
-      const data = (await res.json()) as TechnicianDetail;
+      const data = await res.json();
       alert(
         isEdit
           ? `แก้ไขสำเร็จ: ${data.user_id} (${data.name})`
-          : `สร้างช่างซ่อมบำรุงสำเร็จ: ${data.user_id} (${data.name})`,
+          : `สร้างช่างซ่อมบำรุงสำเร็จ: ${data.user_id} (${data.name})`
       );
 
       if (!isEdit) setForm({ userId: '', name: '', password: '' });
-    } catch (err) {
-      console.error(err);
-      alert('มีปัญหาเครือข่าย');
+    } catch (err: any) {
+      alert(err.message || 'มีปัญหาเครือข่าย');
     }
   };
 
@@ -133,15 +85,11 @@ export default function TechnicianForm({ userId }: { userId: string | null }) {
 
   return (
     <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-4">
-      {isEdit && (loadingDetail || detailError) && (
-        <div className="mb-2">
-          {loadingDetail && (
-            <p className="text-sm text-gray-600">กำลังโหลดข้อมูลช่าง...</p>
-          )}
-          {detailError && (
-            <p className="text-sm text-red-600">{detailError}</p>
-          )}
-        </div>
+      {isEdit && loadingDetail && (
+        <p className="text-sm text-gray-600">กำลังโหลดข้อมูลช่าง...</p>
+      )}
+      {detailError && (
+        <p className="text-sm text-red-600">{detailError}</p>
       )}
 
       <div>

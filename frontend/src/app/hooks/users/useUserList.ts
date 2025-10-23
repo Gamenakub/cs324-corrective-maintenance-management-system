@@ -45,13 +45,13 @@ export function useUserList(filterRole?: string) {
 
         const rawItems = Array.isArray(data) ? data : data.items ?? [];
         const normalized: User[] = rawItems.map((u: any) => ({
-          userId: u.userId ?? '',
+          userId: u.user_id ?? '',
           name: u.name ?? '',
           role: u.role ?? '',
           status: u.status ?? '',
           password: u.password ?? '',
         }));
-
+        console.log('Fetched users:', normalized);
         setUsers(
           filterRole ? normalized.filter((u) => u.role === filterRole) : normalized
         );
