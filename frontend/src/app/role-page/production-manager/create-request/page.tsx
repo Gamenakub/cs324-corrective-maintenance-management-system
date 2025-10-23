@@ -118,7 +118,7 @@ export default function NewRequestPage() {
       console.log('📤 Sending payload:', payload);
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/maintenance-request`,
+        `${process.env.NEXT_PUBLIC_API_URL}/repair-request`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

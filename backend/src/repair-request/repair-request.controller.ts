@@ -16,7 +16,7 @@ export class RequestController {
   async createMany(
     @Body() dto: CreateRepairRequestsDto,
   ): Promise<RepairRequestResponseDto[]> {
-    return this.service.createMany(dto);
+    return this.service.createRepairRequest(dto);
   }
 
   @Get(':id')

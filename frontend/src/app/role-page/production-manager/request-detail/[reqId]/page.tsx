@@ -32,7 +32,7 @@ export default function Page() {
 
         // ✅ Fetch all data in parallel
         const [reqRes, techRes, partRes] = await Promise.all([
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/maintenance-request/${reqId}`, {
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-request/${reqId}`, {
             credentials: "include",
           }),
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/user?role=MT`, {

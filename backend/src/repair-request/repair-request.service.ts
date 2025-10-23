@@ -57,43 +57,45 @@ private toObj = (r: any): RepairRequestResponseDto => {
   };
 };
 
-  async createMany(dto: CreateRepairRequestsDto): Promise<RepairRequestResponseDto[]> {
-    const inserted: RRRow[] = [];
+async createRepairRequest(dto: CreateRepairRequestsDto): Promise<RepairRequestResponseDto[]> {
+  const inserted: RRRow[] = [];
 
-    await withTx(this.db, async (conn) => {
-      for (const r of dto.requests) {
-        const serials: string[] = Array.isArray((r as any).serialNos)
-          ? (r as any).serialNos.map(String)
-          : [String((r as any).serialNo)].filter(Boolean);
+  await withTx(this.db, async (conn) => {
+    if (!dto.requests?.length) {
+      throw new BadRequestException('No machine requests provided');
+    }
 
-        const expectedDate = new Date(r.deadline);
-        if (Number.isNaN(+expectedDate)) throw new BadRequestException(`Invalid date: ${r.deadline}`);
-        const expectedDateStr = this.formatDate(expectedDate);
-
-        const rrRes = await this.repo.insertRepairRequestTx(conn, {
-          requestedBy: String(r.requestedBy),
-          requestTo: String(r.requestTo),
-        });
-        const rrId = rrRes.insertId;
-
-        for (const sn of serials) {
-          await this.repo.insertMachineReqTx(conn, {
-            serialNo: sn,
-            rrId,
-            description: String(r.description ?? ''),
-            expectedDate: expectedDateStr,
-          });
-        }
-
-        await this.repo.updateMachinesStatusByRequestTx(conn, rrId, MachineRepairStatus.REPAIRING);
-
-        const row = await this.repo.findByIdTx(conn, rrId);
-        if (row) inserted.push(row);
-      }
+    const base = dto.requests[0];
+    const rrRes = await this.repo.insertRepairRequestTx(conn, {
+      requestedBy: String(base.requestedBy),
+      requestTo: String(base.requestTo),
     });
+    const rrId = rrRes.insertId;
 
-    return inserted.map((rr) => this.toObj(rr))
-  }
+    for (const r of dto.requests) {
+      const serialNo = String(r.serialNo);
+      const expectedDate = new Date(r.deadline);
+      if (Number.isNaN(+expectedDate)) {
+        throw new BadRequestException(`Invalid date: ${r.deadline}`);
+      }
+      const expectedDateStr = this.formatDate(expectedDate);
+
+      await this.repo.insertMachineReqTx(conn, {
+        serialNo,
+        rrId,
+        description: String(r.description ?? ''),
+        expectedDate: expectedDateStr,
+      });
+    }
+
+    await this.repo.updateMachinesStatusByRequestTx(conn, rrId, MachineRepairStatus.REPAIRING);
+
+    const row = await this.repo.findByIdTx(conn, rrId);
+    if (row) inserted.push(row);
+  });
+
+  return inserted.map((rr) => this.toObj(rr));
+}
 
   async list(): Promise<RepairRequestResponseDto[]> {
     const rows = await this.repo.list();

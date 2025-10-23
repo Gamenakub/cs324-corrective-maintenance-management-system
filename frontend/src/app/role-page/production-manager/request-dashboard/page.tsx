@@ -28,7 +28,7 @@ export default function MaintenanceDashboard() {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`${process.env.API_URL}/maintenance-request`, {
+        const res = await fetch(`${process.env.API_URL}/repair-request`, {
           method: 'GET',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
