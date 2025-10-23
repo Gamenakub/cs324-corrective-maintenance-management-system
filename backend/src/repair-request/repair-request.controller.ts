@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Patch, Query, ParseIntPipe  } from '@nestjs/common';
+import { Body, Controller, Get, Post, Patch, Query, ParseIntPipe, Param  } from '@nestjs/common';
 import { RequestService } from './repair-request.service';
 import {
   CreateRepairRequestsDto,
@@ -19,18 +19,18 @@ export class RequestController {
     return this.service.createMany(dto);
   }
 
-  // @Get(':id')
-  // async getDetail(@Param('id') id: string) {
-  //   return this.service.getDetail(Number(id));
-  // }
+  @Get(':id')
+  async getDetail(@Param('id') id: string) {
+    return this.service.getDetail(Number(id));
+  }
 
   @Get()
   async list(
-    @Query('status') status?: string,
-    @Query('machine_id') machineId?: string,
-    @Query('requested_by') requestedBy?: string,
+    // @Query('status') status?: string,
+    // @Query('machine_id') machineId?: string,
+    // @Query('requested_by') requestedBy?: string,
   ): Promise<RepairRequestResponseDto[]> {
-    return this.service.list({ status, machineId, requestedBy });
+    return this.service.list();
   }
 
   @Roles(Role.MaintenanceManager)
@@ -62,8 +62,5 @@ export class RequestController {
   async getMachineRequestsByRequestId(@Query('requestId', ParseIntPipe) requestId: number,) {
     return this.service.getMachineReqByReqId(requestId);
   }
-}
-function Param(arg0: string): (target: RequestController, propertyKey: "getDetail", parameterIndex: 0) => void {
-  throw new Error('Function not implemented.');
 }
 

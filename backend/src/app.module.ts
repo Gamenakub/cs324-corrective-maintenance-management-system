@@ -6,7 +6,7 @@ import { DbModule } from './db/db.module';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { UploadModule } from './upload/upload.module';
-import { RequestModule } from './repair-request/request.module';
+import { RequestModule } from './repair-request/repair-request.module';
 import { MaintenanceTechnicianModule } from './maintenance-technician/maintenance-technician.module';
 import { MachineModule } from './machine/machine.module';
 import { MachineTypeModule } from './machine-type/machine-type.module';

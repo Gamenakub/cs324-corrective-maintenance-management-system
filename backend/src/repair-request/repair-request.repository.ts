@@ -27,6 +27,33 @@ export class RequestRepository {
     return rows[0] ?? null;
   }
 
+async findDetail(id: number) {
+  const rows = await this.db.queryRows<any>(
+    `SELECT 
+        rr.repair_request_id,
+        rr.request_date,
+        rr.requested_by,
+        rr.request_to,
+        rr.status,
+        mrl.serial_no,
+        mrl.description AS req_description,
+        mrl.expected_date,
+        mc.machine_name,
+        mc.machine_status,
+        mc.repair_status,
+        mc.machine_type,
+        mc.description AS machine_description
+     FROM Repair_Request rr
+     LEFT JOIN Machine_Req_List mrl 
+       ON rr.repair_request_id = mrl.repair_request_id
+     LEFT JOIN Machine mc 
+       ON mrl.serial_no = mc.serial_no
+     WHERE rr.repair_request_id = ?`,
+    [id],
+  );
+  return rows;
+}
+
   // ดึงคำขอเดี่ยว (tx)
   async findByIdTx(conn: any, id: number): Promise<RRRow | null> {
     const rows = await queryRowsTx<RRRow>(
@@ -91,21 +118,21 @@ export class RequestRepository {
   }
 
   // ดึงรายการ Repair_Request ทั้งหมด
-  async list(params?: { status?: string; requestedBy?: string }) {
+  async list() {
     const where: string[] = [];
     const p: any[] = [];
-    if (params?.status) {
-      where.push('rr.status = ?');
-      p.push(params.status);
-    }
-    if (params?.requestedBy !== undefined) {
-      where.push('rr.requested_by = ?');
-      p.push(params.requestedBy);
-    }
+    // if (params?.status) {
+    //   where.push('rr.status = ?');
+    //   p.push(params.status);
+    // }
+    // if (params?.requestedBy !== undefined) {
+    //   where.push('rr.requested_by = ?');
+    //   p.push(params.requestedBy);
+    // }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
     return this.db.queryRows<RRRow>(
-      `SELECT rr.repair_request_id, rr.request_date, rr.requested_by, rr.request_to, rr.status
-       FROM Repair_Request rr
+      `SELECT repair_request_id, request_date, requested_by, request_to, status
+       FROM Repair_Request
        ${whereSql}
        ORDER BY rr.repair_request_id ASC`,
       p,

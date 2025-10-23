@@ -6,5 +6,5 @@ export type RepairRequestResponseDto = {
   requestTo: string;
   requestDate: string;
   status: string;
-  machine?: RepairRequestMachineDto;
+  machine?: RepairRequestMachineDto[];
 };

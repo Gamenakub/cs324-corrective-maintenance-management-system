@@ -6,12 +6,13 @@ import { Response } from 'express';
 import { AuthService } from './auth.service';
 import { Public } from './decorators/public.decorator';
 import { RecaptchaGuard } from './guards/recaptcha.guard';
+import { access } from 'fs';
 
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
-  @UseGuards(RecaptchaGuard)
+  // @UseGuards(RecaptchaGuard)
   @Post('login')
   @Public()
   @HttpCode(HttpStatus.OK)
@@ -33,6 +34,7 @@ export class AuthController {
     return {
       message: 'Login successful',
       user: { id: user.id, name: user.name, role: user.role },
+      access_token: access_token
     };
   }
 

@@ -136,7 +136,7 @@ export default function NewRequestPage() {
 
       alert(
         `✅ สร้างคำขอสำเร็จ จำนวน ${data.items?.length ?? 0} รายการ\n` +
-          data.items
+          data
             .map(
               (item: any) =>
                 `#${item.repairRequestId} (${item.machine?.serialNo ?? '-'}) - ${item.status}`
