@@ -30,14 +30,7 @@ export function RequestDetail({
   role,
 }: RequestDetailProps) {
   // Be robust to either camelCase or snake_case id
-  const reqId = useMemo(
-    () =>
-      (request as any).repairRequestId ??
-      (request as any).repair_request_id ??
-      (request as any).id ??
-      "N/A",
-    [request]
-  );
+  const reqId = request.repairRequestId;
 
   // Be robust to either string status or enum
   const initialStatus = useMemo<RepairRequestStatus>(() => {
@@ -106,11 +99,6 @@ export function RequestDetail({
       machines[currentMachineIndex].selectedParts = [...tempPartsSelection];
     }
     setPartsDialogOpen(false);
-  };
-
-  const handleOpenPDF = () => {
-    const url = `/form/maintenance-report?requestId=${reqId}`;
-    window.open(url, "_blank");
   };
 
   // Helpers
@@ -250,17 +238,6 @@ export function RequestDetail({
             รับเรื่องแก้ไข
           </Button>
         )}
-
-      {/* PDF button */}
-      {status === RepairRequestStatus.CLOSED && (
-        <Button
-          onClick={handleOpenPDF}
-          className="bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center gap-1"
-          title="เปิดรายงานการซ่อม (PDF)"
-        >
-          <Printer size={16} /> PDF
-        </Button>
-      )}
 
       {/* Technician Select Dialog */}
       <Dialog

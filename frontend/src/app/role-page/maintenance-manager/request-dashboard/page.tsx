@@ -93,7 +93,7 @@ export default function MaintenanceDashboard() {
               status: r.status ?? RepairRequestStatus.NEW,
             }))}
             actionHref={(row: { id: string | number }) =>
-              `/role-page/maintenance-manager/request-detail?requestId=${row.id}`
+              `/role-page/maintenance-manager/request-detail/${row.id}`
             }
           />
         )}
