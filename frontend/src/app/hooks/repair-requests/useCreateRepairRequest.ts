@@ -1,25 +1,53 @@
-"use client";
-
 import { useState } from "react";
-import type { RepairRequest } from "@/app/dto/repair-request.dto";
+import { useAuth } from "@/app/context/AuthContext";
 
-interface CreateRepairRequestPayload {
-  requests: {
-    machine: string;
-    description: string;
-    deadline: string;
-  }[];
+interface RepairRequestForm {
+  machine: string;
+  description: string;
+  deadline: string;
 }
 
-export function useCreateRepairRequest() {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<RepairRequest[] | null>(null);
+export function useRepairRequestList() {
+  const { user } = useAuth();
+  const [requests, setRequests] = useState<RepairRequestForm[]>([
+    { machine: "", description: "", deadline: "" },
+  ]);
+  const [submitting, setSubmitting] = useState(false);
 
-  const createRepairRequest = async (payload: CreateRepairRequestPayload) => {
+  const handleAdd = () =>
+    setRequests((prev) => [...prev, { machine: "", description: "", deadline: "" }]);
+
+  const handleChange = (index: number, field: string, value: string) => {
+    const updated = [...requests];
+    (updated[index] as any)[field] = value;
+    setRequests(updated);
+  };
+
+  const handleRemove = (index: number) => {
+    if (requests.length === 1) return;
+    setRequests((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSubmit = async () => {
+    const hasEmpty = requests.some(
+      (r) => !r.machine || !r.description.trim() || !r.deadline
+    );
+    if (hasEmpty) {
+      alert("กรุณากรอกข้อมูลให้ครบถ้วนทุกคำขอ");
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      setLoading(true);
-      setError(null);
+      const payload = {
+        requests: requests.map((r) => ({
+          serialNo: r.machine,
+          description: r.description.trim(),
+          deadline: new Date(r.deadline).toISOString(),
+          requestedBy: user?.id ?? "pm",
+          requestTo: "mm",
+        })),
+      };
 
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/repair-request`,
@@ -32,20 +60,28 @@ export function useCreateRepairRequest() {
       );
 
       if (!res.ok) {
-        const msg = await res.text();
-        throw new Error(msg || `Create failed (${res.status})`);
+        const text = await res.text().catch(() => "");
+        throw new Error(text || `ส่งคำขอล้มเหลว (${res.status})`);
       }
 
-      const data = (await res.json()) as RepairRequest[];
-      setResult(data);
-      return data;
+      const data = await res.json();
+      alert(`สร้างคำขอสำเร็จ ${data.items?.length ?? 0} รายการ`);
+
+      setRequests([{ machine: "", description: "", deadline: "" }]);
     } catch (err: any) {
-      setError(err.message || "เกิดข้อผิดพลาดในการสร้างคำขอซ่อมบำรุง");
-      throw err;
+      console.error("Submit failed:", err);
+      alert(err.message || "เกิดข้อผิดพลาดขณะส่งข้อมูล");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
-  return { createRepairRequest, loading, error, result };
+  return {
+    requests,
+    submitting,
+    handleAdd,
+    handleChange,
+    handleRemove,
+    handleSubmit,
+  };
 }
