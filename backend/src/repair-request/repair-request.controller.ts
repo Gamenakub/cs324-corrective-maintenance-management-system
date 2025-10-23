@@ -7,7 +7,7 @@ import { Roles } from '../auth/decorators/role.decorator';
 import { Role } from '../auth/enums/roles.enum';
 import { RepairRequestResponseDto } from './dto/repair-request-response.dto';
 
-@Controller('maintenance-request')
+@Controller('repair-request')
 export class RequestController {
   constructor(private readonly service: RequestService) {}
 

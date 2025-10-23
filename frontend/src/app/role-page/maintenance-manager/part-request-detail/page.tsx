@@ -9,78 +9,78 @@ import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enu
 
 // ✅ Dummy Spare Parts
 const mockSpareParts: SparePart[] = [
-  { part_id: "P-001", part_name: "Motor", unit: "pcs", quantity: 2, available: 10 },
-  { part_id: "P-002", part_name: "Belt", unit: "pcs", quantity: 4, available: 20 },
-  { part_id: "P-003", part_name: "Gear", unit: "pcs", quantity: 1, available: 15 },
-  { part_id: "P-004", part_name: "Sensor", unit: "pcs", quantity: 2, available: 8 },
-  { part_id: "P-005", part_name: "Bearing", unit: "pcs", quantity: 3, available: 12 },
-  { part_id: "P-006", part_name: "Pulley", unit: "pcs", quantity: 1, available: 5 },
-  { part_id: "P-007", part_name: "Bolt", unit: "pcs", quantity: 20, available: 100 },
-  { part_id: "P-008", part_name: "Nut", unit: "pcs", quantity: 40, available: 200 },
+  { partId: "P-001", partName: "Motor", unit: "pcs", quantity: 2, available: 10 },
+  { partId: "P-002", partName: "Belt", unit: "pcs", quantity: 4, available: 20 },
+  { partId: "P-003", partName: "Gear", unit: "pcs", quantity: 1, available: 15 },
+  { partId: "P-004", partName: "Sensor", unit: "pcs", quantity: 2, available: 8 },
+  { partId: "P-005", partName: "Bearing", unit: "pcs", quantity: 3, available: 12 },
+  { partId: "P-006", partName: "Pulley", unit: "pcs", quantity: 1, available: 5 },
+  { partId: "P-007", partName: "Bolt", unit: "pcs", quantity: 20, available: 100 },
+  { partId: "P-008", partName: "Nut", unit: "pcs", quantity: 40, available: 200 },
 ];
 
 // ✅ Dummy Spare Part Requests
 const mockPartRequests: SparePartRequest[] = [
   {
-    spare_part_request_id: 1,
-    request_date: new Date("2024-03-01T08:00:00Z"),
+    sparePartRequestId: 1,
+    requestDate: new Date("2024-03-01T08:00:00Z"),
     status: SparePartRequestStatus.NEW,
-    requested_by: 101,
-    operated_by: 201,
+    requestedBy: 101,
+    operatedBy: 201,
   },
   {
-    spare_part_request_id: 2,
-    request_date: new Date("2024-03-02T09:00:00Z"),
+    sparePartRequestId: 2,
+    requestDate: new Date("2024-03-02T09:00:00Z"),
     status: SparePartRequestStatus.APPROVED,
-    requested_by: 102,
-    operated_by: 202,
-    considered_by: 301,
+    requestedBy: 102,
+    operatedBy: 202,
+    consideredBy: 301,
   },
   {
-    spare_part_request_id: 3,
-    request_date: new Date("2024-03-03T10:00:00Z"),
+    sparePartRequestId: 3,
+    requestDate: new Date("2024-03-03T10:00:00Z"),
     status: SparePartRequestStatus.REJECTED,
-    requested_by: 103,
-    operated_by: 203,
-    considered_by: 302,
-    rejected_reason: "Part not in stock",
+    requestedBy: 103,
+    operatedBy: 203,
+    consideredBy: 302,
+    rejectReason: "Part not in stock",
   },
   {
-    spare_part_request_id: 4,
-    request_date: new Date("2024-03-04T11:00:00Z"),
+    sparePartRequestId: 4,
+    requestDate: new Date("2024-03-04T11:00:00Z"),
     status: SparePartRequestStatus.IN_PROGRESS,
-    requested_by: 104,
-    operated_by: 204,
-    considered_by: 303,
+    requestedBy: 104,
+    operatedBy: 204,
+    consideredBy: 303,
   },
   {
-    spare_part_request_id: 5,
-    request_date: new Date("2024-03-05T12:00:00Z"),
+    sparePartRequestId: 5,
+    requestDate: new Date("2024-03-05T12:00:00Z"),
     status: SparePartRequestStatus.PENDING_RECEIPT,
-    requested_by: 105,
-    operated_by: 205,
-    considered_by: 304,
+    requestedBy: 105,
+    operatedBy: 205,
+    consideredBy: 304,
   },
   {
-    spare_part_request_id: 6,
-    request_date: new Date("2024-03-06T13:00:00Z"),
+    sparePartRequestId: 6,
+    requestDate: new Date("2024-03-06T13:00:00Z"),
     status: SparePartRequestStatus.DONE,
-    requested_by: 106,
-    operated_by: 206,
-    considered_by: 305,
+    requestedBy: 106,
+    operatedBy: 206,
+    consideredBy: 305,
   },
 ];
 
 // ✅ Dummy Request–Part Mapping
 const mockPartRequestLists: SparePartRequestList[] = [
-  { spare_part_request_id: 1, part_id: 1, quantity: 2 },
-  { spare_part_request_id: 1, part_id: 2, quantity: 4 },
-  { spare_part_request_id: 2, part_id: 3, quantity: 1 },
-  { spare_part_request_id: 3, part_id: 4, quantity: 2 },
-  { spare_part_request_id: 4, part_id: 5, quantity: 3 },
-  { spare_part_request_id: 5, part_id: 6, quantity: 1 },
-  { spare_part_request_id: 6, part_id: 7, quantity: 20 },
-  { spare_part_request_id: 6, part_id: 8, quantity: 40 },
+  { sparePartRequestId: 1, partId: 1, quantity: 2 },
+  { sparePartRequestId: 1, partId: 2, quantity: 4 },
+  { sparePartRequestId: 2, partId: 3, quantity: 1 },
+  { sparePartRequestId: 3, partId: 4, quantity: 2 },
+  { sparePartRequestId: 4, partId: 5, quantity: 3 },
+  { sparePartRequestId: 5, partId: 6, quantity: 1 },
+  { sparePartRequestId: 6, partId: 7, quantity: 20 },
+  { sparePartRequestId: 6, partId: 8, quantity: 40 },
 ];
 
 export default function PartRequestDetailPage() {
@@ -94,23 +94,23 @@ export default function PartRequestDetailPage() {
         {mockPartRequests.map((pr) => {
           // join SparePartRequest with SparePartRequestList + SparePart info
           const parts = mockPartRequestLists
-            .filter((pl) => pl.spare_part_request_id === pr.spare_part_request_id)
+            .filter((pl) => pl.sparePartRequestId === pr.sparePartRequestId)
             .map((pl) => {
-              const part = mockSpareParts.find((sp) => sp.part_id === `P-00${pl.part_id}`);
+              const part = mockSpareParts.find((sp) => sp.partId === `P-00${pl.partId}`);
               return {
-                id: part?.part_id ?? String(pl.part_id),
-                name: part?.part_name ?? "Unknown Part",
+                id: part?.partId ?? String(pl.partId),
+                name: part?.partName ?? "Unknown Part",
                 qty: pl.quantity,
               };
             });
 
           return (
             <PartItem
-              key={pr.spare_part_request_id}
-              id={pr.spare_part_request_id}
-              requestedBy={`User-${pr.requested_by}`}
+              key={pr.sparePartRequestId}
+              id={pr.sparePartRequestId}
+              requestedBy={`User-${pr.requestedBy}`}
               status={pr.status}
-              requestedDate={pr.request_date.toISOString()}
+              requestedDate={pr.requestDate.toISOString()}
               parts={parts}
               mode="request"
               role="maintenance manager"

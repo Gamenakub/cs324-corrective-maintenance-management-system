@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { Button } from '@/app/components/ui/button';
 import { PageHeader } from '@/app/components/ui/page-header';
+import { useRegisterUser } from '@/app/hooks/useRegisterUser';
 
 export default function RegisterUserPage() {
   const [userId, setUserId] = useState('');
@@ -12,55 +13,27 @@ export default function RegisterUserPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+
+  const { registerUser, loading, error } = useRegisterUser();
 
   const handleRegister = async () => {
-    setError(null);
-    setLoading(true);
-
     if (!userId || !name || !password || !confirmPassword) {
-      setError('กรุณากรอกข้อมูลให้ครบถ้วน');
-      setLoading(false);
+      alert('กรุณากรอกข้อมูลให้ครบถ้วน');
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('รหัสผ่านไม่ตรงกัน');
-      setLoading(false);
+      alert('รหัสผ่านไม่ตรงกัน');
       return;
     }
 
-    try {
-      const res = await fetch(`${process.env.API_URL}/user`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          userId,
-          name,
-          password,
-          role: 'MT',
-        }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setError(data.message || 'สมัครผู้ใช้ล้มเหลว');
-        setLoading(false);
-        return;
-      }
-
-      alert('สร้างบัญชีผู้ใช้ช่างซ่อมบำรุงสำเร็จ!');
+    const success = await registerUser({ userId, name, password });
+    if (success) {
+      alert('✅ สร้างบัญชีผู้ใช้ช่างซ่อมบำรุงสำเร็จ!');
       setUserId('');
       setName('');
       setPassword('');
       setConfirmPassword('');
-    } catch (err) {
-      console.error(err);
-      setError('มีปัญหาเครือข่าย');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -78,7 +51,7 @@ export default function RegisterUserPage() {
             type="text"
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
             placeholder="เช่น TECH-001"
           />
         </div>
@@ -90,7 +63,7 @@ export default function RegisterUserPage() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"
             placeholder="ชื่อเต็ม"
           />
         </div>
@@ -103,22 +76,16 @@ export default function RegisterUserPage() {
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10"
               placeholder="••••••••"
             />
-            <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="flex items-center justify-center text-gray-500 h-full"
-              >
-                {showPassword ? (
-                  <EyeSlashIcon className="h-5 w-5" />
-                ) : (
-                  <EyeIcon className="h-5 w-5" />
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500"
+            >
+              {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+            </button>
           </div>
         </div>
 
@@ -130,22 +97,16 @@ export default function RegisterUserPage() {
               type={showConfirmPassword ? 'text' : 'password'}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full rounded-md border border-gray-300 px-3 py-2 pr-10"
               placeholder="••••••••"
             />
-            <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="flex items-center justify-center text-gray-500 h-full"
-              >
-                {showConfirmPassword ? (
-                  <EyeSlashIcon className="h-5 w-5" />
-                ) : (
-                  <EyeIcon className="h-5 w-5" />
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500"
+            >
+              {showConfirmPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+            </button>
           </div>
         </div>
 
