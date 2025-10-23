@@ -32,9 +32,9 @@ export class MachineTypeController {
     return this.service.create(dto);
   }
 
-  @Patch()
+  @Patch(':machine_type')
   async update(
-    @Query('machine_type') machine_type: string,
+    @Param('machine_type') machine_type: string,
     @Body() dto: UpdateMachineTypeDto,
   ) {
     return this.service.update(machine_type, dto);
