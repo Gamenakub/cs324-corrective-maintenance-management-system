@@ -22,9 +22,9 @@ export function useCreateMachineType() {
       const payload = {
         machineType: form.nameType.trim(),
         description: form.description.trim() || null,
-        partId: form.parts,
+        partIds: form.parts,
       };
-
+      console.log('Submitting payload:', payload);
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine-type`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -32,7 +32,7 @@ export function useCreateMachineType() {
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
+      if (!res.ok) {  
         const t = await res.text().catch(() => '');
         throw new Error(t || `สร้างประเภทเครื่องจักรล้มเหลว (${res.status})`);
       }

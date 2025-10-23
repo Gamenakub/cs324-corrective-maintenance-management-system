@@ -24,9 +24,7 @@ export default function MachineTypeDashboard() {
             type="machineType"
             data={machineTypes}
             actionHref={(row) =>
-              `/role-page/production-manager/machine-type-detail/${encodeURIComponent(
-                row.machineType
-              )}`
+              `/role-page/production-manager/manage-machinetype/${row.machineType}`
             }
           />
 

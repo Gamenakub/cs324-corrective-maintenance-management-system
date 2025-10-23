@@ -39,9 +39,7 @@ export default function MachineDashboard() {
             type="machine"
             data={machines.map((m) => ({ ...m, id: m.serialNo }))}
             actionHref={(row: Machine & { id: string }) =>
-              `/role-page/production-manager/manage-machine?serialNo=${encodeURIComponent(
-                row.serialNo
-              )}`
+              `/role-page/production-manager/manage-machine/${row.serialNo}`
             }
           />
         )}

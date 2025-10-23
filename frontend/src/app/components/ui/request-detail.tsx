@@ -128,7 +128,7 @@ export function RequestDetail({
           </p>
           <p className="text-sm">{m.description ?? "-"}</p>
           <p className="text-sm text-gray-500">
-            Deadline: {fmtDateTime(m.expectedDate as any)}
+            Deadline: {fmtDateTime((m as any).expectedDate)}
           </p>
 
           {/* Action buttons */}

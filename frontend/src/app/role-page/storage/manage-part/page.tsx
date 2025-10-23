@@ -6,7 +6,7 @@ import { PageHeader } from '@/app/components/ui/page-header';
 import { useAuth } from '@/app/context/AuthContext';
 import PartManageForm from '../../../components/forms/part-manage';
 
-const units = ['ชิ้น', 'เส้น', 'เมตร'];
+const units = ['pcs', 'L', 'm'];
 
 export default function CreatePartPage() {
   const { user } = useAuth();
@@ -21,47 +21,6 @@ export default function CreatePartPage() {
     available: '',
   });
 
-  // ✅ Fetch all parts to find latest partId
-  useEffect(() => {
-    (async () => {
-      try {
-        setLoading(true);
-        const res = await fetch(`${process.env.API_URL}/spare-part`, {
-          method: 'GET',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-        });
-
-        if (!res.ok) throw new Error('โหลดข้อมูลไม่สำเร็จ');
-        const data = await res.json();
-        const items = data.items ?? [];
-
-        if (items.length === 0) {
-          setForm((f) => ({ ...f, partId: 'SP-001' }));
-          return;
-        }
-
-        const sorted = [...items].sort((a, b) => {
-          const aNum = parseInt(a.partId.replace('SP-', ''), 10) || 0;
-          const bNum = parseInt(b.partId.replace('SP-', ''), 10) || 0;
-          return bNum - aNum;
-        });
-
-        const latest = sorted[0];
-        const nextId = `SP-${String(
-          (parseInt(latest.partId.replace('SP-', ''), 10) || 0) + 1
-        ).padStart(3, '0')}`;
-
-        setForm((f) => ({ ...f, partId: nextId }));
-      } catch (err) {
-        console.error(err);
-        alert('ไม่สามารถโหลดรหัสอะไหล่ล่าสุด');
-        setForm((f) => ({ ...f, partId: 'SP-001' }));
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
 
   const handleChange = (field: string, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -80,7 +39,7 @@ export default function CreatePartPage() {
         quantity: parseInt(form.quantity, 10),
         available: parseInt(form.available, 10),
       };
-
+      console.log('Submitting payload:', payload);
       const res = await fetch(`${process.env.API_URL}/spare-part`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -95,7 +54,7 @@ export default function CreatePartPage() {
       router.push('/role-page/storage');
     } catch (err) {
       console.error(err);
-      alert('เกิดข้อผิดพลาดในการสร้างอะไหล่');
+      alert('ไม่สามารถสร้างอะไหล่ได้'); 
     }
   };
 

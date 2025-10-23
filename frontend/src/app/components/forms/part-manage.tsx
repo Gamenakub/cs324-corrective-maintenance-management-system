@@ -34,6 +34,11 @@ export default function PartManageForm({
     );
   }
 
+    const handleQuantityChange = (value: string) => {
+        onChange('quantity', value);
+        onChange('available', value);
+    };
+
   return (
     <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-4">
       {/* Part ID */}
@@ -43,8 +48,7 @@ export default function PartManageForm({
           type="text"
           value={form.partId}
           onChange={(e) => onChange('partId', e.target.value)}
-          disabled
-          className="w-full border border-gray-300 rounded px-3 py-2 bg-gray-100"
+          className="w-full border border-gray-300 rounded px-3 py-2"
         />
       </div>
 
@@ -66,7 +70,7 @@ export default function PartManageForm({
           type="number"
           min={0}
           value={form.quantity}
-          onChange={(e) => onChange('quantity', e.target.value)}
+          onChange={(e) => handleQuantityChange(e.target.value)}
           className="w-full border border-gray-300 rounded px-3 py-2"
         />
       </div>
@@ -79,6 +83,7 @@ export default function PartManageForm({
           min={0}
           value={form.available}
           onChange={(e) => onChange('available', e.target.value)}
+          readOnly
           className="w-full border border-gray-300 rounded px-3 py-2"
         />
       </div>

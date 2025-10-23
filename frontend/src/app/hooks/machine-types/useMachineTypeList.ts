@@ -30,11 +30,10 @@ export function useMachineTypeList() {
 
         const mapped: MachineType[] = items.map((it: any, idx: number) => ({
           id: idx + 1,
-          typeName: it.machineType,
+          machineType: it.machineType,
           description: it.description ?? "",
           status: it.status ?? "",
         }));
-
         if (alive) setMachineTypes(mapped);
       } catch (e: any) {
         if (alive) setError(e?.message ?? "โหลดรายการประเภทเครื่องจักรไม่สำเร็จ");

@@ -134,12 +134,8 @@ machine: [
 
   machineType: [
     { key: "id", label: "ID" },
-    { key: "typeName", label: "Machine Type" },
-    {
-      key: "partsNeeded",
-      label: "Parts Needed",
-      render: (row: MachineTypeRow) => renderPartsList(row.partsNeeded),
-    },  
+    { key: "machineType", label: "Machine Type" },
+    { key: "description", label: "Description" },
   ],
   technician: [
     { key: "id", label: "Tech ID" },
