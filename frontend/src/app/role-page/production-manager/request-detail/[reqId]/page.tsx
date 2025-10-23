@@ -10,7 +10,7 @@ import type { MachineReqList } from "@/app/dto/machine.dto";
 import type { User } from "@/app/dto/user.dto";
 import type { SparePart } from "@/app/dto/spare-part.dto";
 import { UserStatus } from "@/app/enum/user-status.enum";
-import { useRepairRequestDetail } from "@/app/hooks/useRepairRequestDetail";
+import { useRepairRequestDetail } from "@/app/hooks/repair-requests/useRepairRequestDetail";
 
 export default function Page() {
   const { reqId } = useParams<{ reqId: string }>();

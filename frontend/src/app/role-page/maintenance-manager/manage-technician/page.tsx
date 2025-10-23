@@ -5,6 +5,7 @@ import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { Button } from '@/app/components/ui/button';
 import { PageHeader } from '@/app/components/ui/page-header';
 import { useCreateTechnician } from '@/app/hooks/users/useCreateTechnician';
+import { UserRole } from '@/app/enum/user-role.enum';
 
 export default function RegisterUserPage() {
   const [userId, setUserId] = useState('');
@@ -27,7 +28,8 @@ export default function RegisterUserPage() {
       return;
     }
 
-    const success = await registerUser({ userId, name, password });
+    const role = UserRole.MT
+    const success = await registerUser({ userId, name, password, role});
     if (success) {
       alert('✅ สร้างบัญชีผู้ใช้ช่างซ่อมบำรุงสำเร็จ!');
       setUserId('');

@@ -1,5 +1,8 @@
 'use client';
 
+import { User } from '@/app/dto/user.dto';
+import { UserRole } from '@/app/enum/user-role.enum';
+import { UserStatus } from '@/app/enum/user-status.enum';
 import { useState } from 'react';
 
 export function useCreateTechnician() {
@@ -10,13 +13,9 @@ export function useCreateTechnician() {
     userId,
     name,
     password,
-    role = 'MT',
-  }: {
-    userId: string;
-    name: string;
-    password: string;
-    role?: string;
-  }) => {
+    role,
+    status = UserStatus.ACTIVE
+  }: User) => {
     setError(null);
     setLoading(true);
 
@@ -25,7 +24,7 @@ export function useCreateTechnician() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ userId, name, password, role }),
+        body: JSON.stringify({ userId, name, password, role, status}),
       });
 
       if (!res.ok) {
