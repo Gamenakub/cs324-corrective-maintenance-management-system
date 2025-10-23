@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { PageHeader } from '@/app/components/ui/page-header';
 import { SummaryCards } from '@/app/components/ui/summary-card';
 import { DataTable } from '@/app/components/ui/data-table';
-import { machineStatusMap } from '@/app/utils/status-map';
+import { machineRepairStatusMap } from '@/app/utils/status-map';
 import type { Machine } from '@/app/dto/machine.dto';
 
 type MachinesListResponse =
@@ -28,7 +28,7 @@ export default function MachineDashboard() {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`${process.env.API_URL}/machines`, {
+        const res = await fetch(`${process.env.API_URL}/machine`, {
           method: 'GET',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -40,6 +40,7 @@ export default function MachineDashboard() {
         }
 
         const data: MachinesListResponse = await res.json();
+        console
         const items = Array.isArray(data) ? data : data.items ?? [];
         if (!alive) return;
 
@@ -79,16 +80,21 @@ export default function MachineDashboard() {
         </div>
 
         {/* ✅ Summary cards */}
-        <SummaryCards data={machines} statusMap={machineStatusMap} />
+        <SummaryCards
+          data={machines}
+          statusMap={machineRepairStatusMap}
+          statusKey="repairStatus"
+        />
+
 
         {/* ✅ Use DataTable */}
         {!loading && (
           <DataTable
             type="machine"
-            data={machines.map((m) => ({ ...m, id: m.serial_no }))}
+            data={machines.map((m) => ({ ...m, id: m.serialNo }))}
             actionHref={(row: Machine & { id: string }) =>
               `/role-page/production-manager/manage-machine?serialNo=${encodeURIComponent(
-                row.serial_no
+                row.serialNo
               )}`
             }
           />

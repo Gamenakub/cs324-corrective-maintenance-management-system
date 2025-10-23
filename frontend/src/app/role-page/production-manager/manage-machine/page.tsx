@@ -1,17 +1,11 @@
 'use client';
 
-import MachineForm from '../../../components/forms/machine-manage';
-import { useState, useEffect } from 'react';
-import { Button } from '@/app/components/ui/button';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/app/context/AuthContext';
 import { PageHeader } from '@/app/components/ui/page-header';
+import MachineForm from '../../../components/forms/machine-manage';
 
-
-type MachineType = { 
-  machineType: string,
-  description: string, 
-  status: string 
-};
+type MachineType = { machineType: string; description: string; status: string };
 
 export default function CreateMachinePage() {
   const { user } = useAuth();
@@ -33,25 +27,16 @@ export default function CreateMachinePage() {
     (async () => {
       try {
         setLoadingTypes(true);
-        setTypesError(null);
-
-        const res = await fetch(`${process.env.API_URL}/machine-types`, {
+        const res = await fetch(`${process.env.API_URL}/machine-type`, {
           method: 'GET',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
         });
-        if (!res.ok) {
-          const t = await res.text().catch(() => '');
-          throw new Error(t || `Fetch failed: ${res.status}`);
-        }
-
+        if (!res.ok) throw new Error(await res.text());
         const data = (await res.json()) as { items: MachineType[] };
-        if (!alive) return;
-
-        setMachineTypes(data.items);
-      } catch (e: any) {
-        if (!alive) return;
-        setTypesError(e?.message ?? 'โหลดประเภทเครื่องจักรไม่สำเร็จ');
+        if (alive) setMachineTypes(data.items);
+      } catch (err: any) {
+        if (alive) setTypesError(err.message);
       } finally {
         if (alive) setLoadingTypes(false);
       }
@@ -74,44 +59,42 @@ export default function CreateMachinePage() {
     try {
       const payload = {
         serialNo: form.serialNo.trim(),
-        name: form.name.trim(),
+        machineName: form.name.trim(),
         description: form.description.trim(),
         machineType: form.machineType,
-        createdBy: user?.id,
       };
 
-      const res = await fetch(`${process.env.API_URL}/machines`, {
+      const res = await fetch(`${process.env.API_URL}/machine`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        const t = await res.text().catch(() => '');
-        alert(t || 'สร้างเครื่องจักรล้มเหลว');
-        return;
-      }
+      if (!res.ok) throw new Error(await res.text());
 
       const data = await res.json();
-      alert(`สร้างเครื่องจักรสำเร็จ: ${data.name}`);
+      alert(`สร้างเครื่องจักรสำเร็จ: ${data.machineName}`);
       setForm({ serialNo: '', name: '', description: '', machineType: '' });
-    } catch (err) {
-      console.error(err);
-      alert('มีปัญหาเครือข่าย');
+    } catch (err: any) {
+      alert(err.message || 'มีปัญหาเครือข่าย');
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Header */}
-      <PageHeader/>
-
-      {/* Main Content */}
+      <PageHeader />
       <div className="max-w-3xl mx-auto py-6 px-4">
-        <MachineForm serialNo={null} />
+        <MachineForm
+          serialNo={null}
+          machineTypes={machineTypes}
+          form={form}
+          loadingTypes={loadingTypes}
+          typesError={typesError}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+        />
       </div>
     </div>
   );
 }
-

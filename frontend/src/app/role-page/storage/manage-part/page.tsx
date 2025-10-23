@@ -1,60 +1,70 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { Button } from '@/app/components/ui/button';
-import { useAuth } from '@/app/context/AuthContext';
+import { useRouter } from 'next/navigation';
 import { PageHeader } from '@/app/components/ui/page-header';
+import { useAuth } from '@/app/context/AuthContext';
+import PartManageForm from '../../../components/forms/part-manage';
 
 const units = ['ชิ้น', 'เส้น', 'เมตร'];
 
-export default function ManagePartPage() {
+export default function CreatePartPage() {
   const { user } = useAuth();
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const partId = searchParams.get('part_id'); // ถ้ามี = แก้ไข, ถ้าไม่มี = สร้างใหม่
 
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
+    partId: '',
     partName: '',
     unit: '',
     quantity: '',
     available: '',
   });
 
-  // โหลดข้อมูลถ้าเป็นโหมดแก้ไข
+  // ✅ Fetch all parts to find latest partId
   useEffect(() => {
-    if (!partId) return;
-
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${process.env.API_URL}/spare-parts/detail?part_id=${partId}`, {
+        const res = await fetch(`${process.env.API_URL}/spare-part`, {
           method: 'GET',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
         });
+
         if (!res.ok) throw new Error('โหลดข้อมูลไม่สำเร็จ');
         const data = await res.json();
+        const items = data.items ?? [];
 
-        setForm({
-          partName: data.partName,
-          unit: data.unit,
-          quantity: String(data.quantity),
-          available: String(data.available),
+        if (items.length === 0) {
+          setForm((f) => ({ ...f, partId: 'SP-001' }));
+          return;
+        }
+
+        const sorted = [...items].sort((a, b) => {
+          const aNum = parseInt(a.partId.replace('SP-', ''), 10) || 0;
+          const bNum = parseInt(b.partId.replace('SP-', ''), 10) || 0;
+          return bNum - aNum;
         });
+
+        const latest = sorted[0];
+        const nextId = `SP-${String(
+          (parseInt(latest.partId.replace('SP-', ''), 10) || 0) + 1
+        ).padStart(3, '0')}`;
+
+        setForm((f) => ({ ...f, partId: nextId }));
       } catch (err) {
         console.error(err);
-        alert('ไม่สามารถโหลดข้อมูลอะไหล่');
+        alert('ไม่สามารถโหลดรหัสอะไหล่ล่าสุด');
+        setForm((f) => ({ ...f, partId: 'SP-001' }));
       } finally {
         setLoading(false);
       }
     })();
-  }, [partId]);
+  }, []);
 
-  const handleChange = (field: string, value: string) => {
-    setForm({ ...form, [field]: value });
-  };
+  const handleChange = (field: string, value: string) =>
+    setForm((prev) => ({ ...prev, [field]: value }));
 
   const handleSubmit = async () => {
     if (!form.partName || !form.unit || !form.quantity || !form.available) {
@@ -64,112 +74,43 @@ export default function ManagePartPage() {
 
     try {
       const payload = {
+        partId: form.partId,
         partName: form.partName.trim(),
         unit: form.unit,
         quantity: parseInt(form.quantity, 10),
         available: parseInt(form.available, 10),
       };
 
-      const url = partId
-        ? `${process.env.API_URL}/spare-parts?part_id=${partId}`
-        : `${process.env.API_URL}/spare-parts`;
-
-      const method = partId ? 'PATCH' : 'POST';
-
-      const res = await fetch(url, {
-        method,
+      const res = await fetch(`${process.env.API_URL}/spare-part`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        alert(partId ? 'อัปเดตข้อมูลล้มเหลว' : 'สร้างอะไหล่ล้มเหลว');
-        return;
-      }
-
+      if (!res.ok) throw new Error('สร้างอะไหล่ล้มเหลว');
       const data = await res.json();
-      alert(partId ? `แก้ไขสำเร็จ: ${data.partName}` : `สร้างอะไหล่สำเร็จ: ${data.partName}`);
 
-      router.push('/role-page/storage'); // กลับไปหน้า dashboard
+      alert(`สร้างอะไหล่สำเร็จ: ${data.partName}`);
+      router.push('/role-page/storage');
     } catch (err) {
       console.error(err);
-      alert('มีปัญหาเครือข่าย');
+      alert('เกิดข้อผิดพลาดในการสร้างอะไหล่');
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-100">
-      {/* Header */}
       <PageHeader />
-
-      {/* Main Content */}
       <div className="max-w-3xl mx-auto py-6 px-4">
-        <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-4">
-          {loading ? (
-            <p className="text-center">กำลังโหลดข้อมูล...</p>
-          ) : (
-            <>
-              <div>
-                <label className="block text-sm font-medium mb-1">ชื่ออะไหล่</label>
-                <input
-                  type="text"
-                  value={form.partName}
-                  onChange={(e) => handleChange('partName', e.target.value)}
-                  className="w-full border border-gray-300 rounded px-3 py-2"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1">จำนวนที่สต็อก</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={form.quantity}
-                  onChange={(e) => handleChange('quantity', e.target.value)}
-                  className="w-full border border-gray-300 rounded px-3 py-2"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1">จำนวนที่ใช้ได้</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={form.available}
-                  onChange={(e) => handleChange('available', e.target.value)}
-                  className="w-full border border-gray-300 rounded px-3 py-2"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1">หน่วย</label>
-                <select
-                  value={form.unit}
-                  onChange={(e) => handleChange('unit', e.target.value)}
-                  className="w-full border border-gray-300 rounded px-3 py-2"
-                >
-                  <option value="">-- เลือกหน่วย --</option>
-                  {units.map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex justify-end">
-                <Button
-                  onClick={handleSubmit}
-                  className="px-6 py-2 bg-green-200 hover:bg-green-300 text-black font-medium rounded-lg transition"
-                  type="button"
-                >
-                  {partId ? 'บันทึกการแก้ไข' : 'สร้างอะไหล่'}
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
+        <PartManageForm
+          form={form}
+          units={units}
+          loading={loading}
+          isEdit={false}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+        />
       </div>
     </div>
   );

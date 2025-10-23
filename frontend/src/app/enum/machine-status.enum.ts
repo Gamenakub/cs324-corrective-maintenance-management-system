@@ -1,6 +1,10 @@
 export enum MachineStatus {
-  ACTIVE = "active",
-  REPAIRING = "repairing",
-  BROKEN = "broken",
-  INACTIVE = "inactive",
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+}
+
+export enum MachineRepairStatus {
+  AVAILABLE = 'available',
+  REPAIRING = 'repairing',
+  BROKEN = 'broken'
 }

@@ -38,16 +38,18 @@
                 </thead>
                 <tbody className="divide-y">
                 {data.map((row) => (
-                    <tr key={row.id} className="hover:bg-gray-50">
+                    <tr key={String(row.id)} className="hover:bg-gray-50">
                     {columns.map((col) => (
-                        <td key={col.key as string} className="p-4">
+                        <td key={`${row.id}-${String(col.key)}`} className="p-4">
                         {col.render ? col.render(row) : (row as any)[col.key]}
                         </td>
                     ))}
                     {actionHref && (
-                        <td className="p-4">
+                        <td key={`${row.id}-action`} className="p-4">
                         <Link href={actionHref(row)}>
-                            <Button className="bg-white border border-gray hover:border-blue-500 hover:text-blue-500">ดูรายละเอียด</Button>
+                            <Button className="bg-white border border-gray hover:border-blue-500 hover:text-blue-500">
+                            ดูรายละเอียด
+                            </Button>
                         </Link>
                         </td>
                     )}

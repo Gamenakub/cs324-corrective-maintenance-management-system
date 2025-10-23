@@ -1,28 +1,28 @@
 import { MachineStatus } from "../enum/machine-status.enum";
-import { RepairRequestStatus } from "../enum/repair-request-status.enum";
+import { MachineRepairStatus } from "../enum/machine-status.enum";
 import { Comment } from "./comment.dto";
 
 export interface Machine {
-  serial_no: string;
-  machine_name: string;
-  machine_status: MachineStatus;
-  repair_status: RepairRequestStatus | null;
-  machine_type: string;
+  serialNo: string;
+  machineName: string;
+  machineStatus: MachineStatus;
+  repairStatus: MachineRepairStatus;
+  machineType: string;
   description?: string | null;
 }
 
 export interface MachineReqList {
-  serial_no: string;
-  repair_request_id: number;
+  serialNo: string;
+  repairRequestId: number;
   description?: string | null;
-  expected_date?: Date | null;
+  expectedDate?: Date | null;
   Comment?: Comment | null;
 }
 
 export interface MachineTaskList {
-  serial_no: string;
-  repair_request_id: number;
-  task_no: number;
+  serialNo: string;
+  repairRequestId: number;
+  taskNo: number;
   description?: string | null;
-  expected_date?: Date | null;
+  expectedDate?: Date | null;
 }

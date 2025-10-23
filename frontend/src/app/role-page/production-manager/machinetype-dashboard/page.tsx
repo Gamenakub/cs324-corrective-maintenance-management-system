@@ -27,7 +27,7 @@ export default function MachineTypeDashboard() {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`${process.env.API_URL}/machine-types`, {
+        const res = await fetch(`${process.env.API_URL}/machine-type`, {
           method: "GET",
           credentials: "include",
           headers: { "Content-Type": "application/json" },

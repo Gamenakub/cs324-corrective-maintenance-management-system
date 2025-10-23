@@ -20,7 +20,7 @@ export class RequestRepository {
   // ดึงคำขอเดี่ยว
   async findById(id: number): Promise<RRRow | null> {
     const rows = await this.db.queryRows<RRRow>(
-      `SELECT repair_request_id, description, requested_by, request_to, deadline, status, serial_no
+      `SELECT repair_request_id, request_date, requested_by, request_to, status
        FROM Repair_Request WHERE repair_request_id = ? LIMIT 1`,
       [id],
     );
@@ -31,7 +31,7 @@ export class RequestRepository {
   async findByIdTx(conn: any, id: number): Promise<RRRow | null> {
     const rows = await queryRowsTx<RRRow>(
       conn,
-      `SELECT repair_request_id, description, requested_by, request_to, deadline, status, serial_no
+      `SELECT repair_request_id, requested_by, request_to, status
        FROM Repair_Request WHERE repair_request_id = ?`,
       [id],
     );
@@ -43,7 +43,7 @@ export class RequestRepository {
     return execTx(
       conn,
       `INSERT INTO Repair_Request (request_date, requested_by, request_to, status)
-       VALUES (CURDATE(), ?, ?, 'PENDING')`,
+       VALUES (CURDATE(), ?, ?, 'NEW')`,
       [payload.requestedBy, payload.requestTo],
     );
   }
@@ -82,7 +82,7 @@ export class RequestRepository {
   async updateMachinesStatusByRequestTx(conn: any, rrId: number, newStatus: string) {
     return execTx(
       conn,
-      `UPDATE machine m
+      `UPDATE Machine m
          JOIN Machine_Req_List l ON l.serial_no = m.serial_no
        SET m.repair_status = ?
        WHERE l.repair_request_id = ?`,
@@ -104,10 +104,10 @@ export class RequestRepository {
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
     return this.db.queryRows<RRRow>(
-      `SELECT rr.repair_request_id, rr.description, rr.requested_by, rr.request_to, rr.deadline, rr.status
+      `SELECT rr.repair_request_id, rr.request_date, rr.requested_by, rr.request_to, rr.status
        FROM Repair_Request rr
        ${whereSql}
-       ORDER BY rr.repair_request_id DESC`,
+       ORDER BY rr.repair_request_id ASC`,
       p,
     );
   }

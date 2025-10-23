@@ -1,5 +1,4 @@
 import { StatusBadge } from "../components/ui/status-badge";
-import { SparePart } from "../dto/spare-part.dto";
 import { SparePartPurchaseStatus } from "../enum/spare-part-purchase-status.enum";
 import { SparePartRequestStatus } from "../enum/spare-part-request-status.enum";
 
@@ -75,10 +74,9 @@ const renderPartsList = (parts: unknown) => {
 export const tableConfigs: Record<string, Column<any>[]> = {
   repair: [
     { key: "id", label: "Repair ID" },
-    { key: "machineId", label: "Machine" },
-    { key: "description", label: "Description" },
     { key: "requestedBy", label: "Requested By" },
-    { key: "deadline", label: "Deadline" },
+    { key: "requestedTo", label: "Requested To" },
+    { key: "requestDate", label: "Requested By" },
     { key: "status", label: "Status", render: (row) => <StatusBadge type="repair" status={row.status} /> },
   ],
   task: [
@@ -120,13 +118,20 @@ export const tableConfigs: Record<string, Column<any>[]> = {
     },
   ],
 
-  machine: [
-    { key: "serialNo", label: "Serial No" },
-    { key: "machineName", label: "Machine Name" },
-    { key: "machineType", label: "Type" },
-    { key: "description", label: "Description" },
-    { key: "status", label: "Status", render: (row) => <StatusBadge type="machine" status={row.status} /> },
-  ],
+machine: [
+  { key: "serialNo", label: "Serial No" },
+  { key: "machineName", label: "Machine Name" },
+  { key: "machineType", label: "Type" },
+  { key: "description", label: "Description" },
+  {
+    key: "repairStatus",
+    label: "Status",
+    render: (row) => (
+      <StatusBadge type="machine_rep" status={row.repairStatus} />
+    ),
+  },
+],
+
   machineType: [
     { key: "id", label: "ID" },
     { key: "typeName", label: "Machine Type" },
@@ -143,7 +148,9 @@ export const tableConfigs: Record<string, Column<any>[]> = {
   ],
   parts: [
     { key: "id", label: "Part ID" },
-    { key: "name", label: "Part Name" },
+    { key: "partName", label: "Part Name" },
     { key: "quantity", label: "Quantity" },
+    { key: "available", label: "Available" },
+    { key: "unit", label: "Unit" },
   ],
 };

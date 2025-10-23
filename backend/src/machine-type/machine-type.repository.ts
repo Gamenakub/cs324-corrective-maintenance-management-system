@@ -50,11 +50,21 @@ export class MachineTypeRepository {
   }
 
   async insert(dto: CreateMachineTypeDto) {
-    return this.db.exec(
+    // ✅ Insert into Machine_Type
+    await this.db.exec(
       `INSERT INTO Machine_Type (machine_type, description)
        VALUES (?, ?)`,
       [dto.machineType, dto.description ?? null],
     );
+
+    // ✅ Insert parts into Machine_Part_List (if any)
+    if (dto.partId && dto.partId.length > 0) {
+      const values = dto.partId.map((id) => `('${dto.machineType}', '${id}')`).join(',');
+      await this.db.exec(
+        `INSERT INTO Machine_Part_List (machine_type, part_id)
+         VALUES ${values}`,
+      );
+    }
   }
 
   async updateFields(machineType: string, dto: UpdateMachineTypeDto) {

@@ -5,10 +5,9 @@ import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { Button } from '@/app/components/ui/button';
 import { PageHeader } from '@/app/components/ui/page-header';
 
-export default function RegisterPage() {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
+export default function RegisterUserPage() {
+  const [userId, setUserId] = useState('');
+  const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -20,7 +19,7 @@ export default function RegisterPage() {
     setError(null);
     setLoading(true);
 
-    if (!firstName || !lastName || !email || !password || !confirmPassword) {
+    if (!userId || !name || !password || !confirmPassword) {
       setError('กรุณากรอกข้อมูลให้ครบถ้วน');
       setLoading(false);
       return;
@@ -33,79 +32,66 @@ export default function RegisterPage() {
     }
 
     try {
-      const res = await fetch(`${process.env.API_URL}/auth/register`, {
+      const res = await fetch(`${process.env.API_URL}/user`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          firstName,
-          lastName,
-          email,
+          userId,
+          name,
           password,
+          role: 'MT',
         }),
       });
 
       if (!res.ok) {
-        const data = await res.json();
-        setError(data.message || 'สมัครบัญชีผู้ใช้ล้มเหลว');
+        const data = await res.json().catch(() => ({}));
+        setError(data.message || 'สมัครผู้ใช้ล้มเหลว');
         setLoading(false);
         return;
       }
 
-      alert('สมัครบัญชีผู้ใช้สำเร็จ!');
-      setFirstName('');
-      setLastName('');
-      setEmail('');
+      alert('สร้างบัญชีผู้ใช้ช่างซ่อมบำรุงสำเร็จ!');
+      setUserId('');
+      setName('');
       setPassword('');
       setConfirmPassword('');
-      setLoading(false);
     } catch (err) {
       console.error(err);
       setError('มีปัญหาเครือข่าย');
+    } finally {
       setLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <PageHeader/>
-      {/* Form Card */}
-      <div className="max-w-3xl mx-auto bg-white shadow rounded-lg py-6 px-4 mt-6">
-        <h1 className="text-3xl font-bold text-center mb-4">พนักงานซ่อมบำรุง</h1> 
+      <PageHeader />
 
-        {/* Name Fields */}
-        <div className="flex gap-4 mb-4">
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700">ชื่อ</label>
-            <input
-              type="text"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-              placeholder="ชื่อจริง"
-            />
-          </div>
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700">นามสกุล</label>
-            <input
-              type="text"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-              placeholder="นามสกุล"
-            />
-          </div>
+      <div className="max-w-3xl mx-auto bg-white shadow rounded-lg py-6 px-4 mt-6">
+        <h1 className="text-3xl font-bold text-center mb-4">สมัครผู้ใช้ช่างซ่อมบำรุง</h1>
+
+        {/* User ID */}
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-700">รหัสผู้ใช้</label>
+          <input
+            type="text"
+            value={userId}
+            onChange={(e) => setUserId(e.target.value)}
+            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+            placeholder="เช่น TECH-001"
+          />
         </div>
 
-        {/* Email */}
+        {/* Name */}
         <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700">อีเมล</label>
+          <label className="block text-sm font-medium text-gray-700">ชื่อ-นามสกุล</label>
           <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-            placeholder="your@example.com"
+            placeholder="ชื่อเต็ม"
           />
         </div>
 
@@ -126,7 +112,11 @@ export default function RegisterPage() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="flex items-center justify-center text-gray-500 h-full"
               >
-                {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                {showPassword ? (
+                  <EyeSlashIcon className="h-5 w-5" />
+                ) : (
+                  <EyeIcon className="h-5 w-5" />
+                )}
               </button>
             </div>
           </div>
@@ -147,14 +137,17 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="flex items-center justify-center h-full text-gray-500"
+                className="flex items-center justify-center text-gray-500 h-full"
               >
-                {showConfirmPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                {showConfirmPassword ? (
+                  <EyeSlashIcon className="h-5 w-5" />
+                ) : (
+                  <EyeIcon className="h-5 w-5" />
+                )}
               </button>
             </div>
           </div>
         </div>
-
 
         {/* Error Message */}
         {error && <p className="text-red-600 mb-4">{error}</p>}
@@ -165,7 +158,7 @@ export default function RegisterPage() {
           disabled={loading}
           className="w-full bg-blue-400 hover:bg-blue-500 text-white font-medium rounded-lg py-3 shadow-md"
         >
-          {loading ? 'กำลังสมัคร...' : 'สมัครบัญชีผู้ใช้'}
+          {loading ? 'กำลังสมัคร...' : 'สร้างผู้ใช้'}
         </Button>
       </div>
     </div>

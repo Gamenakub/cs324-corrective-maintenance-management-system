@@ -2,7 +2,7 @@ import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.e
 import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
 import { RepairRequestStatus } from "@/app/enum/repair-request-status.enum";
 import { RepairTaskStatus } from "@/app/enum/repair-task-status.enum";
-import { MachineStatus } from "@/app/enum/machine-status.enum";
+import { MachineRepairStatus, MachineStatus } from "@/app/enum/machine-status.enum";
 import { UserStatus } from "@/app/enum/user-status.enum";
 
 // 🔹 Purchase Status
@@ -50,9 +50,13 @@ export const repairTaskStatusMap: Record<RepairTaskStatus, { label: string; colo
 // 🔹 Machine Status
 export const machineStatusMap: Record<MachineStatus, { label: string; color: string }> = {
   [MachineStatus.ACTIVE]: { label: "Active", color: "bg-green-100 text-green-700" },
-  [MachineStatus.REPAIRING]: { label: "Repairing", color: "bg-amber-100 text-amber-700" },
-  [MachineStatus.BROKEN]: { label: "Broken", color: "bg-rose-100 text-rose-700" },
   [MachineStatus.INACTIVE]: { label: "Inactive", color: "bg-gray-100 text-gray-700" },
+};
+
+export const machineRepairStatusMap: Record<MachineRepairStatus, { label: string; color: string }> = {
+  [MachineRepairStatus.AVAILABLE]: { label: "Available for Repair", color: "bg-green-100 text-green-700" },
+  [MachineRepairStatus.REPAIRING]: { label: "Repairing", color: "bg-amber-100 text-amber-700" },
+  [MachineRepairStatus.BROKEN]: { label: "Broken", color: "bg-red-100 text-red-700" },
 };
 
 // 🔹 User Status

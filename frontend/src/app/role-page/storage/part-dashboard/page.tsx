@@ -1,119 +1,129 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '@/app/components/ui/page-header';
-import { DataTable } from '@/app/components/ui/data-table';
+import { RequestDetail } from '../../../components/ui/request-detail';
+import { RepairRequestStatus } from '@/app/enum/repair-request-status.enum';
+import type { RepairRequest } from '@/app/dto/repair-request.dto';
+import type { MachineReqList } from '@/app/dto/machine.dto';
+import type { User } from '@/app/dto/user.dto';
+import type { SparePart } from '@/app/dto/spare-part.dto';
+import { UserStatus } from '@/app/enum/user-status.enum';
 
-type SparePart = {
-  id: number | string;
-  partId: number | string;
-  partName: string;
-  unit: string;
-  quantity: number;
-  available: number;
-};
+// ✅ Normalize helpers
+function normalizeUser(u: any): User {
+  return {
+    user_id: String(u.user_id),
+    name: u.name?.trim() ?? '',
+    role: u.role,
+    status: u.status ?? UserStatus.ACTIVE,
+    password: '',
+  };
+}
 
-type PartsListResponse =
-  | SparePart[]
-  | {
-      items: any[];
-      total?: number;
-      page?: number;
-      pageSize?: number;
-    };
+function normalizePart(p: any): SparePart {
+  return {
+    partId: p.part_id ?? p.partId,
+    partName: p.part_name ?? p.partName,
+    unit: p.unit ?? '',
+    quantity: p.quantity ?? 0,
+    available: p.available ?? 0,
+  };
+}
 
-export default function PartDashboard() {
-  const [parts, setParts] = useState<SparePart[]>([]);
+export default function RequestDetailPage({
+  searchParams,
+}: {
+  searchParams?: { requestId?: string };
+}) {
+  const [request, setRequest] = useState<RepairRequest | null>(null);
+  const [machines, setMachines] = useState<MachineReqList[]>([]);
+  const [technicians, setTechnicians] = useState<User[]>([]);
+  const [spareParts, setSpareParts] = useState<SparePart[]>([]);
   const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const page = 1;
-  const pageSize = 200;
-  const q = '';
+  const requestId = searchParams?.requestId ?? '1'; // fallback
 
   useEffect(() => {
     let alive = true;
 
-    (async () => {
+    async function loadData() {
       try {
         setLoading(true);
-        setErr(null);
+        setError(null);
 
-        const url = new URL(`${process.env.API_URL}/spare-parts`);
-        if (q) url.searchParams.set('q', q);
-        url.searchParams.set('page', String(page));
-        url.searchParams.set('pageSize', String(pageSize));
+        // ✅ Fetch request, technicians, and spare parts in parallel
+        const [reqRes, techRes, partRes] = await Promise.all([
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-request/${requestId}`, {
+            credentials: 'include',
+          }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/user?role=MT`, {
+            credentials: 'include',
+          }),
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/spare-part`, {
+            credentials: 'include',
+          }),
+        ]);
 
-        const res = await fetch(url.toString(), {
-          method: 'GET',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-        });
-        if (!res.ok) {
-          const t = await res.text().catch(() => '');
-          throw new Error(t || `Fetch failed: ${res.status}`);
-        }
+        if (!reqRes.ok) throw new Error(`โหลดคำขอซ่อมไม่สำเร็จ (${reqRes.status})`);
+        if (!techRes.ok) throw new Error(`โหลดรายชื่อช่างไม่สำเร็จ (${techRes.status})`);
+        if (!partRes.ok) throw new Error(`โหลดข้อมูลอะไหล่ไม่สำเร็จ (${partRes.status})`);
 
-        const data: PartsListResponse = await res.json();
+        const reqData = await reqRes.json();
+        const techData = await techRes.json();
+        const partData = await partRes.json();
+
         if (!alive) return;
 
-        const rawItems = Array.isArray(data) ? data : data.items ?? [];
-        const normalized: SparePart[] = rawItems.map(normalizePart);
-        setParts(normalized);
+        // ✅ Normalize & set data
+        setRequest({
+          repair_request_id: reqData.repair_request_id,
+          requested_by: reqData.requested_by,
+          request_to: reqData.request_to,
+          status: reqData.status as RepairRequestStatus,
+          request_date: new Date(reqData.request_date ?? Date.now()),
+        });
+
+        setMachines(reqData.machines ?? []);
+
+        const rawTech = Array.isArray(techData) ? techData : techData.items ?? [];
+        const filteredTechs = rawTech.map(normalizeUser).filter((t) => t.role === 'MT');
+        setTechnicians(filteredTechs);
+
+        const rawParts = Array.isArray(partData) ? partData : partData.items ?? [];
+        setSpareParts(rawParts.map(normalizePart));
       } catch (e: any) {
         if (!alive) return;
-        setErr(e?.message ?? 'โหลดข้อมูลอะไหล่ไม่สำเร็จ');
+        setError(e?.message ?? 'โหลดข้อมูลไม่สำเร็จ');
       } finally {
         if (alive) setLoading(false);
       }
-    })();
+    }
 
+    loadData();
     return () => {
       alive = false;
     };
-  }, [q, page, pageSize]);
+  }, [requestId]);
+
+  if (loading) return <div className="p-6">กำลังโหลดข้อมูล...</div>;
+  if (error) return <div className="p-6 text-red-600">{error}</div>;
+  if (!request) return <div className="p-6">ไม่พบคำขอซ่อม</div>;
 
   return (
-    <div className="min-h-screen flex relative">
-      <main className="flex-1">
-        <PageHeader />
+    <div className="min-h-screen bg-gray-100">
+      <PageHeader />
 
-        <div className="px-4 pt-4">
-          {loading && (
-            <div className="mb-4 w-full rounded-md border bg-white p-4">
-              กำลังโหลดข้อมูลอะไหล่...
-            </div>
-          )}
-          {err && (
-            <div className="mb-4 w-full rounded-md border border-red-300 bg-red-50 p-4 text-red-700">
-              {err}
-            </div>
-          )}
-        </div>
-
-
-        {/* Table */}
-        <DataTable
-          type="parts"
-          data={parts}
-          actionHref={(row: SparePart) =>
-            `/role-page/storage/part-detail?partId=${row.partId}`
-          }
+      <div className="max-w-6xl mx-auto p-6">
+        <RequestDetail
+          request={request}
+          machines={machines}
+          technicians={technicians}
+          spareParts={spareParts}
+          role="maintenance manager"
         />
-      </main>
+      </div>
     </div>
   );
 }
-/** Normalize ฟิลด์จาก backend ให้เข้ากับ UI */
-function normalizePart(x: any): SparePart {
-  const partId = x.part_code ?? x.partId ?? x.code ?? `P-${x.part_id ?? x.id}`;
-  return {
-    id: partId,
-    partId: partId,
-    partName: x.name ?? x.partName ?? '',
-    quantity: x.quantity_stocked ?? x.quantityStocked ?? x.stock ?? 0,
-    available: x.quantity_available ?? x.quantityAvailable ?? x.available ?? 0,
-    unit: x.unit ?? x.uom ?? 'ชิ้น',
-  };
-}
-

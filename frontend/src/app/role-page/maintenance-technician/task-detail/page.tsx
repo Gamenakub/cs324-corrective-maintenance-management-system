@@ -97,7 +97,7 @@ export default function TaskDetailPage() {
     {
       serial_no: "MC-002",
       machine_name: "Conveyor Belt",
-      machine_status: MachineStatus.REPAIRING,
+      machine_status: MachineStatus.ACTIVE,
       repair_status: null,
       machine_type: "CONVEYOR",
       description: "Assembly line conveyor belt",
