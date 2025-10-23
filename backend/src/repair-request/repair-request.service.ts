@@ -27,16 +27,24 @@ export class RequestService {
     return `${y}-${m}-${day}`;
   }
 
-private toMachineReqObj = (r: any): RepairRequestMachineDto => ({
-  serialNo: r.serial_no ?? r.serialNo ?? null,
-  description: r.req_description ?? r.description ?? null, // รองรับทั้ง alias จาก Machine_Req_List
-  expectedDate: r.expected_date instanceof Date ? this.formatDate(r.expected_date) : String(r.expected_date),
-  machineName: r.machine_name ?? r.machineName ?? null,
-  machineStatus: r.machine_status ?? r.machineStatus ?? null,
-  repairStatus: r.repair_status ?? r.repairStatus ?? null,
-  machineType: r.machine_type ?? r.machineType ?? null,
-  machineDescription: r.machine_description ?? r.machineDescription ?? null,
-});
+private toMachineReqObj = (r: any): RepairRequestMachineDto => {
+  const rawDate = r.expected_date ?? r.expectedDate ?? null;
+
+  return {
+    serialNo: r.serial_no ?? r.serialNo ?? null,
+    description: r.req_description ?? r.description ?? null,
+    expectedDate: 
+    rawDate instanceof Date
+        ? this.formatDate(rawDate)
+        : this.formatDate(new Date(rawDate)),
+    machineName: r.machine_name ?? r.machineName ?? null,
+    machineStatus: r.machine_status ?? r.machineStatus ?? null,
+    repairStatus: r.repair_status ?? r.repairStatus ?? null,
+    machineType: r.machine_type ?? r.machineType ?? null,
+    machineDescription: r.machine_description ?? r.machineDescription ?? null,
+  };
+};
+
 private toObj = (r: any): RepairRequestResponseDto => {
   const machines = Array.isArray(r.machine)
     ? r.machine.map(this.toMachineReqObj)

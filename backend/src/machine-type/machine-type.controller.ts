@@ -18,13 +18,13 @@ export class MachineTypeController {
   constructor(private readonly service: MachineTypeService) {}
 
   @Get()
-  async list(@Param('q') q?: string): Promise<MachineTypeResponseDto[]> {
+  async list(@Query('q') q?: string): Promise<MachineTypeResponseDto[]> {
     return this.service.list(q);
   }
 
-  @Get('detail')
+  @Get(':machine_type')
   async get(@Param('machine_type') machineType: string): Promise<MachineTypeResponseDto> {
-    return this.service.get(machineType);
+    return this.service.getDetail(machineType);
   }
 
   @Post()
