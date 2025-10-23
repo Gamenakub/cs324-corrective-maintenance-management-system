@@ -6,6 +6,7 @@ import { Dialog } from '@/app/components/ui/dialog';
 import { PageHeader } from '@/app/components/ui/page-header';
 import { useCreateMachineType } from '@/app/hooks/machine-types/useCreateMachineType';
 import { useSparePartList } from '@/app/hooks/spare-parts/useSparePartList';
+import MachineTypeForm from '@/app/components/forms/machine-type-manage'; // ✅ new reusable component
 
 export default function CreateMachineTypePage() {
   const { createMachineType, loading } = useCreateMachineType();
