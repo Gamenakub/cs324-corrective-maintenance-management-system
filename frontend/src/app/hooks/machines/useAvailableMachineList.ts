@@ -32,13 +32,14 @@ export function useAvailableMachineList() {
         const items = Array.isArray(data) ? data : data.items ?? [];
 
         // Normalize fields
-        const normalized = items.map((m: any) => ({
+        const normalized: Machine[] = items.map((m: any) => ({
+          machineId: m.machine_id ?? m.machineId,
           serialNo: m.serial_no ?? m.serialNo,
           machineName: m.machine_name ?? m.machineName,
-          machineType: m.machine_type ?? m.machineType,
-          description: m.description ?? "",
           machineStatus: m.machine_status ?? m.machineStatus,
           repairStatus: m.repair_status ?? m.repairStatus,
+          machineTypeId: m.machine_type_id ?? m.machineTypeId,
+          description: m.description ?? null,
         }));
 
         const filtered = normalized.filter(

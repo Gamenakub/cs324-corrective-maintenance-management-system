@@ -11,31 +11,52 @@ export default function NewRequestPage() {
   const { machines, loading: loadingMachines } = useAvailableMachineList();
   const { createRepairRequest, loading: submitting } = useCreateRepairRequest();
 
-  const [requests, setRequests] = useState([
-    { machine: "", description: "", deadline: "" },
-  ]);
+  const [requests, setRequests] = useState<
+    {
+      machineId: number | null;
+      serialNo: string;
+      description: string;
+      deadline: string;
+    }[]
+  >([{ machineId: null, serialNo: "", description: "", deadline: "" }]);
 
   const handleAdd = () =>
-    setRequests((prev) => [...prev, { machine: "", description: "", deadline: "" }]);
+    setRequests((prev) => [
+      ...prev,
+      { machineId: null, serialNo: "", description: "", deadline: "" },
+    ]);
 
   const handleRemove = (index: number) =>
     setRequests((prev) => prev.filter((_, i) => i !== index));
 
-  const handleChange = (index: number, field: string, value: string) =>
+  const handleChange = (
+    index: number,
+    field: string,
+    value: string | number | null
+  ) =>
     setRequests((prev) =>
       prev.map((r, i) => (i === index ? { ...r, [field]: value } : r))
     );
 
   const handleSubmit = async () => {
-    if (requests.some((r) => !r.machine || !r.deadline)) {
+    if (requests.some((r) => !r.machineId || !r.serialNo || !r.deadline)) {
       alert("กรุณากรอกข้อมูลให้ครบถ้วน");
       return;
     }
 
     try {
-      await createRepairRequest({ requests });
+    await createRepairRequest({
+      requestedBy: "pm",
+      requestTo: "mm",
+      requests: requests.map((r) => ({
+        machineId: r.machineId!,
+        serialNo: r.serialNo,
+        description: r.description,
+        deadline: r.deadline,
+      })),
+    });
       alert("ส่งคำขอซ่อมบำรุงสำเร็จ!");
-      setRequests([{ machine: "", description: "", deadline: "" }]);
+      setRequests([{ machineId: null, serialNo: "", description: "", deadline: "" }]);
     } catch (err: any) {
       alert(err.message || "เกิดข้อผิดพลาดในการส่งคำขอ");
     }
@@ -75,10 +96,18 @@ export default function NewRequestPage() {
                   <div className="text-gray-500 text-sm">กำลังโหลด...</div>
                 ) : (
                   <select
-                    value={req.machine}
-                    onChange={(e) =>
-                      handleChange(index, "machine", e.target.value)
-                    }
+                    value={req.serialNo}
+                    onChange={(e) => {
+                      const machine = machines.find(
+                        (m) => m.serialNo === e.target.value
+                      );
+                      if (machine) {
+                        handleChange(index, "machineId", machine.machineId);
+                        console.log("machines list:", machines);
+
+                        handleChange(index, "serialNo", machine.serialNo);
+                      }
+                    }}
                     className="w-full border border-gray-300 rounded px-3 py-2 text-black bg-white"
                   >
                     <option value="">-- เลือกเครื่องจักร --</option>
@@ -158,7 +187,7 @@ export default function NewRequestPage() {
             >
               <p>
                 <strong>เครื่องจักร:</strong>{" "}
-                {machines.find((m) => m.serialNo === req.machine)?.machineName ||
+                {machines.find((m) => m.serialNo === req.serialNo)?.machineName ||
                   "-"}
               </p>
               <p>

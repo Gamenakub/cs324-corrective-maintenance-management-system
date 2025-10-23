@@ -1,5 +1,6 @@
 import {
   IsArray, ArrayMinSize, ValidateNested,
+  IsString,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { RequestItemDto } from './repair-request.dto';
@@ -11,4 +12,12 @@ export class CreateRepairRequestsDto {
   @ValidateNested({ each: true })
   @Type(() => RequestItemDto)
   requests!: RequestItemDto[];
+
+  @IsString()
+  @Type(() => String)
+  requestedBy!: string;
+
+  @IsString()
+  @Type(() => String)
+  requestTo!: string;
 }

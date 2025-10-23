@@ -64,8 +64,8 @@ export class RequestService {
 
       const base = dto.requests[0];
       const rrRes = await this.repo.insertRepairRequestTx(conn, {
-        requestedBy: String(base.requestedBy),
-        requestTo: String(base.requestTo),
+        requestedBy: String(dto.requestedBy),
+        requestTo: String(dto.requestTo),
         status: RequestStatus.NEW,
       });
       const rrId = rrRes.insertId;

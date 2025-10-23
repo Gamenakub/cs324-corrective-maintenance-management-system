@@ -4,8 +4,11 @@ import { useState } from "react";
 import type { RepairRequest } from "@/app/dto/repair-request.dto";
 
 interface CreateRepairRequestPayload {
+  requestedBy: string;
+  requestTo: string;
   requests: {
-    machine: string;
+    machineId: number;
+    serialNo: string;
     description: string;
     deadline: string;
   }[];
