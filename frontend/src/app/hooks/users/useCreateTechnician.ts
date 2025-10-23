@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export function useRegisterUser() {
+export function useCreateTechnician() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

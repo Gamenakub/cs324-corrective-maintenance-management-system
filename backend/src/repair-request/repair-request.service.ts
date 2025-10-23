@@ -69,6 +69,7 @@ async createRepairRequest(dto: CreateRepairRequestsDto): Promise<RepairRequestRe
     const rrRes = await this.repo.insertRepairRequestTx(conn, {
       requestedBy: String(base.requestedBy),
       requestTo: String(base.requestTo),
+      status: RequestStatus.NEW
     });
     const rrId = rrRes.insertId;
 
@@ -122,7 +123,7 @@ async getDetail(id: number) {
   async acceptRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
-    if (req.status !== RequestStatus.PENDING && req.status !== RequestStatus.REWORK)
+    if (req.status !== RequestStatus.NEW && req.status !== RequestStatus.REWORK)
       throw new BadRequestException('Only pending requests can be accepted');
     await this.repo.updateRequestStatus(repairRequestId, RequestStatus.ACCEPT);
     const updated = await this.repo.findById(repairRequestId);

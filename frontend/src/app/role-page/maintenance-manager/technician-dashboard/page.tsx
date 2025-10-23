@@ -4,7 +4,7 @@ import React from 'react';
 import { DataTable } from '@/app/components/ui/data-table';
 import { SummaryCards } from '@/app/components/ui/summary-card';
 import { userStatusMap } from '@/app/utils/status-map';
-import { useUserList } from '@/app/hooks/useUserList';
+import { useUserList } from '@/app/hooks/users/useUserList';
 import type { User } from '@/app/dto/user.dto';
 
 export default function UserDashboard() {

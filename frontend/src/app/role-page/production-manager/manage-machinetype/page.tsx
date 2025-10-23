@@ -1,111 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/app/components/ui/button';
 import { Dialog } from '../../../components/ui/dialog';
-import { useAuth } from '@/app/context/AuthContext';
 import { PageHeader } from '@/app/components/ui/page-header';
-
-type SparePart = {
-  partId: string;
-  partName: string;
-  unit: string;
-  quantity: number;
-  available: number;
-};
+import { useCreateMachineType } from '@/app/hooks/machine-types/useCreateMachineType';
+import { useSparePartList } from '@/app/hooks/spare-parts/useSparePartList';
 
 export default function CreateMachineTypePage() {
-  const { user } = useAuth();
-
-  const [form, setForm] = useState({
-    nameType: '',
-    description: '', // ✅ new field
-    parts: [] as string[], // selected part IDs
-  });
-
+  const { form, setForm, handleChange, handleSubmit } = useCreateMachineType();
+  const { availableParts, loadingParts, error } = useSparePartList();
   const [open, setOpen] = useState(false);
-  const [availableParts, setAvailableParts] = useState<SparePart[]>([]);
-  const [loadingParts, setLoadingParts] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [tempParts, setTempParts] = useState<string[]>([]);
-
-  // ✅ Fetch spare parts from backend
-  useEffect(() => {
-    let alive = true;
-
-    async function fetchParts() {
-      try {
-        setLoadingParts(true);
-        setError(null);
-
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/spare-part`, {
-          method: 'GET',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-        });
-
-        if (!res.ok) {
-          const t = await res.text().catch(() => '');
-          throw new Error(t || `โหลดข้อมูลชิ้นส่วนไม่สำเร็จ (${res.status})`);
-        }
-
-        const data = await res.json();
-        const items: SparePart[] = Array.isArray(data)
-          ? data
-          : data.items ?? [];
-
-        if (!alive) return;
-        setAvailableParts(items);
-      } catch (e: any) {
-        if (!alive) return;
-        console.error('โหลดชิ้นส่วนล้มเหลว:', e);
-        setError(e.message ?? 'ไม่สามารถโหลดข้อมูลชิ้นส่วน');
-      } finally {
-        if (alive) setLoadingParts(false);
-      }
-    }
-
-    fetchParts();
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  // ✅ Submit
-  const handleSubmit = async () => {
-    if (!form.nameType || form.parts.length === 0) {
-      alert('กรุณากรอกข้อมูลให้ครบถ้วน');
-      return;
-    }
-
-    try {
-      const payload = {
-        machineType: form.nameType.trim(),
-        description: form.description.trim() || null, // ✅ include description
-        partId: form.parts,
-      };
-
-      console.log('📦 ส่งข้อมูลไป backend:', payload);
-
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine-type`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const t = await res.text().catch(() => '');
-        throw new Error(t || `สร้างประเภทเครื่องจักรล้มเหลว (${res.status})`);
-      }
-
-      alert(`✅ สร้างประเภทเครื่องจักรสำเร็จ: ${payload.machineType}`);
-      setForm({ nameType: '', description: '', parts: [] });
-    } catch (err: any) {
-      console.error(err);
-      alert(err.message || 'มีปัญหาเครือข่าย');
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -113,34 +19,35 @@ export default function CreateMachineTypePage() {
 
       <div className="max-w-4xl mx-auto py-6 px-4">
         <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-6">
-          {/* ✅ Machine Type Name */}
+          {/* Machine Type Name */}
           <div>
-            <label className="block text-sm font-medium mb-1">ชื่อประเภทเครื่องจักร</label>
+            <label className="block text-sm font-medium mb-1">
+              ชื่อประเภทเครื่องจักร
+            </label>
             <input
               type="text"
               value={form.nameType}
-              onChange={(e) => setForm({ ...form, nameType: e.target.value })}
+              onChange={(e) => handleChange('nameType', e.target.value)}
               className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="เช่น Conveyor, Mixer, Pump"
             />
           </div>
 
-          {/* ✅ Description */}
+          {/* Description */}
           <div>
             <label className="block text-sm font-medium mb-1">รายละเอียด</label>
             <textarea
               value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              onChange={(e) => handleChange('description', e.target.value)}
               rows={3}
               className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="คำอธิบายเพิ่มเติมเกี่ยวกับประเภทเครื่องจักร"
             />
           </div>
 
-          {/* ✅ Parts Section */}
-          <div className="relative min-h-[150px]">
+          {/* Parts Section */}
+          <div>
             <label className="block text-sm font-medium mb-2">ชิ้นส่วน</label>
-
             {form.parts.length > 0 ? (
               <table className="w-full mt-2 border text-sm">
                 <thead className="bg-gray-100">
@@ -150,10 +57,10 @@ export default function CreateMachineTypePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {form.parts.map((partId) => {
-                    const part = availableParts.find((p) => p.partId === partId);
+                  {form.parts.map((id) => {
+                    const part = availableParts.find((p) => p.partId === id);
                     return (
-                      <tr key={partId}>
+                      <tr key={id}>
                         <td className="border px-2 py-1">{part?.partId}</td>
                         <td className="border px-2 py-1">{part?.partName}</td>
                       </tr>
@@ -166,7 +73,7 @@ export default function CreateMachineTypePage() {
             )}
           </div>
 
-          {/* ✅ Buttons */}
+          {/* Buttons */}
           <div className="flex justify-between mt-4">
             <Button
               type="button"
@@ -190,7 +97,7 @@ export default function CreateMachineTypePage() {
         </div>
       </div>
 
-      {/* ✅ Modal Dialog for selecting parts */}
+      {/* Dialog */}
       <Dialog
         title="เลือกชิ้นส่วน"
         open={open}
@@ -220,11 +127,9 @@ export default function CreateMachineTypePage() {
                   value={p.partId}
                   checked={tempParts.includes(p.partId)}
                   onChange={(e) => {
-                    if (e.target.checked) {
+                    if (e.target.checked)
                       setTempParts([...tempParts, p.partId]);
-                    } else {
-                      setTempParts(tempParts.filter((id) => id !== p.partId));
-                    }
+                    else setTempParts(tempParts.filter((id) => id !== p.partId));
                   }}
                 />
                 <span>{p.partName}</span>

@@ -6,7 +6,7 @@ import { SummaryCards } from '@/app/components/ui/summary-card';
 import { DataTable } from '@/app/components/ui/data-table';
 import { repairRequestStatusMap } from '@/app/utils/status-map';
 import { RepairRequestStatus } from '@/app/enum/repair-request-status.enum';
-import { useRepairRequestList } from '@/app/hooks/useRepairRequestList';
+import { useRepairRequestList } from '@/app/hooks/repair-requests/useRepairRequestList';
 
 export default function MaintenanceDashboard() {
   const { requests, loading, error } = useRepairRequestList();

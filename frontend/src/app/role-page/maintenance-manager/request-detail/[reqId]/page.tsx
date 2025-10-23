@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation";
 import { PageHeader } from "@/app/components/ui/page-header";
 import { RequestDetail } from "../../../../components/ui/request-detail";
-import { useRepairRequestDetail } from "@/app/hooks/useRepairRequestDetail";
+import { useRepairRequestDetail } from "@/app/hooks/repair-requests/useRepairRequestDetail";
 
 export default function Page() {
   const { reqId } = useParams<{ reqId: string }>();

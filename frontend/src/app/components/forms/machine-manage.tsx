@@ -2,8 +2,7 @@
 
 import React from 'react';
 import { Button } from '@/app/components/ui/button';
-
-type MachineType = { machineType: string; description: string; status: string };
+import { MachineType } from '@/app/dto/machine-type.dto';
 
 interface MachineFormProps {
   serialNo: string | null;

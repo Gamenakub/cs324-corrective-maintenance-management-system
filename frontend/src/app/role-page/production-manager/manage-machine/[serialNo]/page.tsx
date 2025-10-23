@@ -1,120 +1,55 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import MachineForm from '../../../../components/forms/machine-manage';
-import { PageHeader } from '@/app/components/ui/page-header';
-
-type MachineType = { machineType: string; description: string; status: string };
+import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
+import MachineForm from "@/app/components/forms/machine-manage";
+import { PageHeader } from "@/app/components/ui/page-header";
+import { useMachineTypeList } from "@/app/hooks/machine-types/useMachineTypeList";
+import { useFetchMachineDetail } from "@/app/hooks/machines/useMachineDetail";
+import { useUpdateMachine } from "@/app/hooks/machines/ีuseUpdateMachine";
 
 export default function EditMachinePage() {
-  // ✅ Read serialNo from query string
-  const searchParams = useSearchParams();
-  const serialNo = searchParams.get('serialNo');
+  const { serialNo } = useParams<{ serialNo: string }>();
+
+  const { machineTypes, loading: loadingTypes, error: typesError } = useMachineTypeList();
+  const { machine, loading: loadingMachine, error: machineError } = useFetchMachineDetail(serialNo);
+  const { updateMachine, loading: updating, error: updateError, success } = useUpdateMachine();
 
   const [form, setForm] = useState({
-    serialNo: '',
-    name: '',
-    description: '',
-    machineType: '',
+    serialNo: "",
+    name: "",
+    description: "",
+    machineType: "",
   });
 
-  const [machineTypes, setMachineTypes] = useState<MachineType[]>([]);
-  const [loadingTypes, setLoadingTypes] = useState(true);
-  const [typesError, setTypesError] = useState<string | null>(null);
-  const [loadingMachine, setLoadingMachine] = useState(true);
-  const [machineError, setMachineError] = useState<string | null>(null);
-
-  // ✅ Load machine types
   useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        setLoadingTypes(true);
-        const res = await fetch(`${process.env.API_URL}/machine-type`, {
-          method: 'GET',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-        });
-        if (!res.ok) throw new Error(await res.text());
-        const data = (await res.json()) as { items: MachineType[] };
-        if (alive) setMachineTypes(data.items);
-      } catch (err: any) {
-        if (alive) setTypesError(err.message);
-      } finally {
-        if (alive) setLoadingTypes(false);
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
+    if (machine) {
+      setForm({
+        serialNo: machine.serialNo,
+        name: machine.machineName,
+        description: machine.description,
+        machineType: machine.machineType,
+      });
+    }
+  }, [machine]);
 
-  // ✅ Load machine detail based on query ?serialNo=
-  useEffect(() => {
-    if (!serialNo) return; // skip if query not found
-    let alive = true;
-    (async () => {
-      try {
-        setLoadingMachine(true);
-        setMachineError(null);
-
-        const res = await fetch(`${process.env.API_URL}/machine/detail?serialNo=${serialNo}`, {
-          method: 'GET',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-        });
-
-        if (!res.ok) throw new Error(await res.text());
-        const data = await res.json();
-
-        if (alive) {
-          setForm({
-            serialNo: data.serialNo ?? serialNo,
-            name: data.machineName ?? '',
-            description: data.description ?? '',
-            machineType: data.machineType ?? '',
-          });
-        }
-      } catch (err: any) {
-        if (alive) setMachineError(err.message);
-      } finally {
-        if (alive) setLoadingMachine(false);
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [serialNo]);
-
-  // ✅ Handlers
   const handleChange = (field: string, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const handleSubmit = async () => {
     if (!serialNo) {
-      alert('ไม่พบ Serial No ใน URL');
+      alert("ไม่พบ Serial No ใน URL");
       return;
     }
 
-    try {
-      const res = await fetch(`${process.env.API_URL}/machine/update?serialNo=${serialNo}`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          serialNo: form.serialNo,
-          machineName: form.name,
-          description: form.description,
-          machineType: form.machineType,
-        }),
-      });
+    const ok = await updateMachine(serialNo, {
+      serialNo: form.serialNo,
+      machineName: form.name,
+      description: form.description,
+      machineType: form.machineType,
+    });
 
-      if (!res.ok) throw new Error(await res.text());
-      alert('บันทึกการแก้ไขสำเร็จ');
-    } catch (err: any) {
-      alert(err.message || 'บันทึกล้มเหลว');
-    }
+    if (ok) alert("บันทึกการแก้ไขสำเร็จ");
   };
 
   return (
@@ -122,26 +57,31 @@ export default function EditMachinePage() {
       <PageHeader />
 
       <div className="max-w-3xl mx-auto py-6 px-4">
-        {loadingMachine && (
-          <div className="mb-4 w-full rounded-md border bg-white p-4">
-            กำลังโหลดข้อมูลเครื่องจักร...
-          </div>
-        )}
-        {machineError && (
-          <div className="mb-4 w-full rounded-md border border-red-300 bg-red-50 p-4 text-red-700">
-            {machineError}
-          </div>
-        )}
-        {!loadingMachine && !machineError && serialNo && (
-          <MachineForm
-            serialNo={serialNo}
-            machineTypes={machineTypes}
-            form={form}
-            loadingTypes={loadingTypes}
-            typesError={typesError}
-            onChange={handleChange}
-            onSubmit={handleSubmit}
-          />
+        {loadingMachine && <div className="p-4 bg-white border">กำลังโหลดข้อมูลเครื่องจักร...</div>}
+        {machineError && <div className="p-4 bg-red-50 border text-red-700">{machineError}</div>}
+
+        {!loadingMachine && !machineError && machine && (
+          <>
+            {updateError && (
+              <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-red-700">
+                {updateError}
+              </div>
+            )}
+            {success && (
+              <div className="mb-4 rounded border border-green-300 bg-green-50 p-3 text-green-700">
+                บันทึกสำเร็จแล้ว
+              </div>
+            )}
+            <MachineForm
+              serialNo={serialNo}
+              machineTypes={machineTypes}
+              form={form}
+              loadingTypes={loadingTypes}
+              typesError={typesError}
+              onChange={handleChange}
+              onSubmit={handleSubmit}
+            />
+          </>
         )}
       </div>
     </div>

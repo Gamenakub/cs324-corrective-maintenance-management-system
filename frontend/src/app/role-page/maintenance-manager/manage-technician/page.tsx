@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { Button } from '@/app/components/ui/button';
 import { PageHeader } from '@/app/components/ui/page-header';
-import { useRegisterUser } from '@/app/hooks/useRegisterUser';
+import { useCreateTechnician } from '@/app/hooks/users/useCreateTechnician';
 
 export default function RegisterUserPage() {
   const [userId, setUserId] = useState('');
@@ -14,7 +14,7 @@ export default function RegisterUserPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { registerUser, loading, error } = useRegisterUser();
+  const { registerUser, loading, error } = useCreateTechnician();
 
   const handleRegister = async () => {
     if (!userId || !name || !password || !confirmPassword) {
