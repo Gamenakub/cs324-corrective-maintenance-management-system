@@ -7,7 +7,7 @@ import { useRepairRequestDetail } from "@/app/hooks/useRepairRequestDetail";
 
 export default function Page() {
   const { reqId } = useParams<{ reqId: string }>();
-  const { request, machines, technicians, spareParts, loading, error } = useRepairRequestDetail(reqId);
+  const { request, machines, technicians, loading, error } = useRepairRequestDetail(reqId);
 
   if (loading) return <div className="p-6">กำลังโหลด...</div>;
   if (error) return <div className="p-6 text-red-600">{error}</div>;
@@ -20,8 +20,7 @@ export default function Page() {
           request={request}
           machines={machines}
           technicians={technicians}
-          spareParts={spareParts}
-          role="maintenance manager"
+          role="MM"
         />
       </div>
     </div>
