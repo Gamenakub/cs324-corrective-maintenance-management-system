@@ -1,9 +1,23 @@
 import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { UserRepository, UserRow } from './user.repository';
+import { UserResponseDto } from './dto/user-response.dto';
+import { UserRole } from './enum/user-role.enum';
+import { UserStatus } from './enum/user-status.enum';
 
 @Injectable()
 export class UserService {
   constructor(private readonly repo: UserRepository) {}
+
+  private toResponse(m: UserRow): UserResponseDto {
+    return {
+      userId: m.user_id,
+      name: m.name,
+      password: m.password,
+      role: m.role as UserRole,
+      status: m.status as UserStatus,
+      signPath: m.sign_path,
+    };
+  }
 
   async findAll() {
     return this.repo.findAll();
@@ -12,7 +26,7 @@ export class UserService {
   async findByUserId(userId: string) {
     const user = await this.repo.findByUserId(userId);
     if (!user) throw new NotFoundException('User not found');
-    return user;
+    return this.toResponse(user);
   }
 
   async createUser(data: { userId: string; name: string; password: string }) {
