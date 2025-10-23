@@ -50,7 +50,8 @@ export default function CreateTechnicianPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <PageHeader />
-      <div className="max-w-3xl mx-auto mt-8 bg-white rounded-xl shadow-md px-8 py-6">
+      <div className= "max-w-4xl mx-auto py-6 px-4">
+      <div className="max-w-3xl mx-auto mt-8 bg-white rounded-xl shadow-md mx-4 p-6">
         <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
           สมัครผู้ใช้ช่างซ่อมบำรุง
         </h1>
@@ -163,6 +164,7 @@ export default function CreateTechnicianPage() {
           </Button>
         </div>
       </div>
+    </div>
     </div>
   );
 }
