@@ -134,7 +134,7 @@ async findDetail(id: number) {
       `SELECT repair_request_id, request_date, requested_by, request_to, status
        FROM Repair_Request
        ${whereSql}
-       ORDER BY rr.repair_request_id ASC`,
+       ORDER BY repair_request_id ASC`,
       p,
     );
   }
