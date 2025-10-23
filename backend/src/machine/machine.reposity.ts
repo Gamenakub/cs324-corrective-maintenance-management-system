@@ -29,7 +29,7 @@ export class MachineRepository {
     }
     const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
     return this.db.queryRows<MachineRow>(
-      `SELECT serial_no, machine_name, machine_type, description, machine_status, repair_status
+      `SELECT machine_id serial_no, machine_name, machine_type, description, machine_status, repair_status
        FROM machine
        ${whereSql}
        ORDER BY serial_no ASC
