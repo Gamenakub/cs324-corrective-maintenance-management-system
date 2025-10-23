@@ -1,19 +1,24 @@
 'use client';
 
-import { useParams } from 'next/navigation';
-import { PageHeader } from '@/app/components/ui/page-header';
-import { RequestDetail } from '../../../../components/ui/request-detail';
-import { useRepairRequestDetail } from '@/app/hooks/repair-requests/useRepairRequestDetail';
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { PageHeader } from "@/app/components/ui/page-header";
+import { RequestDetail } from "../../../../components/ui/request-detail";
+import { RepairRequestStatus } from "@/app/enum/repair-request-status.enum";
+import type { RepairRequest } from "@/app/dto/repair-request.dto";
+import type { MachineReqList } from "@/app/dto/machine.dto";
+import type { User } from "@/app/dto/user.dto";
+import type { SparePart } from "@/app/dto/spare-part.dto";
+import { UserStatus } from "@/app/enum/user-status.enum";
+import { useRepairRequestDetail } from "@/app/hooks/useRepairRequestDetail";
 
 export default function Page() {
   const { reqId } = useParams<{ reqId: string }>();
-  const { request, machines, technicians, spareParts, loading, error } =
-    useRepairRequestDetail(reqId);
-
+  const { request, machines, technicians, loading, error } = useRepairRequestDetail(reqId);
+  
   if (loading) return <div className="p-6">กำลังโหลด...</div>;
   if (error) return <div className="p-6 text-red-600">{error}</div>;
   if (!request) return <div className="p-6">ไม่พบคำขอซ่อม</div>;
-
   return (
     <div className="min-h-screen bg-gray-100">
       <PageHeader />
@@ -22,8 +27,7 @@ export default function Page() {
           request={request}
           machines={machines}
           technicians={technicians}
-          spareParts={spareParts}
-          role="maintenance manager"
+          role="PM"
         />
       </div>
     </div>
