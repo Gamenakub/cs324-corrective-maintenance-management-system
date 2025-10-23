@@ -8,6 +8,7 @@ import { RepairRequestStatus } from "@/app/enum/repair-request-status.enum";
 import type { MachineReqList } from "@/app/dto/machine.dto";
 import type { RepairRequest } from "@/app/dto/repair-request.dto";
 import type { User } from "@/app/dto/user.dto";
+import { useAcceptRepairRequest } from "@/app/hooks/repair-requests/useAcceptRepairRequest";
 
 type RequestDetailProps = {
   request: RepairRequest;
@@ -37,6 +38,7 @@ export function RequestDetail({
   }, [request]);
 
   const [status, setStatus] = useState<RepairRequestStatus>(initialStatus);
+  const { acceptRepairRequest } = useAcceptRepairRequest();
 
   // --- Technician dialog state ---
   const [techDialogOpen, setTechDialogOpen] = useState(false);
@@ -45,7 +47,7 @@ export function RequestDetail({
     null
   );
   // --- Flow Actions ---
-  const handleAccept = () => setStatus(RepairRequestStatus.ACCEPTED);
+  const handleAccept = () => acceptRepairRequest(reqId);
   const handleDispatch = () => setStatus(RepairRequestStatus.IN_PROGRESS);
   const handleSubmitResult = () =>
     setStatus(RepairRequestStatus.WAITING_FOR_APPROVAL);

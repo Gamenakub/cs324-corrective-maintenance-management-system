@@ -1,4 +1,4 @@
-import { IsOptional, IsString } from 'class-validator';
+import { IsInt, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateMachineDto {
   @IsString()
@@ -7,8 +7,8 @@ export class CreateMachineDto {
   @IsString()
   machineName: string;
 
-  @IsString()
-  machineType: string;
+  @IsInt()
+  machineTypeId: number;
 
   @IsOptional()
   @IsString()

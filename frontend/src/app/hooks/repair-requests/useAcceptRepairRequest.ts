@@ -10,7 +10,7 @@ export function useAcceptRepairRequest() {
     setLoading(true);
 
     try {
-      const url = `${process.env.NEXT_PUBLIC_API_URL}/repair-request/accept-request?repairRequestId=${repairRequestId}`;
+      const url = `${process.env.NEXT_PUBLIC_API_URL}/repair-request/accept-request/${repairRequestId}`;
       const res = await fetch(url, {
         method: 'PATCH',
         credentials: 'include',

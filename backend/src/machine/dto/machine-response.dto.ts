@@ -2,7 +2,7 @@ export type MachineResponseDto = {
   machineId: number;
   serialNo: string;
   machineName: string;
-  machineType: string;
+  machineTypeId: number;
   description: string | null;
   machineStatus: string;
   repairStatus: string;
