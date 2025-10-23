@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { PageHeader } from '@/app/components/ui/page-header';
-import MachineForm from '../../../components/forms/machine-manage';
+import MachineForm from '@/app/components/forms/machine-manage';
 import { useMachineTypeList } from '@/app/hooks/machine-types/useMachineTypeList';
 import { useCreateMachine } from '@/app/hooks/machines/useCreateMachine';
 
@@ -34,9 +34,11 @@ export default function CreateMachinePage() {
         machineType: form.machineType,
       };
 
-      const data = await createMachine(payload);
-      alert(`สร้างเครื่องจักรสำเร็จ: ${data.machineName}`);
-      setForm({ serialNo: '', name: '', description: '', machineType: '' });
+      const success = await createMachine(payload);
+      if (success) {
+        alert(`สร้างเครื่องจักรสำเร็จ: ${payload.machineName}`);
+        setForm({ serialNo: '', name: '', description: '', machineType: '' });
+      }
     } catch (err: any) {
       alert(err.message || 'มีปัญหาในการสร้างเครื่องจักร');
     }

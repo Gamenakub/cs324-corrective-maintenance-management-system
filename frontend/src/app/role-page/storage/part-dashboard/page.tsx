@@ -1,77 +1,18 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { PageHeader } from '@/app/components/ui/page-header';
 import { DataTable } from '@/app/components/ui/data-table';
-
-type SparePart = {
-  id: number | string;
-  partId: number | string;
-  partName: string;
-  unit: string;
-  quantity: number;
-  available: number;
-};
-
-type PartsListResponse =
-  | SparePart[]
-  | {
-      items: any[];
-      total?: number;
-      page?: number;
-      pageSize?: number;
-    };
+import { useSparePartList } from '@/app/hooks/spare-parts/useSparePartList';
+import type { SparePart } from '@/app/dto/spare-part.dto';
 
 export default function PartDashboard() {
-  const [parts, setParts] = useState<SparePart[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [err, setErr] = useState<string | null>(null);
+  const { availableParts, loadingParts, error } = useSparePartList();
 
-  const page = 1;
-  const pageSize = 200;
-  const q = '';
-
-  useEffect(() => {
-    let alive = true;
-
-    (async () => {
-      try {
-        setLoading(true);
-        setErr(null);
-
-        const url = new URL(`${process.env.API_URL}/spare-part`);
-        if (q) url.searchParams.set('q', q);
-        url.searchParams.set('page', String(page));
-        url.searchParams.set('pageSize', String(pageSize));
-
-        const res = await fetch(url.toString(), {
-          method: 'GET',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-        });
-        if (!res.ok) {
-          const t = await res.text().catch(() => '');
-          throw new Error(t || `Fetch failed: ${res.status}`);
-        }
-
-        const data: PartsListResponse = await res.json();
-        if (!alive) return;
-
-        const rawItems = Array.isArray(data) ? data : data.items ?? [];
-        const normalized: SparePart[] = rawItems.map(normalizePart);
-        setParts(normalized);
-      } catch (e: any) {
-        if (!alive) return;
-        setErr(e?.message ?? 'โหลดข้อมูลอะไหล่ไม่สำเร็จ');
-      } finally {
-        if (alive) setLoading(false);
-      }
-    })();
-
-    return () => {
-      alive = false;
-    };
-  }, [q, page, pageSize]);
+  const normalizedParts: (SparePart & { id: string })[] = availableParts.map((p) => ({
+    ...p,
+    id: p.partId,
+  }));
 
   return (
     <div className="min-h-screen flex relative">
@@ -79,42 +20,27 @@ export default function PartDashboard() {
         <PageHeader />
 
         <div className="px-4 pt-4">
-          {loading && (
+          {loadingParts && (
             <div className="mb-4 w-full rounded-md border bg-white p-4">
               กำลังโหลดข้อมูลอะไหล่...
             </div>
           )}
-          {err && (
+          {error && (
             <div className="mb-4 w-full rounded-md border border-red-300 bg-red-50 p-4 text-red-700">
-              {err}
+              {error}
             </div>
           )}
         </div>
 
-
-        {/* Table */}
+        {/* ✅ Table */}
         <DataTable
           type="parts"
-          data={parts}
-          actionHref={(row: SparePart) =>
-            `/role-page/storage/part-detail?partId=${row.partId}`
+          data={normalizedParts}
+          actionHref={(row) =>
+            `/role-page/storage/manage-part/${row.partId}`
           }
         />
       </main>
     </div>
   );
 }
-
-function normalizePart(x: any): SparePart {
-  const partId = x.part_code ?? x.partId ?? x.code ?? `P-${x.part_id ?? x.id}`;
-  return {
-    id: partId,
-    partId: partId,
-    partName: x.partName ?? '',
-    quantity: x.quantity ?? 0,
-    available: x.available ?? 0,
-    unit: x.unit ?? x.uom ?? 'ชิ้น',
-  };
-}
-
-

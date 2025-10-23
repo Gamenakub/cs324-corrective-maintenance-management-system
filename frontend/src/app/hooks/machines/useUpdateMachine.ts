@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 export type UpdateMachinePayload = {
-  serialNo: string;
+  // serialNo: string;
   machineName: string;
   description: string;
   machineType: string;
@@ -18,8 +18,8 @@ export function useUpdateMachine() {
       setError(null);
       setSuccess(false);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/update/${serialNo}`, {
-        method: "POST",
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/${serialNo}`, {
+        method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

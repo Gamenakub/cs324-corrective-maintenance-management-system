@@ -19,7 +19,7 @@ export function useMachineTypeList() {
           credentials: "include",
           headers: { "Content-Type": "application/json" },
         });
-
+        
         if (!res.ok) {
           const t = await res.text().catch(() => "");
           throw new Error(t || `Fetch /machine-type failed with ${res.status}`);
@@ -27,13 +27,14 @@ export function useMachineTypeList() {
 
         const data = await res.json();
         const items = Array.isArray(data) ? data : data.items ?? [];
-
+        
         const mapped: MachineType[] = items.map((it: any, idx: number) => ({
           id: idx + 1,
           machineType: it.machineType,
           description: it.description ?? "",
-          status: it.status ?? "",
+          parts: it.spareParts ?? [],
         }));
+        console.log("Fetching machine types...", mapped);
         if (alive) setMachineTypes(mapped);
       } catch (e: any) {
         if (alive) setError(e?.message ?? "โหลดรายการประเภทเครื่องจักรไม่สำเร็จ");

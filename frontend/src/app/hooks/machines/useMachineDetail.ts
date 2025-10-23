@@ -19,7 +19,7 @@ export function useFetchMachineDetail(serialNo?: string) {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/detail/${serialNo}`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/${serialNo}`, {
           method: "GET",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
