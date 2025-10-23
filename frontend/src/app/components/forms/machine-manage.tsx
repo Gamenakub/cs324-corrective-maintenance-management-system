@@ -17,6 +17,7 @@ interface MachineFormProps {
   typesError?: string | null;
   onChange: (field: string, value: string) => void;
   onSubmit: () => void;
+  submitting?: boolean;
 }
 
 export default function MachineForm({

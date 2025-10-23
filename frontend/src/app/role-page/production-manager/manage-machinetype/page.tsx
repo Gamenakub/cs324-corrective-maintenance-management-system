@@ -2,16 +2,47 @@
 
 import { useState } from 'react';
 import { Button } from '@/app/components/ui/button';
-import { Dialog } from '../../../components/ui/dialog';
+import { Dialog } from '@/app/components/ui/dialog';
 import { PageHeader } from '@/app/components/ui/page-header';
 import { useCreateMachineType } from '@/app/hooks/machine-types/useCreateMachineType';
 import { useSparePartList } from '@/app/hooks/spare-parts/useSparePartList';
 
 export default function CreateMachineTypePage() {
-  const { form, setForm, handleChange, handleSubmit } = useCreateMachineType();
+  const { createMachineType, loading } = useCreateMachineType();
   const { availableParts, loadingParts, error } = useSparePartList();
+
+  const [form, setForm] = useState({
+    nameType: '',
+    description: '',
+    parts: [] as string[],
+  });
+
   const [open, setOpen] = useState(false);
   const [tempParts, setTempParts] = useState<string[]>([]);
+
+  const handleChange = (field: string, value: string) =>
+    setForm((prev) => ({ ...prev, [field]: value }));
+
+  const handleSubmit = async () => {
+    if (!form.nameType || form.parts.length === 0) {
+      alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+      return;
+    }
+
+    try {
+      const payload = {
+        machineType: form.nameType.trim(),
+        description: form.description.trim() || null,
+        partIds: form.parts,
+      };
+
+      const data = await createMachineType(payload);
+      alert(`สร้างประเภทเครื่องจักรสำเร็จ: ${data.machineType}`);
+      setForm({ nameType: '', description: '', parts: [] });
+    } catch (err: any) {
+      alert(err.message || 'เกิดข้อผิดพลาด');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -88,10 +119,15 @@ export default function CreateMachineTypePage() {
 
             <Button
               onClick={handleSubmit}
-              className="px-6 py-2 bg-green-200 hover:bg-green-300 text-black font-medium rounded-lg transition"
+              disabled={loading}
+              className={`px-6 py-2 ${
+                loading
+                  ? 'bg-gray-300 cursor-not-allowed'
+                  : 'bg-green-200 hover:bg-green-300'
+              } text-black font-medium rounded-lg transition`}
               type="button"
             >
-              บันทึกประเภทเครื่องจักร
+              {loading ? 'กำลังบันทึก...' : 'บันทึกประเภทเครื่องจักร'}
             </Button>
           </div>
         </div>
@@ -129,7 +165,8 @@ export default function CreateMachineTypePage() {
                   onChange={(e) => {
                     if (e.target.checked)
                       setTempParts([...tempParts, p.partId]);
-                    else setTempParts(tempParts.filter((id) => id !== p.partId));
+                    else
+                      setTempParts(tempParts.filter((id) => id !== p.partId));
                   }}
                 />
                 <span>{p.partName}</span>

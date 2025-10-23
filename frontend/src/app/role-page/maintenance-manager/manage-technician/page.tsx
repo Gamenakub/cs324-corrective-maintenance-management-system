@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { Button } from '@/app/components/ui/button';
 import { PageHeader } from '@/app/components/ui/page-header';
-import { useCreateTechnician } from '@/app/hooks/users/useCreateTechnician';
+import { useCreateUser } from '@/app/hooks/users/useCreateUser';
 import { UserRole } from '@/app/enum/user-role.enum';
+import { UserStatus } from '@/app/enum/user-status.enum';
 
 export default function RegisterUserPage() {
   const [userId, setUserId] = useState('');
@@ -15,7 +16,7 @@ export default function RegisterUserPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { registerUser, loading, error } = useCreateTechnician();
+  const { registerUser, loading, error } = useCreateUser();
 
   const handleRegister = async () => {
     if (!userId || !name || !password || !confirmPassword) {
@@ -29,7 +30,8 @@ export default function RegisterUserPage() {
     }
 
     const role = UserRole.MT
-    const success = await registerUser({ userId, name, password, role});
+    const status = UserStatus.ACTIVE
+    const success = await registerUser({ userId, name, password, role, status});
     if (success) {
       alert('✅ สร้างบัญชีผู้ใช้ช่างซ่อมบำรุงสำเร็จ!');
       setUserId('');

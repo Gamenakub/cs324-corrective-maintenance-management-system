@@ -2,28 +2,20 @@
 
 import { useState } from 'react';
 
+export interface CreateMachineTypePayload {
+  machineType: string;
+  description?: string | null;
+  partIds: string[];
+}
+
 export function useCreateMachineType() {
-  const [form, setForm] = useState({
-    nameType: '',
-    description: '',
-    parts: [] as string[],
-  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleChange = (field: string, value: string) =>
-    setForm((prev) => ({ ...prev, [field]: value }));
-
-  const handleSubmit = async () => {
-    if (!form.nameType || form.parts.length === 0) {
-      alert('กรุณากรอกข้อมูลให้ครบถ้วน');
-      return;
-    }
-
+  const createMachineType = async (payload: CreateMachineTypePayload) => {
     try {
-      const payload = {
-        machineType: form.nameType.trim(),
-        description: form.description.trim() || null,
-        partId: form.parts,
-      };
+      setLoading(true);
+      setError(null);
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine-type`, {
         method: 'POST',
@@ -33,16 +25,19 @@ export function useCreateMachineType() {
       });
 
       if (!res.ok) {
-        const t = await res.text().catch(() => '');
-        throw new Error(t || `สร้างประเภทเครื่องจักรล้มเหลว (${res.status})`);
+        const msg = await res.text();
+        throw new Error(msg || `สร้างประเภทเครื่องจักรล้มเหลว (${res.status})`);
       }
 
-      alert(`สร้างประเภทเครื่องจักรสำเร็จ: ${payload.machineType}`);
-      setForm({ nameType: '', description: '', parts: [] });
+      const data = await res.json();
+      return data;
     } catch (err: any) {
-      alert(err.message || 'มีปัญหาเครือข่าย');
+      setError(err.message || 'เกิดข้อผิดพลาดขณะสร้างประเภทเครื่องจักร');
+      throw err;
+    } finally {
+      setLoading(false);
     }
   };
 
-  return { form, setForm, handleChange, handleSubmit };
+  return { createMachineType, loading, error };
 }

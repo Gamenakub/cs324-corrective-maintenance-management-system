@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { PageHeader } from '@/app/components/ui/page-header';
 import MachineForm from '../../../components/forms/machine-manage';
 import { useMachineTypeList } from '@/app/hooks/machine-types/useMachineTypeList';
@@ -7,7 +8,39 @@ import { useCreateMachine } from '@/app/hooks/machines/useCreateMachine';
 
 export default function CreateMachinePage() {
   const { machineTypes, loading, error } = useMachineTypeList();
-  const { form, handleChange, handleSubmit } = useCreateMachine();
+  const { createMachine, loading: creating } = useCreateMachine();
+
+  const [form, setForm] = useState({
+    serialNo: '',
+    name: '',
+    description: '',
+    machineType: '',
+  });
+
+  const handleChange = (field: string, value: string) =>
+    setForm((prev) => ({ ...prev, [field]: value }));
+
+  const handleSubmit = async () => {
+    if (!form.serialNo || !form.name || !form.description || !form.machineType) {
+      alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+      return;
+    }
+
+    try {
+      const payload = {
+        serialNo: form.serialNo.trim(),
+        machineName: form.name.trim(),
+        description: form.description.trim(),
+        machineType: form.machineType,
+      };
+
+      const data = await createMachine(payload);
+      alert(`สร้างเครื่องจักรสำเร็จ: ${data.machineName}`);
+      setForm({ serialNo: '', name: '', description: '', machineType: '' });
+    } catch (err: any) {
+      alert(err.message || 'มีปัญหาในการสร้างเครื่องจักร');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -21,6 +54,7 @@ export default function CreateMachinePage() {
           typesError={error}
           onChange={handleChange}
           onSubmit={handleSubmit}
+          submitting={creating}
         />
       </div>
     </div>

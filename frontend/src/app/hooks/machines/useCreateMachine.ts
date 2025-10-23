@@ -2,47 +2,43 @@
 
 import { useState } from 'react';
 
+interface CreateMachinePayload {
+  serialNo: string;
+  machineName: string;
+  description: string;
+  machineType: string;
+}
+
 export function useCreateMachine() {
-  const [form, setForm] = useState({
-    serialNo: '',
-    name: '',
-    description: '',
-    machineType: '',
-  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleChange = (field: string, value: string) =>
-    setForm((prev) => ({ ...prev, [field]: value }));
-
-  const handleSubmit = async () => {
-    if (!form.serialNo || !form.name || !form.description || !form.machineType) {
-      alert('กรุณากรอกข้อมูลให้ครบถ้วน');
-      return;
-    }
-
+  const createMachine = async (payload: CreateMachinePayload) => {
     try {
-      const payload = {
-        serialNo: form.serialNo.trim(),
-        machineName: form.name.trim(),
-        description: form.description.trim(),
-        machineType: form.machineType,
-      };
+      setLoading(true);
+      setError(null);
 
-      const res = await fetch(`${process.env.API_URL}/machine`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(msg || `สร้างเครื่องจักรล้มเหลว (${res.status})`);
+      }
 
       const data = await res.json();
-      alert(`สร้างเครื่องจักรสำเร็จ: ${data.machineName}`);
-      setForm({ serialNo: '', name: '', description: '', machineType: '' });
+      return data;
     } catch (err: any) {
-      alert(err.message || 'มีปัญหาเครือข่าย');
+      setError(err.message || 'เกิดข้อผิดพลาดในการสร้างเครื่องจักร');
+      throw err;
+    } finally {
+      setLoading(false);
     }
   };
 
-  return { form, handleChange, handleSubmit };
+  return { createMachine, loading, error };
 }

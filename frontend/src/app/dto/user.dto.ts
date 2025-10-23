@@ -7,5 +7,5 @@ export interface User {
   name: string;
   role: UserRole;
   signPath?: string | null;
-  status?: UserStatus ;
+  status: UserStatus ;
 }

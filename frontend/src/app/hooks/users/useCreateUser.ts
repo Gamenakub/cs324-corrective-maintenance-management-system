@@ -5,7 +5,7 @@ import { UserRole } from '@/app/enum/user-role.enum';
 import { UserStatus } from '@/app/enum/user-status.enum';
 import { useState } from 'react';
 
-export function useCreateTechnician() {
+export function useCreateUser() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

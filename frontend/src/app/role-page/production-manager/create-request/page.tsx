@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { DeleteOutline } from "@mui/icons-material";
 import { Button } from "@/app/components/ui/button";
 import { PageHeader } from "@/app/components/ui/page-header";
@@ -7,15 +8,38 @@ import { useAvailableMachineList } from "@/app/hooks/machines/useAvailableMachin
 import { useCreateRepairRequest } from "@/app/hooks/repair-requests/useCreateRepairRequest";
 
 export default function NewRequestPage() {
-  const { machines, loading } = useAvailableMachineList();
-  const {
-    requests,
-    submitting,
-    handleAdd,
-    handleChange,
-    handleRemove,
-    handleSubmit,
-  } = useCreateRepairRequest();
+  const { machines, loading: loadingMachines } = useAvailableMachineList();
+  const { createRepairRequest, loading: submitting } = useCreateRepairRequest();
+
+  const [requests, setRequests] = useState([
+    { machine: "", description: "", deadline: "" },
+  ]);
+
+  const handleAdd = () =>
+    setRequests((prev) => [...prev, { machine: "", description: "", deadline: "" }]);
+
+  const handleRemove = (index: number) =>
+    setRequests((prev) => prev.filter((_, i) => i !== index));
+
+  const handleChange = (index: number, field: string, value: string) =>
+    setRequests((prev) =>
+      prev.map((r, i) => (i === index ? { ...r, [field]: value } : r))
+    );
+
+  const handleSubmit = async () => {
+    if (requests.some((r) => !r.machine || !r.deadline)) {
+      alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+      return;
+    }
+
+    try {
+      await createRepairRequest({ requests });
+      alert("ส่งคำขอซ่อมบำรุงสำเร็จ!");
+      setRequests([{ machine: "", description: "", deadline: "" }]);
+    } catch (err: any) {
+      alert(err.message || "เกิดข้อผิดพลาดในการส่งคำขอ");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -47,7 +71,7 @@ export default function NewRequestPage() {
                 <label className="block text-sm font-medium mb-1">
                   เลือกเครื่องจักร
                 </label>
-                {loading ? (
+                {loadingMachines ? (
                   <div className="text-gray-500 text-sm">กำลังโหลด...</div>
                 ) : (
                   <select
@@ -128,7 +152,10 @@ export default function NewRequestPage() {
         <div className="w-1/2 max-h-[80vh] overflow-y-auto p-4 bg-gray-50 border rounded shadow-sm">
           <h2 className="text-xl font-semibold mb-4">Preview คำขอ</h2>
           {requests.map((req, i) => (
-            <div key={i} className="border border-gray-200 p-3 rounded bg-white mb-4">
+            <div
+              key={i}
+              className="border border-gray-200 p-3 rounded bg-white mb-4"
+            >
               <p>
                 <strong>เครื่องจักร:</strong>{" "}
                 {machines.find((m) => m.serialNo === req.machine)?.machineName ||
@@ -139,7 +166,9 @@ export default function NewRequestPage() {
               </p>
               <p>
                 <strong>กำหนดเสร็จ:</strong>{" "}
-                {req.deadline ? new Date(req.deadline).toLocaleString() : "-"}
+                {req.deadline
+                  ? new Date(req.deadline).toLocaleString()
+                  : "-"}
               </p>
             </div>
           ))}
