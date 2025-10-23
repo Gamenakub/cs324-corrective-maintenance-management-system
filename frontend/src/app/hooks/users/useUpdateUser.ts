@@ -2,34 +2,46 @@
 
 import { useState } from 'react';
 import type { User } from '@/app/dto/user.dto';
+import { UserRole } from '@/app/enum/user-role.enum';
+import { UserStatus } from '@/app/enum/user-status.enum';
+
+export interface UpdateUserPayload {
+  name?: string;
+  password?: string;
+  role?: UserRole;
+  status?: UserStatus;
+  signPath?: string | null;
+}
 
 export function useUpdateUser() {
   const [loading, setLoading] = useState(false);
-
-  async function updateUser(userId: string, updates: Partial<User>) {
-    setLoading(true);
+  const [error, setError] = useState<string | null>(null);
+  const updateUser = async (userId: string, payload: UpdateUserPayload) => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/${userId}`, {
+      setLoading(true);
+      setError(null);
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/${encodeURIComponent(userId)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(updates),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
-        const text = await res.text().catch(() => '');
-        throw new Error(text || `อัปเดตผู้ใช้ไม่สำเร็จ (${res.status})`);
+        const msg = await res.text().catch(() => '');
+        throw new Error(msg || `อัปเดตข้อมูลผู้ใช้ล้มเหลว (${res.status})`);
       }
 
-      const data = await res.json();
+      const data: User = await res.json();
       return data;
     } catch (err: any) {
-      console.error('Update user failed:', err);
+      setError(err.message || 'เกิดข้อผิดพลาดในการอัปเดตข้อมูลผู้ใช้');
       throw err;
     } finally {
       setLoading(false);
     }
-  }
+  };
 
-  return { updateUser, loading };
+  return { updateUser, loading, error };
 }
