@@ -5,6 +5,10 @@ import { Type } from 'class-transformer';
 
 export class RequestItemDto {
   @IsString()
+  @Type(() => String)
+  machineId!: number;
+
+  @IsString()
   @MinLength(1)
   @Type(() => String)
   serialNo!: string;

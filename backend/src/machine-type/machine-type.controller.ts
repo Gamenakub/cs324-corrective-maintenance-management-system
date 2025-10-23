@@ -1,12 +1,12 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   Patch,
   Post,
   Query,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { CreateMachineTypeDto } from './dto/create-machine-type.dto';
 import { UpdateMachineTypeDto } from './dto/update-machine-type.dto';
@@ -22,9 +22,9 @@ export class MachineTypeController {
     return this.service.list(q);
   }
 
-  @Get(':machine_type')
-  async get(@Param('machine_type') machineType: string): Promise<MachineTypeResponseDto> {
-    return this.service.getDetail(machineType);
+  @Get(':machineTypeId')
+  async get(@Param('machineTypeId', ParseIntPipe) machineTypeId: number): Promise<MachineTypeResponseDto> {
+    return this.service.getDetail(machineTypeId);
   }
 
   @Post()
@@ -32,11 +32,11 @@ export class MachineTypeController {
     return this.service.create(dto);
   }
 
-  @Patch(':machine_type')
+  @Patch(':machineTypeId')
   async update(
-    @Param('machine_type') machine_type: string,
+    @Param('machineTypeId', ParseIntPipe) machineTypeId: number,
     @Body() dto: UpdateMachineTypeDto,
   ) {
-    return this.service.update(machine_type, dto);
+    return this.service.update(machineTypeId, dto);
   }
 }

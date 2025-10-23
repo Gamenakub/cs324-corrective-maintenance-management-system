@@ -4,6 +4,7 @@ import { CreateMachineDto } from './dto/create-machine.dto';
 import { UpdateMachineDto } from './dto/update-machine.dto';
 
 type MachineRow = {
+  machine_id: number;
   serial_no: string;
   machine_name: string;
   machine_type: string;
@@ -11,6 +12,7 @@ type MachineRow = {
   machine_status: string;
   repair_status: string;
 };
+
 
 @Injectable()
 export class MachineRepository {
@@ -28,7 +30,7 @@ export class MachineRepository {
     const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
     return this.db.queryRows<MachineRow>(
       `SELECT serial_no, machine_name, machine_type, description, machine_status, repair_status
-       FROM Machine
+       FROM machine
        ${whereSql}
        ORDER BY serial_no ASC
        LIMIT ? OFFSET ?`,
@@ -46,45 +48,45 @@ export class MachineRepository {
     }
     const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
     const [row] = await this.db.queryRows<{ cnt: number }>(
-      `SELECT COUNT(*) AS cnt FROM Machine ${whereSql}`,
+      `SELECT COUNT(*) AS cnt FROM machine ${whereSql}`,
       params,
     );
     return row?.cnt ?? 0;
   }
 
-  async findAnyBySerial(serialNo: string): Promise<MachineRow | null> {
+  async findById(machineId: number): Promise<MachineRow | null> {
     const rows = await this.db.queryRows<MachineRow>(
-      `SELECT serial_no, machine_name, machine_type, description, machine_status, repair_status
-       FROM Machine
-       WHERE serial_no = ?
+      `SELECT machine_id, serial_no, machine_name, machine_type, description, machine_status, repair_status
+       FROM machine
+       WHERE machine_id = ?
        LIMIT 1`,
-      [serialNo],
+      [machineId],
     );
     return rows[0] ?? null;
   }
 
-  async findActiveBySerial(serialNo: string): Promise<MachineRow | null> {
+  async findActiveById(machineId: number): Promise<MachineRow | null> {
     const rows = await this.db.queryRows<MachineRow>(
-      `SELECT serial_no, machine_name, machine_type, description, machine_status, repair_status
-       FROM Machine
-       WHERE serial_no = ? AND machine_status = 'active'
+      `SELECT machine_id, serial_no, machine_name, machine_type, description, machine_status, repair_status
+       FROM machine
+       WHERE machine_id = ? AND machine_status = 'active'
        LIMIT 1`,
-      [serialNo],
+      [machineId],
     );
     return rows[0] ?? null;
   }
 
-  async existsBySerial(serialNo: string): Promise<boolean> {
+  async existsById(machineId: number): Promise<boolean> {
     const rows = await this.db.queryRows<{ serial_no: string }>(
-      `SELECT serial_no FROM Machine WHERE serial_no = ? LIMIT 1`,
-      [serialNo],
+      `SELECT machine_id FROM machine WHERE machine_id = ? LIMIT 1`,
+      [machineId],
     );
     return !!rows[0];
   }
 
   async insert(dto: CreateMachineDto) {
     return this.db.exec(
-      `INSERT INTO Machine (serial_no, machine_name, machine_type, description, machine_status, repair_status)
+      `INSERT INTO machine (serial_no, machine_name, machine_type, description, machine_status, repair_status)
        VALUES (?, ?, ?, ?, COALESCE(?, 'active'), COALESCE(?, 'available'))`,
       [
         dto.serialNo,
@@ -97,7 +99,7 @@ export class MachineRepository {
     );
   }
 
-  async updateFields(serialNo: string, fields: Partial<UpdateMachineDto & { machineStatus?: string; repairStatus?: string; machineName?: string }>) {
+  async updateFields(machineId: number, fields: Partial<UpdateMachineDto & { machineStatus?: string; repairStatus?: string; machineName?: string }>) {
     const sets: string[] = [];
     const params: any[] = [];
     if ((fields as any).machineName !== undefined) {
@@ -122,15 +124,15 @@ export class MachineRepository {
     }
     if (!sets.length) return;
     return this.db.exec(
-      `UPDATE Machine SET ${sets.join(', ')} WHERE serial_no = ?`,
-      [...params, serialNo],
+      `UPDATE machine SET ${sets.join(', ')} WHERE machine_id = ?`,
+      [...params, machineId],
     );
   }
 
-  async softDelete(serialNo: string) {
+  async softDelete(machineId: number) {
     return this.db.exec(
-      `UPDATE Machine SET machine_status = 'inactive' WHERE serial_no = ?`,
-      [serialNo],
+      `UPDATE machine SET machine_status = 'inactive' WHERE machine_id = ?`,
+      [machineId],
     );
   }
 }

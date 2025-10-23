@@ -16,15 +16,15 @@ export type SPRRow = {
 export type SPRItemRow = {
   spare_part_request_list_id: number;
   spare_part_request_id: number;
-  part_id: string;
+  part_id: number;
   quantity: number;
 };
 
 export type PartRow = {
-  part_id: string;
+  part_id: number;
   part_name: string;
   unit: string;
-  available: 0 | 1; // ถ้าฐานข้อมูลใช้เป็นจำนวน ให้เปลี่ยนเป็น number
+  available: 0 | 1;
   quantity: number;
 };
 
@@ -37,7 +37,7 @@ export type PRRow = {
 
 export type PRItemRow = {
   purchase_request_id: string;
-  part_id: string;
+  part_id: number;
   quantity: number;
 };
 
@@ -45,20 +45,19 @@ export type PRItemRow = {
 export class SparePartRequestRepository {
   constructor(private readonly db: DbService) {}
 
-  // ======= Select / Validate (นอก tx) =======
   async findTaskLite(taskNo: number) {
     const rows = await this.db.queryRows<{ task_no: number; technician_id: string; task_status: string }>(
-      `SELECT task_no, technician_id, task_status FROM Repair_Task WHERE task_no = ? LIMIT 1`,
+      `SELECT task_no, technician_id, task_status FROM repair_task WHERE task_no = ? LIMIT 1`,
       [taskNo],
     );
     return rows[0] ?? null;
   }
 
-  async findPartsByIds(partIds: string[]): Promise<PartRow[]> {
+  async findPartsByIds(partIds: number[]): Promise<PartRow[]> {
     if (!partIds.length) return [];
     const ph = partIds.map(() => '?').join(',');
     return this.db.queryRows<PartRow>(
-      `SELECT part_id, part_name, unit, available, quantity FROM Spare_Part WHERE part_id IN (${ph})`,
+      `SELECT part_id, part_name, unit, available, quantity FROM spare_part WHERE part_id IN (${ph})`,
       partIds,
     );
   }
@@ -66,7 +65,7 @@ export class SparePartRequestRepository {
   async findSPRById(id: number): Promise<SPRRow | null> {
     const rows = await this.db.queryRows<SPRRow>(
       `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
-       FROM Spare_Part_Request WHERE spare_part_request_id = ? LIMIT 1`,
+       FROM spare_part_request WHERE spare_part_request_id = ? LIMIT 1`,
       [id],
     );
     return rows[0] ?? null;
@@ -75,7 +74,7 @@ export class SparePartRequestRepository {
   async findSPRItems(id: number): Promise<SPRItemRow[]> {
     return this.db.queryRows<SPRItemRow>(
       `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
-       FROM Spare_Part_Request_List WHERE spare_part_request_id = ?`,
+       FROM spare_part_request_list WHERE spare_part_request_id = ?`,
       [id],
     );
   }
@@ -83,7 +82,7 @@ export class SparePartRequestRepository {
   async listSPRByTask(taskNo: number): Promise<SPRRow[]> {
     return this.db.queryRows<SPRRow>(
       `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
-       FROM Spare_Part_Request
+       FROM spare_part_request
        WHERE task_no = ?
        ORDER BY spare_part_request_id DESC`,
       [taskNo],
@@ -92,7 +91,7 @@ export class SparePartRequestRepository {
 
   async updateSPRReject(id: number, status: SparePartRequestStatus, by: string, reason?: string | null) {
     return this.db.exec(
-      `UPDATE Spare_Part_Request
+      `UPDATE spare_part_request
          SET status = ?, approved_by = ?, reject_reason = ?
        WHERE spare_part_request_id = ?`,
       [status, by, reason ?? null, id],
@@ -102,7 +101,7 @@ export class SparePartRequestRepository {
   async getPRsByTaskOrRR(taskNo: number, rrId: number): Promise<PRRow[]> {
     return this.db.queryRows<PRRow>(
       `SELECT purchase_request_id, status, task_no, repair_request_id
-       FROM Spare_Part_Purchase
+       FROM spare_part_purchase
        WHERE task_no = ? OR repair_request_id = ?`,
       [taskNo, rrId],
     );
@@ -113,39 +112,39 @@ export class SparePartRequestRepository {
     const ph = prIds.map(() => '?').join(',');
     return this.db.queryRows<PRItemRow>(
       `SELECT purchase_request_id, part_id, quantity
-       FROM Spare_Part_Purchase_List WHERE purchase_request_id IN (${ph})`,
+       FROM spare_part_purchase_list WHERE purchase_request_id IN (${ph})`,
       prIds,
     );
   }
 
-  // ======= In-Transaction (ต้องส่ง conn) =======
+  // ======= In-Transaction =======
   async insertSPRTx(conn: any, payload: { status: string; requestedBy: string; taskNo: number; repairRequestId: number }) {
     return execTx(
       conn,
-      `INSERT INTO Spare_Part_Request (request_date, status, requested_by, task_no, repair_request_id)
+      `INSERT INTO spare_part_request (request_date, status, requested_by, task_no, repair_request_id)
        VALUES (NOW(), ?, ?, ?, ?)`,
       [payload.status, payload.requestedBy, payload.taskNo, payload.repairRequestId],
     );
   }
 
-  async insertSPRItemTx(conn: any, payload: { sprId: number; partId: string; quantity: number }) {
+  async insertSPRItemTx(conn: any, payload: { sprId: number; partId: number; quantity: number }) {
     return execTx(
       conn,
-      `INSERT INTO Spare_Part_Request_List (spare_part_request_id, part_id, quantity)
+      `INSERT INTO spare_part_request_list (spare_part_request_id, part_id, quantity)
        VALUES (?, ?, ?)`,
       [payload.sprId, payload.partId, payload.quantity],
     );
   }
 
   async updateTaskStatusTx(conn: any, taskNo: number, newStatus: string) {
-    return execTx(conn, `UPDATE Repair_Task SET task_status = ? WHERE task_no = ?`, [newStatus, taskNo]);
+    return execTx(conn, `UPDATE repair_task SET task_status = ? WHERE task_no = ?`, [newStatus, taskNo]);
   }
 
   async selectSPRForUpdateTx(conn: any, id: number): Promise<SPRRow | null> {
     const rows = await queryRowsTx<SPRRow>(
       conn,
       `SELECT spare_part_request_id, status, requested_by, approved_by, task_no, repair_request_id, request_date
-       FROM Spare_Part_Request WHERE spare_part_request_id = ? FOR UPDATE`,
+       FROM spare_part_request WHERE spare_part_request_id = ? FOR UPDATE`,
       [id],
     );
     return rows[0] ?? null;
@@ -155,24 +154,24 @@ export class SparePartRequestRepository {
     return queryRowsTx<SPRItemRow>(
       conn,
       `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
-       FROM Spare_Part_Request_List WHERE spare_part_request_id = ?`,
+       FROM spare_part_request_list WHERE spare_part_request_id = ?`,
       [id],
     );
   }
 
-  async selectPartForUpdateTx(conn: any, partId: string): Promise<Pick<PartRow, 'part_id'|'quantity'> | null> {
+  async selectPartForUpdateTx(conn: any, partId: number): Promise<Pick<PartRow, 'part_id'|'quantity'> | null> {
     const rows = await queryRowsTx<Pick<PartRow, 'part_id'|'quantity'>>(
       conn,
-      `SELECT part_id, quantity FROM Spare_Part WHERE part_id = ? FOR UPDATE`,
+      `SELECT part_id, quantity FROM spare_part WHERE part_id = ? FOR UPDATE`,
       [partId],
     );
     return rows[0] ?? null;
   }
 
-  async decrementPartQtyTx(conn: any, partId: string, qty: number) {
+  async decrementPartQtyTx(conn: any, partId: number, qty: number) {
     return execTx(
       conn,
-      `UPDATE Spare_Part SET quantity = quantity - ? WHERE part_id = ?`,
+      `UPDATE spare_part SET quantity = quantity - ? WHERE part_id = ?`,
       [qty, partId],
     );
   }
@@ -180,7 +179,7 @@ export class SparePartRequestRepository {
   async setSPRApprovedTx(conn: any, id: number, by: string) {
     return execTx(
       conn,
-      `UPDATE Spare_Part_Request SET status = ?, approved_by = ? WHERE spare_part_request_id = ?`,
+      `UPDATE spare_part_request SET status = ?, approved_by = ? WHERE spare_part_request_id = ?`,
       ['APPROVE', by, id],
     );
   }
@@ -188,7 +187,7 @@ export class SparePartRequestRepository {
   async setSPRDoneTx(conn: any, id: number) {
     return execTx(
       conn,
-      `UPDATE Spare_Part_Request SET status = ? WHERE spare_part_request_id = ?`,
+      `UPDATE spare_part_request SET status = ? WHERE spare_part_request_id = ?`,
       ['DONE', id],
     );
   }
@@ -197,7 +196,7 @@ export class SparePartRequestRepository {
     const rows = await queryRowsTx<SPRRow>(
       conn,
       `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
-       FROM Spare_Part_Request WHERE spare_part_request_id = ?`,
+       FROM spare_part_request WHERE spare_part_request_id = ?`,
       [id],
     );
     return rows[0] ?? null;
@@ -205,7 +204,7 @@ export class SparePartRequestRepository {
 
   async selectSPRItemsWithPartTx(conn: any, id: number) {
     return queryRowsTx<
-      SPRItemRow & { p_part_id?: string; p_part_name?: string; p_unit?: string; p_avail?: 0 | 1; p_qty?: number }
+      SPRItemRow & { p_part_id?: number; p_part_name?: string; p_unit?: string; p_avail?: 0 | 1; p_qty?: number }
     >(
       conn,
       `SELECT
@@ -218,8 +217,8 @@ export class SparePartRequestRepository {
          p.unit      AS p_unit,
          p.available AS p_avail,
          p.quantity  AS p_qty
-       FROM Spare_Part_Request_List l
-       LEFT JOIN Spare_Part p ON p.part_id = l.part_id
+       FROM spare_part_request_list l
+       LEFT JOIN spare_part p ON p.part_id = l.part_id
        WHERE l.spare_part_request_id = ?`,
       [id],
     );
@@ -230,17 +229,17 @@ export class SparePartRequestRepository {
   }) {
     return execTx(
       conn,
-      `INSERT INTO Spare_Part_Purchase
+      `INSERT INTO spare_part_purchase
          (purchase_request_id, requested_by, status, task_no, repair_request_id, comment)
        VALUES (?, ?, ?, ?, ?, NULL)`,
       [payload.prId, payload.requestedBy, payload.status, payload.taskNo, payload.repairRequestId],
     );
   }
 
-  async insertPurchaseRequestItemTx(conn: any, payload: { prId: string; partId: string; quantity: number }) {
+  async insertPurchaseRequestItemTx(conn: any, payload: { prId: string; partId: number; quantity: number }) {
     return execTx(
       conn,
-      `INSERT INTO Spare_Part_Purchase_List (purchase_request_id, part_id, quantity)
+      `INSERT INTO spare_part_purchase_list (purchase_request_id, part_id, quantity)
        VALUES (?, ?, ?)`,
       [payload.prId, payload.partId, payload.quantity],
     );
@@ -250,7 +249,7 @@ export class SparePartRequestRepository {
     const rows = await queryRowsTx<PRRow>(
       conn,
       `SELECT purchase_request_id, status, task_no, repair_request_id
-       FROM Spare_Part_Purchase WHERE purchase_request_id = ?`,
+       FROM spare_part_purchase WHERE purchase_request_id = ?`,
       [prId],
     );
     return rows[0] ?? null;
@@ -260,7 +259,7 @@ export class SparePartRequestRepository {
     return queryRowsTx<PRItemRow>(
       conn,
       `SELECT purchase_request_id, part_id, quantity
-       FROM Spare_Part_Purchase_List WHERE purchase_request_id = ?`,
+       FROM spare_part_purchase_list WHERE purchase_request_id = ?`,
       [prId],
     );
   }

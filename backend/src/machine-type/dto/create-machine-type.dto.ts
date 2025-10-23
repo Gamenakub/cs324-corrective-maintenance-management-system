@@ -10,5 +10,5 @@ export class CreateMachineTypeDto {
 
   @IsArray()
   @IsString({ each: true })
-  partIds: string[];
+  partIds: number[];
 }

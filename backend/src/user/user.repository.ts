@@ -18,15 +18,15 @@ export class UserRepository {
   async findAll(): Promise<UserRow[]> {
     return this.db.queryRows<UserRow>(
       `SELECT user_id, name, role, status, sign_path
-       FROM User
-       ORDER BY user_id ASC`
+       FROM user
+       ORDER BY user_id ASC`,
     );
   }
 
   async findByUserId(userId: string): Promise<UserRow | null> {
     const rows = await this.db.queryRows<UserRow>(
       `SELECT user_id, name, password, role, status, sign_path
-       FROM User
+       FROM user
        WHERE user_id = ? AND status = ?
        LIMIT 1`,
       [userId, 'active'],
@@ -37,7 +37,7 @@ export class UserRepository {
   async createUser(userId: string, name: string, password: string): Promise<void> {
     const hashed = await bcrypt.hash(password, 10);
     await this.db.exec(
-      `INSERT INTO User (user_id, password, name, role, status)
+      `INSERT INTO user (user_id, password, name, role, status)
        VALUES (?, ?, ?, 'MT', 'active')`,
       [userId, hashed, name],
     );
@@ -46,7 +46,7 @@ export class UserRepository {
   async findOne(userId: string): Promise<UserRow | null> {
     const rows = await this.db.queryRows<UserRow>(
       `SELECT user_id, name, role, status, sign_path
-       FROM User
+       FROM user
        WHERE user_id = ?
        LIMIT 1`,
       [userId],
@@ -82,7 +82,7 @@ export class UserRepository {
     if (!sets.length) return;
 
     await this.db.exec(
-      `UPDATE User
+      `UPDATE user
        SET ${sets.join(', ')}
        WHERE user_id = ?`,
       [...params, userId],
@@ -91,7 +91,7 @@ export class UserRepository {
 
   async softDeleteUser(userId: string): Promise<void> {
     await this.db.exec(
-      `UPDATE User
+      `UPDATE user
        SET status = 'inactive'
        WHERE user_id = ?`,
       [userId],

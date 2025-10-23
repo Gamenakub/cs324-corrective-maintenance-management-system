@@ -1,4 +1,5 @@
 export type MachineResponseDto = {
+  machineId: number;
   serialNo: string;
   machineName: string;
   machineType: string;

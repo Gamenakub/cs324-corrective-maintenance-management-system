@@ -7,19 +7,17 @@ import { SparePartRequestStatus } from './enums/spare-part-request-status.enum';
 import { RepairTaskStatus } from '../repair-task/enums/repair-task-status.enum';
 import { PurchaseRequestStatus } from 'src/purchase-request/enums/purchase-request.enum';
 import {
-  SparePartRequestRepository,
-  SPRRow, SPRItemRow, PartRow, PRRow, PRItemRow,
+  SparePartRequestRepository, SPRItemRow, PRItemRow,
 } from './spare-part-request.repository';
 
-// shape สำหรับตอบ controller
 type SparePartRequestItem = {
   sparePartRequestListId: number;
-  partId: string;
+  partId: number;
   quantity: number;
-  part?: { partId: string; partName: string; unit: string; available: 0 | 1; quantity: number };
+  part?: { partId: number; partName: string; unit: string; available: 0 | 1; quantity: number };
 };
 
-type PurchaseRequestItem = { purchaseRequestId: string; partId: string; quantity: number };
+type PurchaseRequestItem = { purchaseRequestId: string; partId: number; quantity: number };
 
 type PurchaseRequest = {
   purchaseRequestId: string;
@@ -48,7 +46,6 @@ export class SparePartRequestService {
     private readonly repo: SparePartRequestRepository,
   ) {}
 
-  // mapper ให้ response อ่านง่าย
   private toItemObj = (it: any): SparePartRequestItem => ({
     sparePartRequestListId: it.spare_part_request_list_id,
     partId: it.part_id,
@@ -97,15 +94,15 @@ export class SparePartRequestService {
     if (task.technician_id !== technicianUserId) throw new ForbiddenException('You do not have permission for this task');
     if (task.task_status !== RepairTaskStatus.IN_PROGRESS) throw new BadRequestException('You can not request spare part for this task now');
 
-    const partIds = dto.items.map((i) => String(i.partId));
+    const partIds = dto.items.map((i) => Number(i.partId));
     if (!partIds.length) throw new BadRequestException('No items');
 
     const parts = await this.repo.findPartsByIds(partIds);
     const pMap = new Map(parts.map((p) => [p.part_id, p]));
-    const shortages: { partId: string; need: number; available: number }[] = [];
+    const shortages: { partId: number; need: number; available: number }[] = [];
     for (const it of dto.items) {
-      const p = pMap.get(String(it.partId));
-      if (!p) throw new BadRequestException(`Part ${String(it.partId)} not found`);
+      const p = pMap.get(Number(it.partId));
+      if (!p) throw new BadRequestException(`Part ${it.partId} not found`);
       if (p.quantity < it.quantity) shortages.push({ partId: p.part_id, need: it.quantity, available: p.quantity });
     }
 
@@ -119,7 +116,7 @@ export class SparePartRequestService {
       const sprId = sprRes.insertId as number;
 
       for (const it of dto.items) {
-        await this.repo.insertSPRItemTx(conn, { sprId, partId: String(it.partId), quantity: it.quantity });
+        await this.repo.insertSPRItemTx(conn, { sprId, partId: Number(it.partId), quantity: it.quantity });
       }
 
       await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_APPROVE).catch(() => null);
@@ -196,7 +193,7 @@ export class SparePartRequestService {
     });
   }
 
-  // หัวหน้าแผนกซ่อมบำรุง reject
+  // หัวหน้าแผนกซ่อมบำรุงอนุมัติหรือปฏิเสธ
   async approve(dto: DecideSparePartRequestDto, storageUserId: string) {
     await this.repo.updateSPRReject(dto.sparePartRequestId, SparePartRequestStatus.APPROVE, storageUserId);
     const spr = await this.repo.findSPRById(dto.sparePartRequestId);
@@ -204,7 +201,6 @@ export class SparePartRequestService {
     return this.toObj({ ...spr!, items });
   }
 
-  // หัวหน้าแผนกซ่อมบำรุง reject
   async reject(dto: DecideSparePartRequestDto, storageUserId: string) {
     await this.repo.updateSPRReject(dto.sparePartRequestId, SparePartRequestStatus.REJECT, storageUserId, dto.rejectReason ?? null);
     const spr = await this.repo.findSPRById(dto.sparePartRequestId);
@@ -212,7 +208,7 @@ export class SparePartRequestService {
     return this.toObj({ ...spr!, items });
   }
 
-  // ดูรายการขออะไหล่ของ task
+  //ดูรายการขออะไหล่ของ task
   async listByTask(taskNo: number) {
     const sprs = await this.repo.listSPRByTask(taskNo);
     if (!sprs.length) return [];
@@ -223,18 +219,12 @@ export class SparePartRequestService {
     return sprs.map(s => this.toObj({ ...s, items: grouped.get(s.spare_part_request_id) || [] }));
   }
 
-  // รายละเอียดใบขออะไหล่ + ใบสั่งซื้อที่เกี่ยวข้อง
+  // รายละเอียดใบขออะไหล่
   async getDetail(id: number) {
     const spr = await this.repo.findSPRById(id);
     if (!spr) return null;
 
     const items = await this.repo.findSPRItems(id);
-    const itemsWithPart = await (async () => {
-      // ดึงพร้อม part ด้วย query เดียวจะดีกว่า แต่เพื่อเรียบง่ายใช้ map แบบ service ก็ได้
-      // ถ้าต้องการ query เดียว ให้ย้ายมาใช้ selectSPRItemsWithPartTx/นอก tx เวอร์ชัน non-tx
-      return items;
-    })();
-
     const prs = await this.repo.getPRsByTaskOrRR(spr.task_no, spr.repair_request_id);
     let prItems: PRItemRow[] = [];
     if (prs.length) {
@@ -247,12 +237,12 @@ export class SparePartRequestService {
 
     return this.toObj({
       ...spr,
-      items: itemsWithPart.map((it) => this.toItemObj(it)),
+      items: items.map((it) => this.toItemObj(it)),
       purchaseRequests: prs.map((p) => this.toPRObj({ ...p, items: groupedPRItems[p.purchase_request_id] || [] })),
     });
   }
 
-  // ช่างรับของ → ปิดใบขอ และปล่อยสถานะ task ให้เดินต่อ
+  //ช่างรับของ ปิดใบขอ และปล่อยสถานะ task
   async receive(dto: ReceiveSparePartRequestDto, technicianUserId: string) {
     return withTx(this.db, async (conn) => {
       const spr = await this.repo.selectSPRForUpdateTx(conn, dto.sparePartRequestId);

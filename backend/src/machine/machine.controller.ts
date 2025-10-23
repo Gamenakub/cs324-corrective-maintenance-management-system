@@ -28,9 +28,9 @@ export class MachineController {
     return this.service.list();
   }
 
-  @Get(':serialNo')
-  async get(@Param('serialNo') serialNo: string): Promise<MachineResponseDto> {
-    return this.service.get(serialNo);
+  @Get(':machineId')
+  async get(@Param('machineId') machineId: number): Promise<MachineResponseDto> {
+    return this.service.get(machineId);
   }
 
   @Post()
@@ -38,16 +38,16 @@ export class MachineController {
     return this.service.create(dto);
   }
 
-  @Patch(':serialNo')
+  @Patch(':machineId')
   async update(
-    @Param('serialNo') serialNo: string,
+    @Param('machineId') machineId: number,
     @Body() dto: UpdateMachineDto,
   ): Promise<MachineResponseDto> {
-    return this.service.update(serialNo, dto);
+    return this.service.update(machineId, dto);
   }
 
-  @Delete(':serialNo')
-  async remove(@Param('serialNo') serialNo: string){
-    return this.service.remove(serialNo);
+  @Delete(':machineId')
+  async remove(@Param('machineId') machineId: number){
+    return this.service.remove(machineId);
   }
 }

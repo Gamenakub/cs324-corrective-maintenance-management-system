@@ -15,8 +15,8 @@ export class MachineTypeService {
   ) {}
 
   private toPartObj = (r: any): SparePartResponseDto => ({
-    partId: r.part_id ?? r.partId ?? null,
-    partName: r.part_name ?? r.partName ?? null,
+    partId: r.part_id ?? null,
+    partName: r.part_name ?? null,
     unit: r.unit ?? null,
     quantity: Number(r.quantity ?? 0),
     available: Number(r.available ?? 0),
@@ -30,7 +30,8 @@ export class MachineTypeService {
       : [];
 
     return {
-      machineType: r.machine_type ?? r.machineType ?? null,
+      machineTypeId: r.machine_id ?? null,
+      machineType: r.machine_type ?? null,
       description: r.description ?? r.machine_type_desc ?? null,
       parts,
     };
@@ -38,19 +39,15 @@ export class MachineTypeService {
 
   async list(q?: string): Promise<MachineTypeResponseDto[]> {
     const rows = await this.repo.findMany(q);
-    return rows.map((r) => this.toObj(r))
+    return rows.map((r) => this.toObj(r));
   }
 
-  async getDetail(machineType: string): Promise<MachineTypeResponseDto> {
-    const rows = await this.repo.findByType(machineType);
-    if (!rows || rows.length === 0) {
-      throw new NotFoundException('Machine type not found');
-    }
+  async getDetail(machineTypeId: number): Promise<MachineTypeResponseDto> {
+    const rows = await this.repo.findById(machineTypeId);
+    if (!rows || rows.length === 0) throw new NotFoundException('Machine type not found');
 
     const base = rows[0];
-    const parts = rows
-      .filter((r) => r.part_id)
-      .map((r) => this.toPartObj(r));
+    const parts = rows.filter((r) => r.part_id).map((r) => this.toPartObj(r));
 
     return this.toObj({
       ...base,
@@ -58,44 +55,42 @@ export class MachineTypeService {
     });
   }
 
-async create(dto: CreateMachineTypeDto): Promise<MachineTypeResponseDto> {
-  try {
-    await withTx(this.db, async (conn) => {
-      // insert type
-      await this.repo.insertMachineTypeTx(conn, dto);
+  async create(dto: CreateMachineTypeDto): Promise<MachineTypeResponseDto> {
+    try {
+      let insertedId: number;
+      await withTx(this.db, async (conn) => {
+        const result = await this.repo.insertMachineTypeTx(conn, dto);
+        insertedId = result.insertId;
 
-      // insert part list
-      if (dto.partIds?.length) {
-        await this.repo.insertMachinePartsByTypeTx(conn, dto.machineType, dto.partIds);
+        // ✅ ใช้ machineTypeId (primary key) ในการเชื่อม part list
+        if (dto.partIds?.length) {
+          await this.repo.insertMachinePartsByIdTx(conn, insertedId!, dto.partIds);
+        }
+      });
+
+      return this.getDetail(insertedId!);
+    } catch (e: any) {
+      if (e?.errno === 1062) {
+        throw new ConflictException('Machine type already exists');
+      }
+      throw e;
+    }
+  }
+
+  async update(machineTypeId: number, dto: UpdateMachineTypeDto): Promise<MachineTypeResponseDto> {
+    const exists = await this.repo.existsById(machineTypeId);
+    if (!exists) throw new NotFoundException('Machine type not found');
+
+    await withTx(this.db, async (conn) => {
+      await this.repo.updateMachineTypeTx(conn, machineTypeId, dto);
+
+      // ✅ ถ้ามี partIds ใหม่ → ลบของเก่าแล้วเพิ่มใหม่ด้วย machineTypeId
+      if (dto.partIds) {
+        await this.repo.deleteMachinePartsByIdTx(conn, machineTypeId);
+        await this.repo.insertMachinePartsByIdTx(conn, machineTypeId, dto.partIds);
       }
     });
 
-    return this.getDetail(dto.machineType);
-  } catch (e: any) {
-    if (e?.errno === 1062) {
-      throw new ConflictException('Machine type already exists');
-    }
-    throw e;
+    return this.getDetail(machineTypeId);
   }
-}
-
-async update(machineType: string, dto: UpdateMachineTypeDto): Promise<MachineTypeResponseDto> {
-  const exists = await this.repo.exists(machineType);
-  if (!exists) throw new NotFoundException('Machine type not found');
-
-  await withTx(this.db, async (conn) => {
-    // อัปเดต Machine_Type
-    await this.repo.updateMachineTypeTx(conn, machineType, dto);
-
-    const newType = dto.machineType ?? machineType;
-
-    // ลบ part เก่าแล้วเพิ่มใหม่
-    if (dto.partIds) {
-      await this.repo.deleteMachinePartsByTypeTx(conn, newType);
-      await this.repo.insertMachinePartsByTypeTx(conn, newType, dto.partIds);
-    }
-  });
-
-  return this.getDetail(dto.machineType ?? machineType);
-}
 }

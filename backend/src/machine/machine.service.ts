@@ -10,6 +10,7 @@ export class MachineService {
 
   private toResponse(m: MachineRow): MachineResponseDto {
     return {
+      machineId: m.machine_id,
       serialNo: m.serial_no,
       machineName: m.machine_name,
       machineType: m.machine_type,
@@ -19,31 +20,28 @@ export class MachineService {
     };
   }
 
-  async list(query?: string, page = 1, pageSize = 20) {
+  async list(query?: string, page = 1, pageSize = 20): Promise<MachineResponseDto[]> {
     const items = await this.repo.findMany(query, page, pageSize);
-    // const total = await this.repo.count(query);
-    return items.map((r) => this.toResponse(r))
-      // page,
-      // pageSize,
-      // total,
+    return items.map((r) => this.toResponse(r));
   }
 
-  private async getAny(serialNo: string): Promise<MachineResponseDto> {
-    const m = await this.repo.findAnyBySerial(serialNo);
+  private async getAny(machineId: number): Promise<MachineResponseDto> {
+    const m = await this.repo.findById(machineId);
     if (!m) throw new NotFoundException('Machine not found');
     return this.toResponse(m);
   }
 
-  async get(serialNo: string): Promise<MachineResponseDto> {
-    const m = await this.repo.findActiveBySerial(serialNo);
+  async get(machineId: number): Promise<MachineResponseDto> {
+    const m = await this.repo.findActiveById(machineId);
     if (!m) throw new NotFoundException('Machine not found');
     return this.toResponse(m);
   }
 
   async create(dto: CreateMachineDto): Promise<MachineResponseDto> {
     try {
-      await this.repo.insert(dto);
-      return this.get(dto.serialNo);
+      const result = await this.repo.insert(dto);
+      const insertedId = (result as any).insertId;
+      return this.get(insertedId);
     } catch (e: any) {
       if (e?.errno === 1062) {
         throw new ConflictException('Machine with this serialNo already exists');
@@ -52,24 +50,24 @@ export class MachineService {
     }
   }
 
-  async update(serialNo: string, dto: UpdateMachineDto): Promise<MachineResponseDto> {
-    const exists = await this.repo.existsBySerial(serialNo);
+  async update(machineId: number, dto: UpdateMachineDto): Promise<MachineResponseDto> {
+    const exists = await this.repo.existsById(machineId);
     if (!exists) throw new NotFoundException('Machine not found');
     try {
-      await this.repo.updateFields(serialNo, dto as any);
+      await this.repo.updateFields(machineId, dto as any);
     } catch (e: any) {
       if (e?.errno === 1062) {
         throw new ConflictException('Duplicate machine data');
       }
       throw e;
     }
-    return this.getAny(serialNo);
+    return this.getAny(machineId);
   }
 
-  async remove(serialNo: string): Promise<MachineResponseDto> {
-    const exists = await this.repo.existsBySerial(serialNo);
+  async remove(machineId: number): Promise<MachineResponseDto> {
+    const exists = await this.repo.existsById(machineId);
     if (!exists) throw new NotFoundException('Machine not found');
-    await this.repo.softDelete(serialNo);
-    return this.getAny(serialNo);
+    await this.repo.softDelete(machineId);
+    return this.getAny(machineId);
   }
 }

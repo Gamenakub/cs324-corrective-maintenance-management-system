@@ -1,5 +1,5 @@
 export type SparePartResponseDto = {
-  partId: string;
+  partId: number;
   partName: string;
   unit: string;
   quantity: number;
