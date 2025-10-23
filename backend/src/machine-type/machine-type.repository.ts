@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { DbService } from '../db/db.service';
 import { CreateMachineTypeDto } from './dto/create-machine-type.dto';
 import { UpdateMachineTypeDto } from './dto/update-machine-type.dto';
+import { withTx } from 'src/db/tx';
+import { execTx } from 'src/db/tx-helper';
 
 export type MachineTypeRow = {
   machine_type: string;
@@ -10,7 +12,7 @@ export type MachineTypeRow = {
 
 @Injectable()
 export class MachineTypeRepository {
-  constructor(private readonly db: DbService) {}
+  constructor(private readonly db: DbService) { }
 
   async findMany(q?: string): Promise<MachineTypeRow[]> {
     const whereParts: string[] = [];
@@ -49,46 +51,46 @@ export class MachineTypeRepository {
     return !!rows[0];
   }
 
-  async insert(dto: CreateMachineTypeDto) {
-    // ✅ Insert into Machine_Type
-    await this.db.exec(
-      `INSERT INTO Machine_Type (machine_type, description)
-       VALUES (?, ?)`,
-      [dto.machineType, dto.description ?? null],
-    );
+async insertMachineTypeTx(conn: any, dto: CreateMachineTypeDto) {
+  return execTx(conn,
+    `INSERT INTO Machine_Type (machine_type, description) VALUES (?, ?)`,
+    [dto.machineType, dto.description ?? null]
+  );
+}
 
-    // ✅ Insert parts into Machine_Part_List (if any)
-    if (dto.partId && dto.partId.length > 0) {
-      const values = dto.partId.map((id) => `('${dto.machineType}', '${id}')`).join(',');
-      await this.db.exec(
-        `INSERT INTO Machine_Part_List (machine_type, part_id)
-         VALUES ${values}`,
-      );
-    }
+async updateMachineTypeTx(conn: any, machineType: string, dto: UpdateMachineTypeDto) {
+  const sets: string[] = [];
+  const params: any[] = [];
+
+  if (dto.description !== undefined) {
+    sets.push('description = ?');
+    params.push(dto.description);
   }
 
-  async updateFields(machineType: string, dto: UpdateMachineTypeDto) {
-    const sets: string[] = [];
-    const params: any[] = [];
-    if (dto.description !== undefined) {
-      sets.push('description = ?');
-      params.push(dto.description);
-    }
-    if (dto.machineType !== undefined) {
-      sets.push('machine_type = ?');
-      params.push(dto.machineType);
-    }
-    if (!sets.length) return;
-    return this.db.exec(
-      `UPDATE Machine_Type SET ${sets.join(', ')} WHERE machine_type = ?`,
-      [...params, machineType],
-    );
+  if (dto.machineType !== undefined) {
+    sets.push('machine_type = ?');
+    params.push(dto.machineType);
   }
 
-  async deleteByType(machineType: string) {
-    return this.db.exec(
-      `DELETE FROM Machine_Type WHERE machine_type = ?`,
-      [machineType],
-    );
-  }
+  if (!sets.length) return;
+
+  return conn.execute(
+    `UPDATE Machine_Type
+     SET ${sets.join(', ')}
+     WHERE machine_type = ?`,
+    [...params, machineType],
+  );
+}
+
+
+
+async deleteMachinePartsByTypeTx(conn: any, machineType: string) {
+  return execTx(conn, `DELETE FROM Machine_Part_List WHERE machine_type = ?`, [machineType]);
+}
+
+async insertMachinePartsByTypeTx(conn: any, machineType: string, partIds: string[]) {
+  if (!partIds.length) return;
+  const values = partIds.map((id) => `('${machineType}', '${id}')`).join(',');
+  return execTx(conn, `INSERT INTO Machine_Part_List (machine_type, part_id) VALUES ${values}`);
+}
 }

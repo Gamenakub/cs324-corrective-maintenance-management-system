@@ -39,9 +39,4 @@ export class MachineTypeController {
   ) {
     return this.service.update(machine_type, dto);
   }
-
-  @Delete()
-  async remove(@Query('machine_type') machine_type: string) {
-    return this.service.remove(machine_type);
-  }
 }
