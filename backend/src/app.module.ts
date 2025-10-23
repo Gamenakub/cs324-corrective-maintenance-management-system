@@ -7,7 +7,6 @@ import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { UploadModule } from './upload/upload.module';
 import { RequestModule } from './repair-request/repair-request.module';
-import { MaintenanceTechnicianModule } from './maintenance-technician/maintenance-technician.module';
 import { MachineModule } from './machine/machine.module';
 import { MachineTypeModule } from './machine-type/machine-type.module';
 import { SparePartModule } from './spare-part/spare-part.module';
@@ -22,7 +21,6 @@ import { PurchaseRequestModule } from './purchase-request/purchase-request.modul
     AuthModule,
     UploadModule,
     RequestModule,
-    MaintenanceTechnicianModule,
     MachineModule,
     MachineTypeModule,
     SparePartModule,
