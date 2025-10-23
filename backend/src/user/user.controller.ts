@@ -8,7 +8,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { UserService } from './user.service';
-import { UserRow } from './user.repository';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Controller('user')
 export class UserController {
@@ -27,16 +28,16 @@ export class UserController {
   }
 
   @Post()
-  async create(@Body() body: { userId: string; name: string; password: string }) {
-    return this.userService.createUser(body);
+  async create(@Body() dto: CreateUserDto) {
+    return this.userService.createUser(dto);
   }
 
   @Patch(':userId')
   async update(
     @Param('userId') userId: string,
-    @Body() body: Partial<UserRow>,
+    @Body() dto: UpdateUserDto,
   ) {
-    return this.userService.updateUser(userId, body);
+    return this.userService.updateUser(userId, dto);
   }
 
   @Patch(':userId/delete')
