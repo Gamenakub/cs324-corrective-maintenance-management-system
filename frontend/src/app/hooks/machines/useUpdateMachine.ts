@@ -4,7 +4,7 @@ export type UpdateMachinePayload = {
   // serialNo: string;
   machineName: string;
   description: string;
-  machineType: string;
+  machineTypeId: number;
 };
 
 export function useUpdateMachine() {

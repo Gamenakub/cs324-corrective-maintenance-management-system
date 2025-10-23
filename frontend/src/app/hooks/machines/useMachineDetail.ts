@@ -1,25 +1,27 @@
 import { useState, useEffect } from "react";
 
 export type MachineDetail = {
+  machineId: number;
   serialNo: string;
   machineName: string;
   description: string;
+  machineTypeId: number;
   machineType: string;
 };
 
-export function useFetchMachineDetail(serialNo?: string) {
+export function useFetchMachineDetail(machineId?: string|number) {
   const [machine, setMachine] = useState<MachineDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!serialNo) return;
+    if (!machineId) return;
     let alive = true;
 
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/${serialNo}`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/${parseInt(machineId)}`, {
           method: "GET",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -30,9 +32,11 @@ export function useFetchMachineDetail(serialNo?: string) {
 
         if (alive) {
           setMachine({
-            serialNo: data.serialNo ?? serialNo,
+            machineId: data.machineId,
+            serialNo: data.serialNo ?? "",
             machineName: data.machineName ?? "",
             description: data.description ?? "",
+            machineTypeId: data.machineTypeId,
             machineType: data.machineType ?? "",
           });
         }
@@ -46,7 +50,7 @@ export function useFetchMachineDetail(serialNo?: string) {
     return () => {
       alive = false;
     };
-  }, [serialNo]);
+  }, [machineId]);
 
   return { machine, loading, error };
 }

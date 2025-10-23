@@ -23,21 +23,31 @@ export function useMachineList() {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine`, {
-          method: "GET",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-        });
+        // ✅ Fetch both machine and machine type data
+        const [machineres] = await Promise.all([
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine`, {
+            method: "GET",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+          }),
 
-        if (!res.ok) {
-          const t = await res.text().catch(() => "");
-          throw new Error(t || `Fetch failed: ${res.status}`);
+        ]);
+        // ✅ Validate responses
+        if (!machineres.ok) {
+          const msg = !machineres.ok
+            await machineres.text().catch(() => "");
+          throw new Error(`โหลดข้อมูลเครื่องจักรไม่สำเร็จ: ${msg}`);
         }
 
-        const data: MachinesListResponse = await res.json();
-        const items = Array.isArray(data) ? data : data.items ?? [];
+        // ✅ Parse both responses
+        const machineData: MachinesListResponse = await machineres.json();
+        console.log("Fetched Machine Data:", machineData);
+        const items = Array.isArray(machineData)
+          ? machineData
+          : machineData.items ?? [];
 
         if (alive) setMachines(items);
+        console.log("Normalized Machine:", items);
       } catch (e: any) {
         if (alive) setError(e?.message ?? "โหลดข้อมูลเครื่องจักรไม่สำเร็จ");
       } finally {

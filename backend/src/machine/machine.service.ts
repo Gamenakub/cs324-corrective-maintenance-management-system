@@ -14,6 +14,7 @@ export class MachineService {
       serialNo: m.serial_no,
       machineName: m.machine_name,
       machineTypeId: m.machine_type_id,
+      machineType: m.machine_type,
       description: m.description,
       machineStatus: m.machine_status,
       repairStatus: m.repair_status,

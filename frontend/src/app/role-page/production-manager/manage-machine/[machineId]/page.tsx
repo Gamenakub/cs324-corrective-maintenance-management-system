@@ -9,12 +9,18 @@ import { useFetchMachineDetail } from '@/app/hooks/machines/useMachineDetail';
 import { useUpdateMachine } from '@/app/hooks/machines/useUpdateMachine';
 
 export default function EditMachinePage() {
-  const { serialNo } = useParams<{ serialNo: string }>();
+  const { machineId } = useParams<{ machineId: string }>();
 
   const { machineTypes, loading: loadingTypes, error: typesError } = useMachineTypeList();
-  const { machine, loading: loadingMachine, error: machineError } = useFetchMachineDetail(serialNo);
+  const { machine, loading: loadingMachine, error: machineError } = useFetchMachineDetail(machineId);
   const { updateMachine, loading: updating, error: updateError, success } = useUpdateMachine();
-
+    useEffect(() => {
+    const timer = setTimeout(() => {
+      console.log(machineId, machine, loadingMachine, machineError);
+    }, 500); // delay 500ms
+  
+    return () => clearTimeout(timer); // cleanup on rerender
+  }, [machine, loadingMachine, machineError]);
   const [form, setForm] = useState({
     serialNo: '',
     name: '',
@@ -28,7 +34,7 @@ export default function EditMachinePage() {
         serialNo: machine.serialNo,
         name: machine.machineName,
         description: machine.description || '',
-        machineType: machine.machineType,
+        machineType: machine.machineType, // type name shown in dropdown
       });
     }
   }, [machine]);
@@ -37,22 +43,33 @@ export default function EditMachinePage() {
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const handleSubmit = async () => {
-    if (!serialNo) {
-      alert('ไม่พบ Serial No ใน URL');
+    if (machineId) {
+      alert('ไม่พบ Machine ID ใน URL');
       return;
     }
 
+    // ✅ Find the selected type to get its ID
+    const selectedType = machineTypes.find(
+      (t) => t.machineType === form.machineType
+    );
+
+    if (!selectedType) {
+      alert('กรุณาเลือกประเภทเครื่องจักรที่ถูกต้อง');
+      return;
+    }
+
+    // ✅ Build the payload including machineTypeId
     const payload = {
-      // serialNo: form.serialNo,
       machineName: form.name,
       description: form.description,
-      machineType: form.machineType,
+      machineTypeId: selectedType.machineTypeId,
     };
 
-    const ok = await updateMachine(serialNo, payload);
+    const ok = await updateMachine(machineId, payload);
     if (ok) alert('บันทึกการแก้ไขสำเร็จ');
   };
 
+  console.log(machine, loadingMachine, machineError);
   return (
     <div className="min-h-screen bg-gray-100">
       <PageHeader />
@@ -78,7 +95,7 @@ export default function EditMachinePage() {
               </div>
             )}
             <MachineForm
-              serialNo={serialNo}
+              serialNo={form.serialNo}
               machineTypes={machineTypes}
               form={form}
               loadingTypes={loadingTypes}

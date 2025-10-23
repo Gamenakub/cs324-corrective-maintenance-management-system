@@ -119,6 +119,7 @@ export const tableConfigs: Record<string, Column<any>[]> = {
   ],
 
 machine: [
+  { key: "id", label: "ID" },
   { key: "serialNo", label: "Serial No" },
   { key: "machineName", label: "Machine Name" },
   { key: "machineType", label: "Type" },

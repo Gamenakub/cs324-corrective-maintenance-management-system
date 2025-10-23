@@ -3,16 +3,17 @@ import { MachineRepairStatus } from "../enum/machine-status.enum";
 import { Comment } from "./comment.dto";
 
 export interface Machine {
+  machineId: number;
   serialNo: string;
   machineName: string;
   machineStatus: MachineStatus;
   repairStatus: MachineRepairStatus;
-  machineType: string;
+  machineTypeId: number;
   description?: string | null;
 }
 
 export interface MachineReqList {
-  serialNo: string;
+  machineId: number;
   repairRequestId: number;
   description?: string | null;
   expectedDate?: Date | null;
@@ -20,7 +21,7 @@ export interface MachineReqList {
 }
 
 export interface MachineTaskList {
-  serialNo: string;
+  machineId: number;
   repairRequestId: number;
   taskNo: number;
   description?: string | null;

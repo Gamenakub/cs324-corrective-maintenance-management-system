@@ -14,7 +14,7 @@ export default function CreateMachinePage() {
     serialNo: '',
     name: '',
     description: '',
-    machineType: '',
+    machineType: '', // holds machine type name
   });
 
   const handleChange = (field: string, value: string) =>
@@ -26,14 +26,25 @@ export default function CreateMachinePage() {
       return;
     }
 
-    try {
-      const payload = {
-        serialNo: form.serialNo.trim(),
-        machineName: form.name.trim(),
-        description: form.description.trim(),
-        machineType: form.machineType,
-      };
+    // ✅ Find selected machine type to get its ID
+    const selectedType = machineTypes.find(
+      (t) => t.machineType === form.machineType
+    );
 
+    if (!selectedType) {
+      alert('ประเภทเครื่องจักรไม่ถูกต้อง');
+      return;
+    }
+
+    // ✅ Build payload including machineTypeId
+    const payload = {
+      serialNo: form.serialNo.trim(),
+      machineName: form.name.trim(),
+      description: form.description.trim(),
+      machineTypeId: selectedType.machineTypeId, // <-- important line
+    };
+
+    try {
       const success = await createMachine(payload);
       if (success) {
         alert(`สร้างเครื่องจักรสำเร็จ: ${payload.machineName}`);

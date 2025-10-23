@@ -6,7 +6,7 @@ interface CreateMachinePayload {
   serialNo: string;
   machineName: string;
   description: string;
-  machineType: string;
+  machineTypeId: number;
 }
 
 export function useCreateMachine() {
