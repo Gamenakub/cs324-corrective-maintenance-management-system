@@ -174,7 +174,7 @@ export default function Page() {
             (m) => m.repairRequestId === req.repairRequestId
           )}
           technicians={technicians}
-          role="maintenance technician"
+          role="MT"
         />
       ))}
 
