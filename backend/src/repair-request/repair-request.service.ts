@@ -1,23 +1,17 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { DbService } from '../db/db.service';
 import { withTx } from '../db/tx';
-import { RequestRepository, RRRow } from './request.repository';
+import { RequestRepository, RRRow } from './repair-request.repository';
 import {
-  CreateMaintenanceRequestsDto,
-  CreateMaintenanceRequestsResponseDto,
-  MachineRequest,
-} from './dto/request.dto';
-import { RequestStatus } from './enum/request.status';
-import { MachineRepairStatus } from 'src/machine/enums/machine-status.enum';
+  CreateRepairRequestsDto,
+} from './dto/create-repair-request.dto';
 
-type RepairRequest = {
-  repairRequestId: number;
-  requestedBy: string;
-  requestTo: string;
-  requestDate: string;
-  status: string;
-  machine?: MachineRequest;
-};
+import { RepairRequestMachineDto } from './dto/repair-request-machine.dto';
+
+import { RepairRequestResponseDto } from './dto/repair-request-response.dto'
+
+import { RequestStatus } from './enum/repair-request.status';
+import { MachineRepairStatus } from 'src/machine/enums/machine-status.enum';
 
 @Injectable()
 export class RequestService {
@@ -33,7 +27,7 @@ export class RequestService {
     return `${y}-${m}-${day}`;
   }
 
-  private toMachineReqObj = (r: any): MachineRequest => ({
+  private toMachineReqObj = (r: any): RepairRequestMachineDto => ({
     serialNo: r.serial_no,
     description: r.description ?? null,
     expectedDate:
@@ -42,7 +36,7 @@ export class RequestService {
         : String(r.expected_date),
   });
 
-  private toObj = (r: any): RepairRequest => {
+  private toObj = (r: any): RepairRequestResponseDto => {
     const machine = r.machine ? this.toMachineReqObj(r.machine) : undefined;
     return {
       repairRequestId: r.repair_request_id,
@@ -55,7 +49,7 @@ export class RequestService {
     };
   };
 
-  async createMany(dto: CreateMaintenanceRequestsDto): Promise<CreateMaintenanceRequestsResponseDto> {
+  async createMany(dto: CreateRepairRequestsDto): Promise<RepairRequestResponseDto[]> {
     const inserted: RRRow[] = [];
 
     await withTx(this.db, async (conn) => {
@@ -90,15 +84,15 @@ export class RequestService {
       }
     });
 
-    return { items: inserted.map((rr) => this.toObj(rr)) };
+    return inserted.map((rr) => this.toObj(rr))
   }
 
-  async list(params?: { status?: string; machineId?: string; requestedBy?: string }): Promise<RepairRequest[]> {
+  async list(params?: { status?: string; machineId?: string; requestedBy?: string }): Promise<RepairRequestResponseDto[]> {
     const rows = await this.repo.list({ status: params?.status, requestedBy: params?.requestedBy });
     return rows.map((r) => this.toObj(r));
   }
 
-  async acceptRequest(repairRequestId: number): Promise<RepairRequest> {
+  async acceptRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
     if (req.status !== RequestStatus.PENDING && req.status !== RequestStatus.REWORK)
@@ -108,7 +102,7 @@ export class RequestService {
     return this.toObj(updated!);
   }
 
-  async completeRequest(repairRequestId: number): Promise<RepairRequest> {
+  async completeRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
 
@@ -122,7 +116,7 @@ export class RequestService {
     return this.toObj(updated!);
   }
 
-  async acceptResult(repairRequestId: number): Promise<RepairRequest> {
+  async acceptResult(repairRequestId: number): Promise<RepairRequestResponseDto> {
     return withTx(this.db, async (conn) => {
       const req = await this.repo.findByIdTx(conn, repairRequestId);
       if (!req) throw new NotFoundException('Repair request not found');
@@ -135,7 +129,7 @@ export class RequestService {
     });
   }
 
-  async rejectResult(repairRequestId: number): Promise<RepairRequest> {
+  async rejectResult(repairRequestId: number): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
 
@@ -144,7 +138,7 @@ export class RequestService {
     return this.toObj(updated!);
   }
 
-  async getMachineReqByReqId(repairRequestId: number): Promise<MachineRequest[]> {
+  async getMachineReqByReqId(repairRequestId: number): Promise<RepairRequestMachineDto[]> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
 

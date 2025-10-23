@@ -4,6 +4,7 @@ import {
   DefaultValuePipe,
   Delete,
   Get,
+  Param,
   ParseIntPipe,
   Patch,
   Post,
@@ -12,6 +13,7 @@ import {
 import { CreateMachineDto } from './dto/create-machine.dto';
 import { UpdateMachineDto } from './dto/update-machine.dto';
 import { MachineService } from './machine.service';
+import { MachineResponseDto } from './dto/machine-response.dto';
 
 @Controller('machine')
 export class MachineController {
@@ -22,30 +24,30 @@ export class MachineController {
     @Query('q') q?: string,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page?: number,
     @Query('pageSize', new DefaultValuePipe(20), ParseIntPipe) pageSize?: number,
-  ) {
-    return this.service.list(q, page!, pageSize!);
+  ): Promise<MachineResponseDto[]> {
+    return this.service.list();
   }
 
-  @Get('detail') // localhost:3000/machines/detail?serialNo=N123
-  async get(@Query('serialNo') serialNo: string) {
+  @Get(':serialNo')
+  async get(@Param('serialNo') serialNo: string): Promise<MachineResponseDto> {
     return this.service.get(serialNo);
   }
 
   @Post()
-  async create(@Body() dto: CreateMachineDto) {
+  async create(@Body() dto: CreateMachineDto): Promise<MachineResponseDto> {
     return this.service.create(dto);
   }
 
-  @Post('update')
+  @Patch(':serialNo')
   async update(
-    @Query('serialNo') serialNo: string,
+    @Param('serialNo') serialNo: string,
     @Body() dto: UpdateMachineDto,
-  ) {
+  ): Promise<MachineResponseDto> {
     return this.service.update(serialNo, dto);
   }
 
-  @Delete()
-  async remove(@Query('serialNo') serialNo: string) {
+  @Delete(':serialNo')
+  async remove(@Param('serialNo') serialNo: string){
     return this.service.remove(serialNo);
   }
 }

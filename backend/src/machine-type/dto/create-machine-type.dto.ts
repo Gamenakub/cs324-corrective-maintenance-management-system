@@ -1,4 +1,4 @@
-import { IsString } from 'class-validator';
+import { IsArray, IsInt, IsString } from 'class-validator';
 
 export class CreateMachineTypeDto {
   @IsString()
@@ -6,4 +6,8 @@ export class CreateMachineTypeDto {
 
   @IsString()
   description: string;
+
+  @IsArray()
+  @IsInt({ each: true })
+  partIds: string[];
 }

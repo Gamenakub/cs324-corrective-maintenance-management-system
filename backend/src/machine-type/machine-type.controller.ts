@@ -11,18 +11,19 @@ import {
 import { CreateMachineTypeDto } from './dto/create-machine-type.dto';
 import { UpdateMachineTypeDto } from './dto/update-machine-type.dto';
 import { MachineTypeService } from './machine-type.service';
+import { MachineTypeResponseDto } from './dto/machine-type-response.dto';
 
-@Controller('machine-type') //localhost:3001/machine-types/
+@Controller('machine-type')
 export class MachineTypeController {
   constructor(private readonly service: MachineTypeService) {}
 
   @Get()
-  async list(@Param('q') q?: string) {
+  async list(@Param('q') q?: string): Promise<MachineTypeResponseDto[]> {
     return this.service.list(q);
   }
 
   @Get('detail')
-  async get(@Param('machine_type') machineType: string) {
+  async get(@Param('machine_type') machineType: string): Promise<MachineTypeResponseDto> {
     return this.service.get(machineType);
   }
 

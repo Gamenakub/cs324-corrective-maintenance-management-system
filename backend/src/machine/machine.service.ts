@@ -2,21 +2,13 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import { MachineRepository, MachineRow } from './machine.reposity';
 import { CreateMachineDto } from './dto/create-machine.dto';
 import { UpdateMachineDto } from './dto/update-machine.dto';
-
-type Machine = {
-  serialNo: string;
-  machineName: string;
-  machineType: string;
-  description: string | null;
-  machineStatus: string;
-  repairStatus: string;
-};
+import { MachineResponseDto } from './dto/machine-response.dto';
 
 @Injectable()
 export class MachineService {
   constructor(private readonly repo: MachineRepository) {}
 
-  private toObj(m: MachineRow): Machine {
+  private toResponse(m: MachineRow): MachineResponseDto {
     return {
       serialNo: m.serial_no,
       machineName: m.machine_name,
@@ -29,28 +21,26 @@ export class MachineService {
 
   async list(query?: string, page = 1, pageSize = 20) {
     const items = await this.repo.findMany(query, page, pageSize);
-    const total = await this.repo.count(query);
-    return {
-      page,
-      pageSize,
-      total,
-      items: items.map((r) => this.toObj(r)),
-    };
+    // const total = await this.repo.count(query);
+    return items.map((r) => this.toResponse(r))
+      // page,
+      // pageSize,
+      // total,
   }
 
-  private async getAny(serialNo: string): Promise<Machine> {
+  private async getAny(serialNo: string): Promise<MachineResponseDto> {
     const m = await this.repo.findAnyBySerial(serialNo);
     if (!m) throw new NotFoundException('Machine not found');
-    return this.toObj(m);
+    return this.toResponse(m);
   }
 
-  async get(serialNo: string): Promise<Machine> {
+  async get(serialNo: string): Promise<MachineResponseDto> {
     const m = await this.repo.findActiveBySerial(serialNo);
     if (!m) throw new NotFoundException('Machine not found');
-    return this.toObj(m);
+    return this.toResponse(m);
   }
 
-  async create(dto: CreateMachineDto): Promise<Machine> {
+  async create(dto: CreateMachineDto): Promise<MachineResponseDto> {
     try {
       await this.repo.insert(dto);
       return this.get(dto.serialNo);
@@ -62,7 +52,7 @@ export class MachineService {
     }
   }
 
-  async update(serialNo: string, dto: UpdateMachineDto): Promise<Machine> {
+  async update(serialNo: string, dto: UpdateMachineDto): Promise<MachineResponseDto> {
     const exists = await this.repo.existsBySerial(serialNo);
     if (!exists) throw new NotFoundException('Machine not found');
     try {
@@ -76,7 +66,7 @@ export class MachineService {
     return this.getAny(serialNo);
   }
 
-  async remove(serialNo: string): Promise<Machine> {
+  async remove(serialNo: string): Promise<MachineResponseDto> {
     const exists = await this.repo.existsBySerial(serialNo);
     if (!exists) throw new NotFoundException('Machine not found');
     await this.repo.softDelete(serialNo);

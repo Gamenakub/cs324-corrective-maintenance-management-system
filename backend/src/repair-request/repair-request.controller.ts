@@ -1,11 +1,11 @@
 import { Body, Controller, Get, Post, Patch, Query, ParseIntPipe  } from '@nestjs/common';
-import { RequestService } from './request.service';
+import { RequestService } from './repair-request.service';
 import {
-  CreateMaintenanceRequestsDto,
-  CreateMaintenanceRequestsResponseDto,
-} from './dto/request.dto';
+  CreateRepairRequestsDto,
+} from './dto/create-repair-request.dto';
 import { Roles } from '../auth/decorators/role.decorator';
 import { Role } from '../auth/enums/roles.enum';
+import { RepairRequestResponseDto } from './dto/repair-request-response.dto';
 
 @Controller('maintenance-request')
 export class RequestController {
@@ -14,8 +14,8 @@ export class RequestController {
   @Roles(Role.ProductionManager)
   @Post()
   async createMany(
-    @Body() dto: CreateMaintenanceRequestsDto,
-  ): Promise<CreateMaintenanceRequestsResponseDto> {
+    @Body() dto: CreateRepairRequestsDto,
+  ): Promise<RepairRequestResponseDto[]> {
     return this.service.createMany(dto);
   }
 
@@ -24,7 +24,7 @@ export class RequestController {
     @Query('status') status?: string,
     @Query('machine_id') machineId?: string,
     @Query('requested_by') requestedBy?: string,
-  ) {
+  ): Promise<RepairRequestResponseDto[]> {
     return this.service.list({ status, machineId, requestedBy });
   }
 

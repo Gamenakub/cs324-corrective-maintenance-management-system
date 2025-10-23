@@ -12,6 +12,7 @@ import {
 import { CreateSparePartDto } from './dto/create-spare-part.dto';
 import { UpdateSparePartDto } from './dto/update-spare-part.dto';
 import { SparePartService } from './spare-part.service';
+import { SparePartResponseDto } from './dto/spare-part-response.dto';
 
 @Controller('spare-part')
 export class SparePartController {
@@ -22,12 +23,12 @@ export class SparePartController {
     @Query('q') query?: string,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page?: number,
     @Query('pageSize', new DefaultValuePipe(20), ParseIntPipe) pageSize?: number,
-  ) {
+  ): Promise<SparePartResponseDto[]> {
     return this.service.list(query, page!, pageSize!);
   }
 
   @Get('detail')
-  async get(@Query('part_id', ParseIntPipe) partId: string) {
+  async get(@Query('part_id', ParseIntPipe) partId: string): Promise<SparePartResponseDto> {
     return this.service.get(partId);
   }
 

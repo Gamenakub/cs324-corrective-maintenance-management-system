@@ -2,26 +2,22 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import { MachineTypeRepository, MachineTypeRow } from './machine-type.repository';
 import { CreateMachineTypeDto } from './dto/create-machine-type.dto';
 import { UpdateMachineTypeDto } from './dto/update-machine-type.dto';
-
-type MachineType = {
-  machineType: string;
-  description: string | null;
-};
+import { MachineTypeResponseDto } from './dto/machine-type-response.dto';
 
 @Injectable()
 export class MachineTypeService {
   constructor(private readonly repo: MachineTypeRepository) {}
 
-  private toObj(mt: MachineTypeRow): MachineType {
+  private toObj(mt: MachineTypeRow): MachineTypeResponseDto {
     return { machineType: mt.machine_type, description: mt.description };
   }
 
   async list(q?: string) {
     const rows = await this.repo.findMany(q);
-    return { items: rows.map((r) => this.toObj(r)) };
+    return rows.map((r) => this.toObj(r))
   }
 
-  async get(machineType: string): Promise<MachineType> {
+  async get(machineType: string): Promise<MachineTypeResponseDto> {
     const mt = await this.repo.findByType(machineType);
     if (!mt) {
       throw new NotFoundException('Machine type not found');
@@ -29,7 +25,7 @@ export class MachineTypeService {
     return this.toObj(mt);
   }
 
-  async create(dto: CreateMachineTypeDto): Promise<MachineType> {
+  async create(dto: CreateMachineTypeDto): Promise<MachineTypeResponseDto> {
     try {
       await this.repo.insert(dto);
       return this.get(dto.machineType);
@@ -41,7 +37,7 @@ export class MachineTypeService {
     }
   }
 
-  async update(machineType: string, dto: UpdateMachineTypeDto): Promise<MachineType> {
+  async update(machineType: string, dto: UpdateMachineTypeDto): Promise<MachineTypeResponseDto> {
     const exists = await this.repo.exists(machineType);
     if (!exists) throw new NotFoundException('Machine type not found');
     try {
@@ -55,7 +51,7 @@ export class MachineTypeService {
     return this.get(dto.machineType ?? machineType);
   }
 
-  async remove(machineType: string): Promise<MachineType> {
+  async remove(machineType: string): Promise<MachineTypeResponseDto> {
     const exists = await this.repo.exists(machineType);
     if (!exists) {
       throw new NotFoundException('Machine type not found');
