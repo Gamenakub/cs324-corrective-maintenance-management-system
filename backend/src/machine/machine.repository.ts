@@ -7,7 +7,7 @@ type MachineRow = {
   machine_id: number;
   serial_no: string;
   machine_name: string;
-  machine_type: string;
+  machine_type_id: number;
   description: string | null;
   machine_status: string;
   repair_status: string;
@@ -23,13 +23,13 @@ export class MachineRepository {
     const whereParts: string[] = ['machine_status = ?'];
     const params: any[] = ['active'];
     if (query) {
-      whereParts.push('(serial_no LIKE ? OR machine_name LIKE ? OR machine_type LIKE ?)');
+      whereParts.push('(serial_no LIKE ? OR machine_name LIKE ? OR machine_type_id LIKE ?)');
       const kw = `%${query}%`;
       params.push(kw, kw, kw);
     }
     const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
     return this.db.queryRows<MachineRow>(
-      `SELECT machine_id serial_no, machine_name, machine_type, description, machine_status, repair_status
+      `SELECT serial_no, machine_name, machine_type_id, description, machine_status, repair_status
        FROM machine
        ${whereSql}
        ORDER BY serial_no ASC
@@ -42,7 +42,7 @@ export class MachineRepository {
     const whereParts: string[] = ['machine_status = ?'];
     const params: any[] = ['active'];
     if (query) {
-      whereParts.push('(serial_no LIKE ? OR machine_name LIKE ? OR machine_type LIKE ?)');
+      whereParts.push('(serial_no LIKE ? OR machine_name LIKE ? OR machine_type_id LIKE ?)');
       const kw = `%${query}%`;
       params.push(kw, kw, kw);
     }
@@ -56,7 +56,7 @@ export class MachineRepository {
 
   async findById(machineId: number): Promise<MachineRow | null> {
     const rows = await this.db.queryRows<MachineRow>(
-      `SELECT machine_id, serial_no, machine_name, machine_type, description, machine_status, repair_status
+      `SELECT machine_id, serial_no, machine_name, machine_type_id, description, machine_status, repair_status
        FROM machine
        WHERE machine_id = ?
        LIMIT 1`,
@@ -67,7 +67,7 @@ export class MachineRepository {
 
   async findActiveById(machineId: number): Promise<MachineRow | null> {
     const rows = await this.db.queryRows<MachineRow>(
-      `SELECT machine_id, serial_no, machine_name, machine_type, description, machine_status, repair_status
+      `SELECT machine_id, serial_no, machine_name, machine_type_id, description, machine_status, repair_status
        FROM machine
        WHERE machine_id = ? AND machine_status = 'active'
        LIMIT 1`,
@@ -86,12 +86,12 @@ export class MachineRepository {
 
   async insert(dto: CreateMachineDto) {
     return this.db.exec(
-      `INSERT INTO machine (serial_no, machine_name, machine_type, description, machine_status, repair_status)
+      `INSERT INTO machine (serial_no, machine_name, machine_type_id, description, machine_status, repair_status)
        VALUES (?, ?, ?, ?, COALESCE(?, 'active'), COALESCE(?, 'available'))`,
       [
         dto.serialNo,
         dto.machineName,
-        dto.machineType,
+        dto.machineTypeId,
         dto.description ?? null,
         (dto as any).machineStatus ?? null,
         (dto as any).repairStatus ?? null,
@@ -106,9 +106,9 @@ export class MachineRepository {
       sets.push('machine_name = ?');
       params.push((fields as any).machineName);
     }
-    if (fields.machineType !== undefined) {
-      sets.push('machine_type = ?');
-      params.push(fields.machineType);
+    if (fields.machineTypeId !== undefined) {
+      sets.push('machine_type_id = ?');
+      params.push(fields.machineTypeId);
     }
     if (fields.description !== undefined) {
       sets.push('description = ?');

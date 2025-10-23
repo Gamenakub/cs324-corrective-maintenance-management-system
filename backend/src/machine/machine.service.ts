@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
-import { MachineRepository, MachineRow } from './machine.reposity';
+import { MachineRepository, MachineRow } from './machine.repository';
 import { CreateMachineDto } from './dto/create-machine.dto';
 import { UpdateMachineDto } from './dto/update-machine.dto';
 import { MachineResponseDto } from './dto/machine-response.dto';
@@ -13,7 +13,7 @@ export class MachineService {
       machineId: m.machine_id,
       serialNo: m.serial_no,
       machineName: m.machine_name,
-      machineType: m.machine_type,
+      machineTypeId: m.machine_type_id,
       description: m.description,
       machineStatus: m.machine_status,
       repairStatus: m.repair_status,
