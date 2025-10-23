@@ -17,6 +17,7 @@ export function useMachineTypeDetail(machineType: string | null) {
         setError(null);
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine-type/${machineType}`, {
+          method: "GET",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
         });

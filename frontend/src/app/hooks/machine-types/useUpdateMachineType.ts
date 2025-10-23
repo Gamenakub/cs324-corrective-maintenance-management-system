@@ -11,14 +11,16 @@ export interface UpdateMachineTypePayload {
 export function useUpdateMachineType() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
   const updateMachineType = async (machineType: string, payload: UpdateMachineTypePayload) => {
     try {
       setLoading(true);
       setError(null);
+      setSuccess(false);
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/machine-type?machine_type=${encodeURIComponent(machineType)}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/machine-type/${machineType}`,
         {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -32,6 +34,7 @@ export function useUpdateMachineType() {
         throw new Error(msg || `อัปเดตประเภทเครื่องจักรล้มเหลว (${res.status})`);
       }
 
+      setSuccess(true);
       const data = await res.json();
       return data;
     } catch (err: any) {
@@ -42,5 +45,5 @@ export function useUpdateMachineType() {
     }
   };
 
-  return { updateMachineType, loading, error };
+  return { updateMachineType, loading, error, success };
 }

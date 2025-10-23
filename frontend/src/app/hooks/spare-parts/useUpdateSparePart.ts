@@ -13,11 +13,13 @@ export interface UpdateSparePartPayload {
 export function useUpdateSparePart() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
   const updateSparePart = async (partId: string, payload: UpdateSparePartPayload) => {
     try {
       setLoading(true);
       setError(null);
+      setSuccess(false);
 
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/spare-part?part_id=${encodeURIComponent(partId)}`,
@@ -33,7 +35,7 @@ export function useUpdateSparePart() {
         const msg = await res.text().catch(() => '');
         throw new Error(msg || `อัปเดตอะไหล่ล้มเหลว (${res.status})`);
       }
-
+      setSuccess(true);
       const data = await res.json();
       return data;
     } catch (err: any) {
@@ -44,5 +46,5 @@ export function useUpdateSparePart() {
     }
   };
 
-  return { updateSparePart, loading, error };
+  return { updateSparePart, loading, error, success };
 }

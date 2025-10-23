@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useParams } from "next/navigation";
-import MachineForm from "@/app/components/forms/machine-manage";
-import { PageHeader } from "@/app/components/ui/page-header";
-import { useMachineTypeList } from "@/app/hooks/machine-types/useMachineTypeList";
-import { useFetchMachineDetail } from "@/app/hooks/machines/useMachineDetail";
-import { useUpdateMachine } from "@/app/hooks/machines/ีuseUpdateMachine";
+import { useState, useEffect } from 'react';
+import { useParams } from 'next/navigation';
+import MachineForm from '@/app/components/forms/machine-manage';
+import { PageHeader } from '@/app/components/ui/page-header';
+import { useMachineTypeList } from '@/app/hooks/machine-types/useMachineTypeList';
+import { useFetchMachineDetail } from '@/app/hooks/machines/useMachineDetail';
+import { useUpdateMachine } from '@/app/hooks/machines/useUpdateMachine';
 
 export default function EditMachinePage() {
   const { serialNo } = useParams<{ serialNo: string }>();
@@ -16,10 +16,10 @@ export default function EditMachinePage() {
   const { updateMachine, loading: updating, error: updateError, success } = useUpdateMachine();
 
   const [form, setForm] = useState({
-    serialNo: "",
-    name: "",
-    description: "",
-    machineType: "",
+    serialNo: '',
+    name: '',
+    description: '',
+    machineType: '',
   });
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export default function EditMachinePage() {
       setForm({
         serialNo: machine.serialNo,
         name: machine.machineName,
-        description: machine.description,
+        description: machine.description || '',
         machineType: machine.machineType,
       });
     }
@@ -38,18 +38,19 @@ export default function EditMachinePage() {
 
   const handleSubmit = async () => {
     if (!serialNo) {
-      alert("ไม่พบ Serial No ใน URL");
+      alert('ไม่พบ Serial No ใน URL');
       return;
     }
 
-    const ok = await updateMachine(serialNo, {
-      serialNo: form.serialNo,
+    const payload = {
+      // serialNo: form.serialNo,
       machineName: form.name,
       description: form.description,
       machineType: form.machineType,
-    });
+    };
 
-    if (ok) alert("บันทึกการแก้ไขสำเร็จ");
+    const ok = await updateMachine(serialNo, payload);
+    if (ok) alert('บันทึกการแก้ไขสำเร็จ');
   };
 
   return (
@@ -57,8 +58,12 @@ export default function EditMachinePage() {
       <PageHeader />
 
       <div className="max-w-3xl mx-auto py-6 px-4">
-        {loadingMachine && <div className="p-4 bg-white border">กำลังโหลดข้อมูลเครื่องจักร...</div>}
-        {machineError && <div className="p-4 bg-red-50 border text-red-700">{machineError}</div>}
+        {loadingMachine && (
+          <div className="p-4 bg-white border">กำลังโหลดข้อมูลเครื่องจักร...</div>
+        )}
+        {machineError && (
+          <div className="p-4 bg-red-50 border text-red-700">{machineError}</div>
+        )}
 
         {!loadingMachine && !machineError && machine && (
           <>
@@ -80,6 +85,7 @@ export default function EditMachinePage() {
               typesError={typesError}
               onChange={handleChange}
               onSubmit={handleSubmit}
+              submitting={updating}
             />
           </>
         )}

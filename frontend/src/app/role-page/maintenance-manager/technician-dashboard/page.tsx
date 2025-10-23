@@ -9,7 +9,6 @@ import type { User } from '@/app/dto/user.dto';
 
 export default function UserDashboard() {
   const { users, loading, error } = useUserList('MT');
-
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">
@@ -34,12 +33,12 @@ export default function UserDashboard() {
         </div>
 
         <SummaryCards data={users} statusMap={userStatusMap} />
-
+        
         <DataTable
           type="technician"
           data={users.map((user) => ({ ...user, id: user.userId }))}
           actionHref={(row: User & { id: string }) =>
-            `/role-page/maintenance-manager/manage-technician?userId=${row.id}`
+            `/role-page/maintenance-manager/manage-technician/${row.id}`
           }
         />
       </main>

@@ -1,8 +1,7 @@
 import { SparePart } from "./spare-part.dto";
 
 export type MachineType = {
-  id: number;
-  machineType: number;
+  machineType: string;
   description: string;
-  spareParts: SparePart[];
+  parts: SparePart[];
 };
