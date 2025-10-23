@@ -1,5 +1,5 @@
 export enum RequestStatus {
-  PENDING = "pending",
+  NEW = "new",
   APPROVED = "approved",
   IN_PROGRESS = "in progress",
   DONE = "done",

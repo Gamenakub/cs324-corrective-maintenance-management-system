@@ -66,12 +66,12 @@ async findDetail(id: number) {
   }
 
   // สร้าง Repair_Request 1 request
-  async insertRepairRequestTx(conn: any, payload: { requestedBy: string; requestTo: string }) {
+  async insertRepairRequestTx(conn: any, payload: { requestedBy: string; requestTo: string, status }) {
     return execTx(
       conn,
       `INSERT INTO Repair_Request (request_date, requested_by, request_to, status)
-       VALUES (CURDATE(), ?, ?, 'NEW')`,
-      [payload.requestedBy, payload.requestTo],
+       VALUES (CURDATE(), ?, ?, ?)`,
+      [payload.requestedBy, payload.requestTo, payload.status],
     );
   }
 
