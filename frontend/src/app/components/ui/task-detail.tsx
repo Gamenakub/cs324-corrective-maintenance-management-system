@@ -36,7 +36,7 @@ export function TaskDetail({
   // ✅ update quantity
   const handlePartChange = (partId: string, qty: number) => {
     const updated = tempParts.map((p) =>
-      p.part_id === partId ? { ...p, quantity: qty } : p
+      p.partId === partId ? { ...p, quantity: qty } : p
     );
     setTempParts(updated);
     onSaveParts(task.task_no, updated.filter((p) => p.quantity > 0));
@@ -61,7 +61,7 @@ export function TaskDetail({
       {/* Machine Info */}
       <div className="space-y-1">
         <p className="text-sm font-semibold">Machine Info</p>
-        <p className="text-sm">Serial No: {machine.sgerialNo}</p>
+        <p className="text-sm">Serial No: {machine.serialNo}</p>
         <p className="text-sm">Name: {machine.machineName}</p>
         <p className="text-sm">Type: {machine.machineTypeId}</p>
         <p className="text-sm">
