@@ -14,18 +14,13 @@ export default function EditMachinePage() {
   const { machineTypes, loading: loadingTypes, error: typesError } = useMachineTypeList();
   const { machine, loading: loadingMachine, error: machineError } = useFetchMachineDetail(machineId);
   const { updateMachine, loading: updating, error: updateError, success } = useUpdateMachine();
-    useEffect(() => {
-    const timer = setTimeout(() => {
-      console.log(machineId, machine, loadingMachine, machineError);
-    }, 500); // delay 500ms
-  
-    return () => clearTimeout(timer); // cleanup on rerender
-  }, [machine, loadingMachine, machineError]);
+
   const [form, setForm] = useState({
     serialNo: '',
     name: '',
     description: '',
     machineType: '',
+    status: 'active',
   });
 
   useEffect(() => {
@@ -34,7 +29,8 @@ export default function EditMachinePage() {
         serialNo: machine.serialNo,
         name: machine.machineName,
         description: machine.description || '',
-        machineType: machine.machineType, // type name shown in dropdown
+        machineType: machine.machineType,
+        status: machine.machineStatus || 'active',
       });
     }
   }, [machine]);
@@ -42,13 +38,12 @@ export default function EditMachinePage() {
   const handleChange = (field: string, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (newStatus?: string) => {
     if (!machineId) {
       alert('ไม่พบ Machine ID ใน URL');
       return;
     }
 
-    // ✅ Find the selected type to get its ID
     const selectedType = machineTypes.find(
       (t) => t.machineType === form.machineType
     );
@@ -58,18 +53,32 @@ export default function EditMachinePage() {
       return;
     }
 
-    // ✅ Build the payload including machineTypeId
+    // 🟡 Check if this is a deactivate action
+    const isDeactivating = newStatus === 'inactive';
+
+    if (isDeactivating) {
+      const confirmDeactivate = confirm('คุณแน่ใจหรือไม่ว่าต้องการปิดการใช้งานเครื่องจักรนี้?');
+      if (!confirmDeactivate) return;
+    }
+
     const payload = {
       machineName: form.name,
       description: form.description,
       machineTypeId: selectedType.machineTypeId,
+      status: isDeactivating ? 'inactive' : form.status,
     };
 
     const ok = await updateMachine(Number(machineId), payload);
-    if (ok) alert('บันทึกการแก้ไขสำเร็จ');
+    if (ok) {
+      if (isDeactivating) {
+        alert('ปิดการใช้งานเครื่องจักรเรียบร้อยแล้ว');
+        setForm((prev) => ({ ...prev, status: 'inactive' }));
+      } else {
+        alert('บันทึกการแก้ไขสำเร็จ');
+      }
+    }
   };
 
-  console.log(machine, loadingMachine, machineError);
   return (
     <div className="min-h-screen bg-gray-100">
       <PageHeader />
@@ -101,7 +110,7 @@ export default function EditMachinePage() {
               loadingTypes={loadingTypes}
               typesError={typesError}
               onChange={handleChange}
-              onSubmit={handleSubmit}
+              onSubmit={() => handleSubmit()}
               submitting={updating}
             />
           </>
