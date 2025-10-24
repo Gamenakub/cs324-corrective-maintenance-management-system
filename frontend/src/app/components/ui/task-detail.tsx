@@ -182,7 +182,7 @@ export function TaskDetail({
                   } else {
                     onUpdateStatus(
                       taskNo,
-                      RepairTaskStatus.WAITING_FOR_APPROVAL
+                      RepairTaskStatus.WAITING_FOR_APPROVE
                     );
                   }
                 }}
@@ -193,7 +193,7 @@ export function TaskDetail({
 
             <Button
               className="bg-green-700 hover:bg-green-800 text-white"
-              onClick={() => onUpdateStatus(taskNo, RepairTaskStatus.CLOSED)}
+              onClick={() => onUpdateStatus(taskNo, RepairTaskStatus.COMPLETE)}
             >
               ส่งผลการซ่อมงานย่อย
             </Button>
@@ -249,7 +249,7 @@ export function TaskDetail({
             <Button
               className="bg-red-500 hover:bg-red-600 text-white"
               onClick={() => {
-                onUpdateStatus(taskNo, RepairTaskStatus.WAITING_FOR_PARTS_PURCHASE);
+                onUpdateStatus(taskNo, RepairTaskStatus.WAITING_FOR_PURCHASE);
                 setOpenConfirmPurchase(false);
               }}
             >
