@@ -70,7 +70,9 @@ export class RepairTaskRepository {
   async findTaskLite(taskNo: number): Promise<Pick<TaskRow, 'task_no' | 'technician_id' | 'task_status'> | null> {
     const rows = await this.db.queryRows<Pick<TaskRow, 'task_no' | 'technician_id' | 'task_status'>>(
       `SELECT task_no, technician_id, task_status
-       FROM repair_task WHERE task_no = ? LIMIT 1`,
+       FROM repair_task 
+       WHERE task_no = ?
+       LIMIT 1`,
       [taskNo],
     );
     return rows[0] ?? null;

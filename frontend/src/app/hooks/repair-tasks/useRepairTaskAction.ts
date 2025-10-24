@@ -29,18 +29,23 @@ export function useRepairTaskAction() {
 
       if (action === 'accept') {
         url = `${baseUrl}/repair-task/accept`;
-        method = 'PATCH';
-        body = JSON.stringify(taskNo);
+        body = JSON.stringify({ taskNo });
       } 
       else if (action === 'request-spare-part') {
-        if (!payload || !payload.items?.length) {
+        if (!payload?.repairRequestId)
+          throw new Error('repairRequestId is required');
+        if (!payload?.items?.length)
           throw new Error('ต้องระบุรายการอะไหล่ที่ต้องการขอ');
-        }
+
         url = `${baseUrl}/spare-part-request`;
         method = 'POST';
         body = JSON.stringify({
-          task_no: taskNo,
-          items: payload.items,
+          taskNo,
+          repairRequestId: payload.repairRequestId,
+          items: payload.items.map((p: any) => ({
+            partId: p.partId,
+            quantity: p.quantity,
+          })),
         });
       }
 
