@@ -142,19 +142,13 @@ async myTasks(technicianUserId: string, status?: string): Promise<any[]> {
         mtl.description AS req_description,
         mtl.expected_date,
         mc.serial_no,
-        mc.machine_name,
-        mc.machine_status,
-        mc.repair_status,
-        mt.machine_type,
-        mt.description AS machine_description
+        mc.machine_name
      FROM repair_task rt
      LEFT JOIN machine_task_list mtl 
        ON rt.task_no = mtl.task_no 
        AND rt.repair_request_id = mtl.repair_request_id
      LEFT JOIN machine mc 
        ON mtl.machine_id = mc.machine_id
-     LEFT JOIN machine_type mt 
-       ON mc.machine_type_id = mt.machine_type_id
      ${where}
      ORDER BY rt.task_no ASC`,
     params,

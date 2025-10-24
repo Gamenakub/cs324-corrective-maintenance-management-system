@@ -28,10 +28,6 @@ private toObj = (t: any): RepairTaskResponseDto => {
       ? new Date(t.expected_date).toISOString()
       : null,
     machineName: t.machine_name ?? null,
-    machineStatus: t.machine_status ?? null,
-    repairStatus: t.repair_status ?? null,
-    machineType: t.machine_type ?? null,
-    machineDescription: t.machine_description ?? null,
   } : null;
 
   return {
