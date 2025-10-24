@@ -223,18 +223,18 @@ export class SparePartRequestRepository {
   }
 
   async insertPurchaseRequestTx(conn: any, payload: {
-    prId: string; requestedBy: string; status: string; taskNo: number; repairRequestId: number;
+    requestedBy: string; status: string; taskNo: number; repairRequestId: number;
   }) {
     return execTx(
       conn,
       `INSERT INTO spare_part_purchase
          (purchase_request_id, requested_by, status, task_no, repair_request_id, remark)
        VALUES (?, ?, ?, ?, ?, NULL)`,
-      [payload.prId, payload.requestedBy, payload.status, payload.taskNo, payload.repairRequestId],
+      [payload.requestedBy, payload.status, payload.taskNo, payload.repairRequestId],
     );
   }
 
-  async insertPurchaseRequestItemTx(conn: any, payload: { prId: string; partId: number; quantity: number }) {
+  async insertPurchaseRequestItemTx(conn: any, payload: { prId: number; partId: number; quantity: number }) {
     return execTx(
       conn,
       `INSERT INTO spare_part_purchase_list (purchase_request_id, part_id, quantity)
@@ -243,7 +243,7 @@ export class SparePartRequestRepository {
     );
   }
 
-  async selectPRTx(conn: any, prId: string): Promise<PRRow | null> {
+  async selectPRTx(conn: any, prId: number): Promise<PRRow | null> {
     const rows = await queryRowsTx<PRRow>(
       conn,
       `SELECT purchase_request_id, status, task_no, repair_request_id
@@ -253,7 +253,7 @@ export class SparePartRequestRepository {
     return rows[0] ?? null;
   }
 
-  async selectPRItemsTx(conn: any, prId: string): Promise<PRItemRow[]> {
+  async selectPRItemsTx(conn: any, prId: number): Promise<PRItemRow[]> {
     return queryRowsTx<PRItemRow>(
       conn,
       `SELECT purchase_request_id, part_id, quantity
@@ -261,4 +261,8 @@ export class SparePartRequestRepository {
       [prId],
     );
   }
+async getLastInsertedPurchaseIdTx(conn: any): Promise<number> {
+  const rows = await queryRowsTx<{ id: number }>(conn, `SELECT LAST_INSERT_ID() AS id`);
+  return rows[0]?.id ?? 0;
+}
 }

@@ -123,14 +123,13 @@ export class SparePartRequestService {
 
       let prObj: PurchaseRequest | undefined;
       if (shortages.length) {
-        const prId = `${sprId}-${Date.now()}`;
         await this.repo.insertPurchaseRequestTx(conn, {
-          prId,
           requestedBy: technicianUserId,
           status: PurchaseRequestStatus.WAITING_FOR_APPROVE,
           taskNo: dto.taskNo,
           repairRequestId: dto.repairRequestId,
         });
+        const prId = await this.repo.getLastInsertedPurchaseIdTx(conn);
         for (const s of shortages) {
           const qty = Math.max(0, s.need - s.available);
           if (qty > 0) {
