@@ -16,6 +16,7 @@ type PurchaseRequest = {
   purchaseRequestId: number;
   taskNo: number | null;
   status: PurchaseRequestStatus | string;
+  requestedBy: string;
   consideredBy: string | null;
   rejectedReason: string | null;
   requestDate: Date;
@@ -42,6 +43,7 @@ export class PurchaseRequestService {
       purchaseRequestId: pr.purchase_request_id,
       taskNo: pr.task_no ?? null,
       status: pr.status,
+      requestedBy: pr.requested_by,
       consideredBy: pr.considered_by ?? null,
       rejectedReason: pr.rejected_reason ?? null,
       requestDate: pr.request_date,
