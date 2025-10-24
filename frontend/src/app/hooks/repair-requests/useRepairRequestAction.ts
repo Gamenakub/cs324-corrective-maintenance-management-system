@@ -1,70 +1,64 @@
 'use client';
 
 import { useState } from 'react';
+import { useAssignRepairTask } from '../repair-tasks/useCreateRepairTask';
 
-export type RepairTaskAction = 'accept' | 'request-spare-part';
+export type RepairRequestAction =
+  | 'accept-request'
+  | 'dispatch'
+  | 'complete'
+  | 'accept-result'
+  | 'reject-result';
 
-export function useRepairTaskAction() {
+export function useRepairRequestActions() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const { assignRepairTask } = useAssignRepairTask();
 
-  async function performTaskAction(
-    action: RepairTaskAction,
-    taskNo: number,
-    payload?: any
+  async function performRepairAction(
+    action: RepairRequestAction,
+    repairRequestId: number,
+    payload?: any,
   ) {
-    if (!taskNo) throw new Error('taskNo is required');
+    if (!repairRequestId) throw new Error('repairRequestId is required');
     setLoading(true);
     setError(null);
     setSuccess(false);
 
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-      if (!baseUrl) throw new Error('API URL is not defined in environment');
-
-      let url = '';
-      let method: 'POST' | 'PATCH' = 'PATCH';
-      let body: any = taskNo;
-
-      if (action === 'accept') {
-        url = `${baseUrl}/repair-task/accept`;
-        method = 'PATCH';
-        body = JSON.stringify(taskNo);
-      } 
-      else if (action === 'request-spare-part') {
+      if (action === 'dispatch') {
         if (!payload || !payload.items?.length) {
-          throw new Error('ต้องระบุรายการอะไหล่ที่ต้องการขอ');
+          throw new Error('ต้องเลือกช่างและระบุงานก่อนแจกจ่าย');
         }
-        url = `${baseUrl}/spare-part-request`;
-        method = 'POST';
-        body = JSON.stringify({
-          task_no: taskNo,
+        await assignRepairTask({
+          repairRequestId,
           items: payload.items,
         });
       }
 
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      if (!baseUrl) throw new Error('API URL is not defined in environment');
+
+      const url = `${baseUrl}/repair-request/${action}/${repairRequestId}`;
+
       const res = await fetch(url, {
-        method,
+        method: 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body,
       });
 
       if (!res.ok) {
         const text = await res.text().catch(() => '');
-        throw new Error(
-          text || `ไม่สามารถดำเนินการ "${action}" ได้ (${res.status})`
-        );
+        throw new Error(text || `ไม่สามารถอัปเดตคำขอได้ (${res.status})`);
       }
 
       const data = await res.json();
       setSuccess(true);
       return data;
     } catch (err: any) {
-      console.error('Repair task action failed:', err);
-      const message =
-        err.message || 'เกิดข้อผิดพลาดในการดำเนินการงานซ่อม';
+      console.error('Repair action failed:', err);
+      const message = err.message || 'เกิดข้อผิดพลาดในการอัปเดตคำขอ';
       setError(message);
       alert(message);
       throw err;
@@ -73,5 +67,5 @@ export function useRepairTaskAction() {
     }
   }
 
-  return { performTaskAction, loading, error, success };
+  return { performRepairAction, loading, error, success };
 }

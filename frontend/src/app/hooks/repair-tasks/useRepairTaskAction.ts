@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export type RepairTaskAction = 'accept' | 'request' | 'receive';
+export type RepairTaskAction = 'accept' | 'request-spare-part';
 
 export function useRepairTaskAction() {
   const [loading, setLoading] = useState(false);
@@ -14,7 +14,7 @@ export function useRepairTaskAction() {
     taskNo: number,
     payload?: any
   ) {
-    if (!taskNo) throw new Error('taskNo or sparePartRequestId is required');
+    if (!taskNo) throw new Error('taskNo is required');
     setLoading(true);
     setError(null);
     setSuccess(false);
@@ -25,15 +25,14 @@ export function useRepairTaskAction() {
 
       let url = '';
       let method: 'POST' | 'PATCH' = 'PATCH';
-      let body: any = taskNo;
+      let body: any = null;
 
       if (action === 'accept') {
         url = `${baseUrl}/repair-task/accept`;
         method = 'PATCH';
         body = JSON.stringify(taskNo);
-      }
-
-      else if (action === 'request') {
+      } 
+      else if (action === 'request-spare-part') {
         if (!payload || !payload.items?.length) {
           throw new Error('ต้องระบุรายการอะไหล่ที่ต้องการขอ');
         }
@@ -43,12 +42,6 @@ export function useRepairTaskAction() {
           task_no: taskNo,
           items: payload.items,
         });
-      }
-
-      else if (action === 'receive') {
-        url = `${baseUrl}/spare-part-request/receive`;
-        method = 'PATCH';
-        body = JSON.stringify(taskNo);
       }
 
       const res = await fetch(url, {
