@@ -32,7 +32,20 @@ export function   useSparePartPurchaseList() {
             partName: it.part_name ?? it.partName ?? "(unknown)",
             quantity: it.quantity,
           })),
-          sparePartRequest: p.sparePartRequest
+          sparePartRequest: {
+                      sparePartRequestId: p.spare_part_request_id ?? p.sparePartRequestId,
+          requestDate: p.request_date ?? p.requestDate,
+          status: p.status,
+          requestedBy: p.requested_by ?? p.requestedBy,
+          approvedBy: p.considered_by ?? p.approvedBy ?? null,
+          taskNo: p.task_no ?? p.taskNo,
+          repairRequestId: p.repair_request_id ?? p.repairRequestId,
+          parts: (p.items ?? []).map((i: any) => ({
+            partId: i.part_id ?? i.partId,
+            partName: i.part_name ?? i.partName,
+            quantity: i.quantity,
+          })),
+          }
         }));
 
         if (alive) setPurchases(normalized);
