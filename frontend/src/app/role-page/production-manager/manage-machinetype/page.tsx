@@ -13,9 +13,10 @@ export default function CreateMachineTypePage() {
   const [form, setForm] = useState({
     nameType: '',
     description: '',
-    parts: [] as number[],
+    parts: [] as number[], // ✅ parts as number[]
   });
 
+  // Generic text field handler
   const handleChange = (field: string, value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
@@ -26,6 +27,7 @@ export default function CreateMachineTypePage() {
     }
 
     try {
+      // ✅ Payload uses numeric partIds
       const payload = {
         machineType: form.nameType.trim(),
         description: form.description.trim() || null,
@@ -43,7 +45,6 @@ export default function CreateMachineTypePage() {
   return (
     <div className="min-h-screen bg-gray-100">
       <PageHeader />
-
       <div className="max-w-4xl mx-auto py-6 px-4">
         <MachineTypeForm
           machineType={null}
