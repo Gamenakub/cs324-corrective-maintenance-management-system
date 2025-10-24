@@ -15,10 +15,10 @@ export type TaskRow = {
 export class RepairTaskRepository {
   constructor(private readonly db: DbService) {}
 
-  // เช็คว่า Repair_Request มีจริงไหม
+  // เช็คว่า repair_request มีจริงไหม
   async existsRequest(id: number): Promise<boolean> {
     const rows = await this.db.queryRows<{ repair_request_id: number }>(
-      `SELECT repair_request_id FROM Repair_Request WHERE repair_request_id = ? LIMIT 1`,
+      `SELECT repair_request_id FROM repair_request WHERE repair_request_id = ? LIMIT 1`,
       [id],
     );
     return !!rows[0];
@@ -30,18 +30,24 @@ export class RepairTaskRepository {
     const placeholders = ids.map(() => '?').join(',');
     return queryRowsTx<{ user_id: string; role: string; status: string }>(
       conn,
-      `SELECT user_id, role, status FROM User WHERE user_id IN (${placeholders})`,
+      `SELECT user_id, role, status FROM user WHERE user_id IN (${placeholders})`,
       ids,
     );
   }
 
   // สร้าง task ต่อรายการ
-  async insertTaskTx(conn: any, payload: {
-    repairRequestId: number; technicianId: string; status: string; startDate: Date; // end_date = NULL
-  }) {
+  async insertTaskTx(
+    conn: any,
+    payload: {
+      repairRequestId: number;
+      technicianId: string;
+      status: string;
+      startDate: Date; // end_date = NULL
+    },
+  ) {
     return execTx(
       conn,
-      `INSERT INTO Repair_Task
+      `INSERT INTO repair_task
          (repair_request_id, technician_id, task_status, start_date, end_date)
        VALUES (?, ?, ?, ?, NULL)`,
       [payload.repairRequestId, payload.technicianId, payload.status, payload.startDate],
@@ -53,7 +59,7 @@ export class RepairTaskRepository {
     return queryRowsTx<TaskRow>(
       conn,
       `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM Repair_Task
+       FROM repair_task
        WHERE repair_request_id = ?
        ORDER BY task_no ASC`,
       [id],
@@ -61,10 +67,10 @@ export class RepairTaskRepository {
   }
 
   // ดึง task เดี่ยว
-  async findTaskLite(taskNo: number): Promise<Pick<TaskRow, 'task_no'|'technician_id'|'task_status'> | null> {
-    const rows = await this.db.queryRows<Pick<TaskRow, 'task_no'|'technician_id'|'task_status'>>(
+  async findTaskLite(taskNo: number): Promise<Pick<TaskRow, 'task_no' | 'technician_id' | 'task_status'> | null> {
+    const rows = await this.db.queryRows<Pick<TaskRow, 'task_no' | 'technician_id' | 'task_status'>>(
       `SELECT task_no, technician_id, task_status
-       FROM Repair_Task WHERE task_no = ? LIMIT 1`,
+       FROM repair_task WHERE task_no = ? LIMIT 1`,
       [taskNo],
     );
     return rows[0] ?? null;
@@ -73,24 +79,16 @@ export class RepairTaskRepository {
   // อัปเดตสถานะ/เวลาเริ่ม
   async setInProgress(taskNo: number, now = true) {
     return this.db.exec(
-      `UPDATE Repair_Task SET task_status = ?, start_date = ${now ? 'NOW()' : 'start_date'}
+      `UPDATE repair_task SET task_status = ?, start_date = ${now ? 'NOW()' : 'start_date'}
        WHERE task_no = ?`,
       ['IN_PROGRESS', taskNo],
     );
   }
-  // อัปเดตสถานะของงานหลัก
-  async setRequestInProgressTx(conn: any, id: number) {
-  return execTx(
-    conn,
-    `UPDATE Repair_Request SET status = 'in_progress' WHERE repair_request_id = ?`,
-    [id],
-  );
-}
 
   // อัปเดตฟิลด์สถานะ
   async updateStatus(taskNo: number, sets: string[], params: any[]) {
     return this.db.exec(
-      `UPDATE Repair_Task SET ${sets.join(', ')} WHERE task_no = ?`,
+      `UPDATE repair_task SET ${sets.join(', ')} WHERE task_no = ?`,
       [...params, taskNo],
     );
   }
@@ -98,7 +96,7 @@ export class RepairTaskRepository {
   // log ตอน COMPLETE
   async insertStatusLog(taskNo: number, repairRequestId: number, status: string) {
     return this.db.exec(
-      `INSERT INTO Status_Log (task_no, repair_request_id, status, datetime)
+      `INSERT INTO status_log (task_no, repair_request_id, status, datetime)
        VALUES (?, ?, ?, NOW())`,
       [taskNo, repairRequestId, status],
     );
@@ -108,7 +106,7 @@ export class RepairTaskRepository {
   async findTask(taskNo: number): Promise<TaskRow | null> {
     const rows = await this.db.queryRows<TaskRow>(
       `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM Repair_Task WHERE task_no = ?`,
+       FROM repair_task WHERE task_no = ?`,
       [taskNo],
     );
     return rows[0] ?? null;
@@ -118,7 +116,7 @@ export class RepairTaskRepository {
   async listByRequest(repairRequestId: number): Promise<TaskRow[]> {
     return this.db.queryRows<TaskRow>(
       `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM Repair_Task
+       FROM repair_task
        WHERE repair_request_id = ?
        ORDER BY task_no ASC`,
       [repairRequestId],
@@ -133,7 +131,7 @@ export class RepairTaskRepository {
     const params = status ? [technicianUserId, status] : [technicianUserId];
     return this.db.queryRows<TaskRow>(
       `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM Repair_Task
+       FROM repair_task
        ${where}
        ORDER BY task_status ASC, task_no ASC`,
       params,

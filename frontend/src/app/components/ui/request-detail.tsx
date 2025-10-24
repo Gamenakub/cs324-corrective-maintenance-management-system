@@ -46,7 +46,7 @@ export function RequestDetail({
  const handleAction = async (
   action:
     | "accept-request"
-    | "dispatch-request"
+    | "dispatch"
     | "complete"
     | "accept-result"
     | "reject-result",
@@ -160,7 +160,7 @@ export function RequestDetail({
                 ช่างซ่อมบำรุง: ({m.selectedTech}) {" - "}
                 {
                   technicians.find(
-                    (t) => String(t.user_id) === String(m.selectedTech)
+                    (t) => String(t.userId) === String(m.selectedTech)
                   )?.name
                 }
               </span>
@@ -194,16 +194,16 @@ export function RequestDetail({
             className="bg-indigo-500 hover:bg-indigo-600 text-white"
             onClick={async () => {
               const items = machines.map((m) => ({
-                technician_id: String(m.selectedTech),
+                userId: String(m.selectedTech),
                 description: m.description ?? "",
                 startTime: new Date().toISOString(),
               }));
 
               await handleAction(
-                "dispatch-request", // ✅ matches controller
+                "dispatch", 
                 RepairRequestStatus.IN_PROGRESS,
                 "แจกจ่ายงานสำเร็จ",
-                items
+                { items }
               );
             }}
             disabled={loading}
@@ -265,13 +265,13 @@ export function RequestDetail({
           className="bg-indigo-500 text-white"
           onClick={async () => {
             const items = machines.map((m) => ({
-              technician_id: String(m.selectedTech),
+              userId: String(m.selectedTech),
               description: m.description ?? "",
               startTime: new Date().toISOString(),
             }));
 
             await handleAction(
-              "dispatch-request", // ✅ must match controller
+              "dispatch", // ✅ must match controller
               RepairRequestStatus.IN_PROGRESS,
               "รับเรื่องแก้ไขสำเร็จ",
               items
@@ -298,14 +298,14 @@ export function RequestDetail({
         <div className="space-y-2 max-h-64 overflow-y-auto">
           {technicians.map((t) => (
             <label
-              key={t.user_id}
+              key={t.userId}
               className="flex items-center gap-2 cursor-pointer"
             >
               <input
                 type="radio"
                 name="technician"
-                value={t.user_id} // ✅ ensures value is a number/string, not "on"
-                checked={tempTechSelection === String(t.user_id)} // ✅ correct equality check
+                value={t.userId} // ✅ ensures value is a number/string, not "on"
+                checked={tempTechSelection === String(t.userId)} // ✅ correct equality check
                 onChange={(e) => setTempTechSelection(e.target.value)} // ✅ updates properly
                 className="cursor-pointer"
               />

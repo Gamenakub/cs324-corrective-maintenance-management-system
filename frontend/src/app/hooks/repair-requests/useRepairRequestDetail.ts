@@ -62,7 +62,7 @@ export function useRepairRequestDetail(reqId?: string) {
         const filteredTechs: User[] = rawTechs
           .filter((t: any) => t.role === "MT")
           .map((t: any) => ({
-            user_id: String(t.user_id),
+            userId: String(t.user_id),
             name: t.name,
             role: t.role,
             password: "",

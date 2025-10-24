@@ -41,7 +41,7 @@ export class RepairTaskService {
     if (!exists) throw new NotFoundException('Repair request not found');
 
     return withTx(this.db, async (conn) => {
-      const techIds = dto.items.map(i => String(i.technician_id));
+      const techIds = dto.items.map(i => String(i.userId));
       if (!techIds.length) throw new BadRequestException('No technician items');
 
       // เช็คสิทธิ์ช่างว่า role=MT และ active
@@ -56,13 +56,11 @@ export class RepairTaskService {
       for (const it of dto.items) {
         await this.repo.insertTaskTx(conn, {
           repairRequestId: dto.repairRequestId,
-          technicianId: String(it.technician_id),
+          technicianId: String(it.userId),
           status: RepairTaskStatus.NEW,
           startDate: it.startTime ? new Date(it.startTime) : now,
         });
       }
-
-      await this.repo.setRequestInProgressTx(conn, dto.repairRequestId);
 
       const created = await this.repo.findTasksByRequestTx(conn, dto.repairRequestId);
       return { repairRequestId: dto.repairRequestId, tasks: created.map(this.toObj) };

@@ -8,7 +8,7 @@ import { useAssignRepairTask } from '../repair-tasks/useCreateRepairTask'; // �
  */
 export type RepairRequestAction =
   | 'accept-request'
-  | 'dispatch-request'
+  | 'dispatch'
   | 'complete'
   | 'accept-result'
   | 'reject-result';
@@ -37,7 +37,7 @@ export function useRepairRequestActions() {
 
     try {
       // ✅ If dispatch → create repair tasks first
-      if (action === 'dispatch-request') {
+      if (action === 'dispatch') {
         if (!payload || !payload.items?.length) {
           throw new Error('ต้องเลือกช่างและระบุงานก่อนแจกจ่าย');
         }

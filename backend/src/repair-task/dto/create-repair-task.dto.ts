@@ -2,8 +2,8 @@ import { IsInt, IsArray, ValidateNested, IsOptional, IsDateString, IsString, Min
 import { Type } from 'class-transformer';
 
 export class CreateItemDto {
-  @IsInt()
-  technician_id: string;
+  @IsString()
+  userId: string;
 
   @IsOptional()
   @IsString()

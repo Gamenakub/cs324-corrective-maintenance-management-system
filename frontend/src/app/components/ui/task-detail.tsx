@@ -53,7 +53,7 @@ export function TaskDetail({
           <h1 className="text-xl font-bold text-gray-700">
             TASK-{task.task_no}
           </h1>
-          <p className="text-lg">Technician ID: {task.technician_id}</p>
+          <p className="text-lg">Technician ID: {task.userId}</p>
         </div>
         <StatusBadge type="task" status={task.task_status} />
       </div>

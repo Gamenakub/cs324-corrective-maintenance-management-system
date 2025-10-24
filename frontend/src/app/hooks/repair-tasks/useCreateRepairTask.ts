@@ -5,7 +5,7 @@ import { useState } from 'react';
 export interface AssignRepairTaskPayload {
   repairRequestId: number;
   items: {
-    technician_id: string;
+    userId: string;
     description?: string;
     startTime?: string;
   }[];

@@ -7,6 +7,7 @@ import { RepairRequestMachineDto } from './dto/repair-request-machine.dto';
 import { RepairRequestResponseDto } from './dto/repair-request-response.dto';
 import { RequestStatus } from './enum/repair-request.status';
 import { MachineRepairStatus } from 'src/machine/enums/machine-status.enum';
+import { log } from 'console';
 
 @Injectable()
 export class RequestService {
