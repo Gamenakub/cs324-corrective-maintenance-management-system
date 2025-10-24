@@ -8,6 +8,7 @@ export interface PurchaseRequestItem {
 
 export interface PurchaseRequest {
   purchaseRequestId: number;
+  requestedBy: number;
   taskNo: number | null;
   status: SparePartPurchaseStatus | string;
   consideredBy: string | null;

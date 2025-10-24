@@ -1,7 +1,7 @@
 import { SparePartRequest } from "@/app/dto/spare-part-request.dto";
 import { useState, useEffect } from "react";
 
-export function useSparePartRequestDetail(sparePartRequestId?: number) {
+export function useSparePartRequestDetail(sparePartRequestId?: string) {
   const [detail, setDetail] = useState<SparePartRequest | null>(null);
   const [loading, setLoading] = useState(true);
 

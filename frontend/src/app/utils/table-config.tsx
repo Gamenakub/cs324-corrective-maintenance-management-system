@@ -3,72 +3,69 @@ import { SparePartPurchaseStatus } from "../enum/spare-part-purchase-status.enum
 import { SparePartRequestStatus } from "../enum/spare-part-request-status.enum";
 
 export type Column<T> = {
-  key: keyof T | string; // field name in data OR custom renderer
-  label: string;         // column header
+  key: keyof T | string | number; // field name in data OR custom renderer
+  label: string; // column header
   render?: (row: T) => React.ReactNode; // optional custom renderer
 };
 
-type PartItem =
-  | { name?: string; qty?: number }                // รูปใหม่ใน mock
-  | { partName?: string; quantity?: number };      // รูปเดิม/อื่น ๆ
-  
+type PartItem = { partName?: string; quantity?: number };
+
 const formatDate = (v: unknown) => {
   if (!v) return "-";
   const d = new Date(v as any);
   return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString();
 };
 
-
 export type PartPurchaseRow = {
-  id: string;
+  id: number;
   requestDate: string;
   status: SparePartPurchaseStatus;
   approvedBy?: string;
-  taskNo: string;
-  repairRequestId: string;
-  requestedBy: string;
-  operatedBy: string;
+  taskNo: number;
+  repairRequestId: number;
+  requestedBy: string | number;
+  operatedBy?: string | number;
   parts: PartItem[];
 };
 
 export type PartRequestRow = {
-  id: string;
+  id: number;
   requestDate: string;
   status: SparePartRequestStatus;
-  approvedBy?: string;
-  taskNo: string;
-  repairRequestId: string;
-  requestedBy: string;
-  operatedBy: string;
+  approvedBy?: string | number;
+  taskNo: number;
+  repairRequestId: number;
+  requestedBy: string | number;
+  operatedBy?: string | number;
   parts: PartItem[];
 };
 
-type MachineTypeRow = {
-  id: string | number;
-  typeName: string;
-  partsNeeded: PartItem[]; // เปลี่ยนเป็นลิสต์ของ {partName, quantity}
-};
-
-// flexible renderer for parts
+/* 
+  ✅ Safer parts renderer — renders mini table for readability
+  Handles undefined, empty, or string data gracefully
+*/
 const renderPartsList = (parts: unknown) => {
-  if (!parts) return "-";
-  if (Array.isArray(parts)) {
-    if (parts.length === 0) return "-";
-    // support { name, qty } OR { partName, quantity } OR strings
-    return parts
-      .map((p: any) => {
-        if (typeof p === "string") return `${p} x 1`;
-        const name = p?.partName ?? p?.name ?? "-";
-        const qty = p?.quantity ?? p?.qty ?? 1;
-        return `${name} x ${qty}`;
-      })
-      .join(", ");
-  }
-  // single object fallback
-  const p: any = parts;
-  const name = p?.partName ?? p?.name ?? "-";
-  const qty = p?.quantity ?? p?.qty ?? 1;
-  return `${name} x ${qty}`;
+  if (!Array.isArray(parts) || parts.length === 0)
+    return <span className="text-gray-400 italic">No parts</span>;
+
+  return (
+    <div className="inline-block">
+      <table className="text-sm">
+        <tbody>
+          {parts.map((p: any, i: number) => (
+            <tr key={i}>
+              <td className="pr-2 text-gray-800">
+                {p?.partName ?? p?.name ?? `Part-${p?.partId ?? "?"}`}
+              </td>
+              <td className="text-right text-gray-700">
+                × {p?.quantity ?? p?.qty ?? 1}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 };
 
 export const tableConfigs: Record<string, Column<any>[]> = {
@@ -88,7 +85,6 @@ export const tableConfigs: Record<string, Column<any>[]> = {
   ],
   partRequest: [
     { key: "id", label: "Request ID" },
-    { key: "requestDate", label: "Request Date", render: (row: PartRequestRow) => formatDate(row.requestDate) },
     { key: "requestedBy", label: "Requested By" },
     {
       key: "parts",
@@ -104,7 +100,6 @@ export const tableConfigs: Record<string, Column<any>[]> = {
 
   purchase: [
     { key: "id", label: "Request ID" },
-    { key: "requestDate", label: "Request Date", render: (row: PartRequestRow) => formatDate(row.requestDate) },
     { key: "requestedBy", label: "Requested By" },
     {
       key: "parts",

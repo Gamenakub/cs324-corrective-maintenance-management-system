@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { PurchaseRequest } from "@/app/dto/spare-part-purchase.dto";
 
-export function useSparePartPurchaseList() {
+export function   useSparePartPurchaseList() {
   const [purchases, setPurchases] = useState<PurchaseRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -21,6 +21,7 @@ export function useSparePartPurchaseList() {
         const data: any[] = await res.json();
         const normalized: PurchaseRequest[] = data.map((p) => ({
           purchaseRequestId: p.purchase_request_id ?? p.purchaseRequestId,
+          requestedBy: p.requestBy ?? p.requested_by,
           taskNo: p.task_no ?? p.taskNo ?? null,
           status: p.status,
           consideredBy: p.considered_by ?? p.consideredBy ?? null,

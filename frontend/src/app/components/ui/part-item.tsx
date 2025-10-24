@@ -5,13 +5,20 @@ import { Printer } from "lucide-react";
 import { Button } from "./button";
 import { RequestActions } from "./request-action";
 import { PurchaseActions } from "./purchase-action";
-import { sparePartRequestStatusMap, sparePartPurchaseStatusMap } from "../../utils/status-map";
+import {
+  sparePartRequestStatusMap,
+  sparePartPurchaseStatusMap,
+} from "../../utils/status-map";
 import { StatusBadge } from "./status-badge";
 import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
 import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
 
-type Part = { id: string; name: string; qty: number };
-type Role = "production manager" | "maintenance manager" | "storage" | "maintenance technician";
+type Part = { id: number; name: string; qty: number };
+type Role =
+  | "production manager"
+  | "maintenance manager"
+  | "storage"
+  | "maintenance technician";
 
 type PartItemProps =
   | {
@@ -36,16 +43,7 @@ type PartItemProps =
     };
 
 export function PartItem(props: PartItemProps) {
-  const {
-    id,
-    requestedBy,
-    requestedDate,
-    parts,
-    mode,
-    role,
-    className,
-  } = props;
-
+  const { id, requestedBy, requestedDate, parts, mode, role, className } = props;
   const [status, setStatus] = useState(props.status);
 
   const handleOpenPDF = () => {
@@ -54,7 +52,7 @@ export function PartItem(props: PartItemProps) {
     window.open(baseUrl, "_blank");
   };
 
-  // 🔹 Pick correct status map and narrow types for TypeScript
+  // 🔹 Pick correct status map
   const statusInfo =
     mode === "request"
       ? sparePartRequestStatusMap[status as SparePartRequestStatus] || {
@@ -66,50 +64,86 @@ export function PartItem(props: PartItemProps) {
           color: "bg-gray-200 text-gray-600",
         };
 
-  // 🔹 Determine if PDF should show
   const canPrintPDF =
     (mode === "request" && status === SparePartRequestStatus.APPROVED) ||
     (mode === "purchase" && status === SparePartPurchaseStatus.APPROVED);
 
   return (
     <div
-      className={`border rounded-lg p-4 mb-4 shadow-sm min-h-64 bg-white flex flex-col justify-between ${className}`}
+      className={`border rounded-lg p-5 mb-5 shadow-sm bg-white ${className}`}
     >
-      <div>
-        {/* Header */}
-        <div className="flex justify-between items-center border-b pb-2 mb-2">
-          <h2 className="text-lg font-bold">
+      {/* Header */}
+      <div className="flex justify-between items-center border-b pb-3 mb-3">
+        <div>
+          <h2 className="text-xl font-bold text-gray-800">
             {mode === "request" ? `REQ-${id}` : `PUR-${id}`}
           </h2>
-          <StatusBadge type={mode} status={status} />
-        </div>
-
-        <p className="text-sm text-gray-600">Requested By: {requestedBy}</p>
-        <p className="text-sm text-gray-600">
-          Date: {new Date(requestedDate).toLocaleString()}
-        </p>
-
-        <div className="mt-3">
-          <p className="font-medium text-gray-700">
-            {mode === "request" ? "Parts Requested:" : "Parts to Purchase:"}
+          <p className="text-sm text-gray-600">
+            Requested By: <span className="font-medium">{requestedBy}</span>
           </p>
-          <ul className="list-disc list-inside text-sm">
-            {parts.map((p) => (
-              <li key={p.id}>
-                {p.name} × {p.qty}
-              </li>
-            ))}
-          </ul>
+          <p className="text-sm text-gray-600">
+            Date: {new Date(requestedDate).toLocaleString()}
+          </p>
         </div>
+        <StatusBadge type={mode} status={status} />
       </div>
 
-      {/* Action buttons */}
-      <div className="mt-4 flex justify-end gap-2">
+      {/* Parts Section */}
+      <div>
+        <h3 className="font-semibold text-gray-700 mb-2">
+          {mode === "request" ? "Parts Requested" : "Parts to Purchase"}
+        </h3>
+
+        {parts.length === 0 ? (
+          <p className="text-sm text-gray-500 italic">
+            ไม่มีรายการอะไหล่ในคำขอนี้
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-md border border-gray-200">
+            <table className="min-w-full text-sm text-left">
+              <thead className="bg-gray-50 border-b">
+                <tr>
+                  <th className="px-4 py-2 font-medium text-gray-700 w-16">
+                    #
+                  </th>
+                  <th className="px-4 py-2 font-medium text-gray-700">
+                    Part Name
+                  </th>
+                  <th className="px-4 py-2 font-medium text-gray-700 text-center">
+                    Quantity
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {parts.map((p, index) => (
+                  <tr
+                    key={p.id}
+                    className="hover:bg-gray-50 transition-colors border-b last:border-0"
+                  >
+                    <td className="px-4 py-2 text-gray-600">{index + 1}</td>
+                    <td className="px-4 py-2 text-gray-800">{p.name}</td>
+                    <td className="px-4 py-2 text-center font-medium text-gray-700">
+                      {p.qty}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Footer Actions */}
+      <div className="mt-4 flex justify-end flex-wrap gap-2 border-t pt-3">
         {mode === "request" && (
           <RequestActions
             status={status as SparePartRequestStatus}
             role={role}
-            setStatus={setStatus as React.Dispatch<React.SetStateAction<SparePartRequestStatus>>}
+            setStatus={
+              setStatus as React.Dispatch<
+                React.SetStateAction<SparePartRequestStatus>
+              >
+            }
           />
         )}
 
@@ -117,11 +151,14 @@ export function PartItem(props: PartItemProps) {
           <PurchaseActions
             status={status as SparePartPurchaseStatus}
             role={role}
-            setStatus={setStatus as React.Dispatch<React.SetStateAction<SparePartPurchaseStatus>>}
+            setStatus={
+              setStatus as React.Dispatch<
+                React.SetStateAction<SparePartPurchaseStatus>
+              >
+            }
           />
         )}
 
-        {/* PDF button only when Approved */}
         {canPrintPDF && (
           <Button
             onClick={handleOpenPDF}

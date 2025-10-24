@@ -1,7 +1,7 @@
 import { PurchaseRequest } from "@/app/dto/spare-part-purchase.dto";
 import { useEffect, useState } from "react";
 
-export function useSparePartPurchaseDetail(purchaseRequestId?: number) {
+export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
   const [detail, setDetail] = useState<PurchaseRequest | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -27,6 +27,7 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: number) {
         const p: any = await res.json();
         const normalized: PurchaseRequest = {
           purchaseRequestId: p.purchase_request_id ?? p.purchaseRequestId,
+          requestedBy: p.requestedBy ?? p.requested_by,
           taskNo: p.task_no ?? p.taskNo ?? null,
           status: p.status,
           consideredBy: p.considered_by ?? p.consideredBy ?? null,
