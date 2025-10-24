@@ -6,6 +6,8 @@ import {
   Get,
   Query,
   Request,
+  Param,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { RepairTaskService } from './repair-task.service';
 import { CreateRepairTasksDto } from './dto/create-repair-task.dto';
@@ -55,8 +57,10 @@ export class RepairTaskController {
     return this.service.myTasks(technicianUserId);
   }
 
-  @Get(':taskNo')
-  getDetail(taskNo: number): Promise<RepairTaskResponseDto> {
-    return this.service.getDetail(taskNo);
-  }
+@Get(':taskNo')
+getDetail(
+  @Param('taskNo', ParseIntPipe) taskNo: number,
+): Promise<RepairTaskResponseDto> {
+  return this.service.getDetail(taskNo);
+}
 }

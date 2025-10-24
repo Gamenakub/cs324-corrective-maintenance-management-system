@@ -156,9 +156,7 @@ async myTasks(technicianUserId: string, status?: string): Promise<any[]> {
 }
 
 async findTaskByTaskNo(taskNo: number): Promise<any[]> {
-  const where = `WHERE rt.task_no = ?`;
-  const params = [taskNo];
-  const rows = this.db.queryRows<any>(
+  const rows = await this.db.queryRows<any>(
     `SELECT 
         rt.task_no,
         rt.repair_request_id,
@@ -177,9 +175,9 @@ async findTaskByTaskNo(taskNo: number): Promise<any[]> {
        AND rt.repair_request_id = mtl.repair_request_id
      LEFT JOIN machine mc 
        ON mtl.machine_id = mc.machine_id
-     ${where}
+     WHERE rt.task_no = ?
      ORDER BY rt.task_no ASC`,
-    params,
+    [taskNo],
   );
   return rows[0];
 }
