@@ -29,7 +29,6 @@ export const sparePartRequestStatusMap: Record<SparePartRequestStatus, { label: 
 export const repairRequestStatusMap: Record<RepairRequestStatus, { label: string; color: string }> = {
   [RepairRequestStatus.NEW]: { label: "New", color: "bg-gray-100 text-gray-700" },
   [RepairRequestStatus.ACCEPTED]: { label: "Accepted", color: "bg-green-100 text-green-700" },
-  [RepairRequestStatus.ASSIGNED]: { label: "Assigned", color: "bg-indigo-100 text-indigo-700" },
   [RepairRequestStatus.IN_PROGRESS]: { label: "In Progress", color: "bg-amber-100 text-amber-700" },
   [RepairRequestStatus.WAITING_FOR_APPROVAL]: { label: "Waiting for Approve", color: "bg-purple-100 text-purple-700" },
   [RepairRequestStatus.REWORK]: { label: "Rework", color: "bg-rose-100 text-rose-700" },

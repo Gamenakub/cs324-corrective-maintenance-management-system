@@ -1,10 +1,8 @@
 export enum RequestStatus {
   NEW = "new",
-  APPROVED = "approved",
+  ACCEPTED = "accepted",
   IN_PROGRESS = "in progress",
-  DONE = "done",
-  REJECTED = "rejected",
-  CLOSE = "closed",
+  WAITING_FOR_APPROVE = "waiting for approve",
   REWORK = "rework",
-  ACCEPT = "accepted"
+  CLOSED = "closed",
 }

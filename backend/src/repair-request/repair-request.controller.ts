@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Patch, Query, ParseIntPipe, Param  } from '@nestjs/common';
+import { Body, Controller, Get, Post, Patch, ParseIntPipe, Param  } from '@nestjs/common';
 import { RequestService } from './repair-request.service';
 import {
   CreateRepairRequestsDto,
@@ -34,32 +34,38 @@ export class RequestController {
   }
 
   @Roles(Role.MaintenanceManager)
-  @Patch('complete')
-  async complete(@Query('repairRequestId') id: string) {
+  @Patch('complete/:repairRequestId')
+  async complete(@Param('repairRequestId') id: string) {
     return this.service.completeRequest(Number(id));
   }
 
-  @Roles(Role.ProductionManager)
-  @Patch('accept-request')
-  async acceptRequest(@Query('repairRequestId') id: string) {
+  @Roles(Role.MaintenanceManager)
+  @Patch('accept-request/:repairRequestId')
+  async acceptRequest(@Param('repairRequestId') id: string) {
     return this.service.acceptRequest(Number(id));
   }
 
+    @Roles(Role.MaintenanceManager)
+  @Patch('dispatch/:repairRequestId')
+  async dispatchRequest(@Param('repairRequestId') id: string) {
+    return this.service.dispatchRequest(Number(id));
+  }
+
   @Roles(Role.ProductionManager)
-  @Patch('accept-result')
-  async acceptResult(@Query('repairRequestId') id: string) {
+  @Patch('accept-result/:repairRequestId')
+  async acceptResult(@Param('repairRequestId') id: string) {
     return this.service.acceptResult(Number(id));
   }
 
   @Roles(Role.ProductionManager)
-  @Patch('reject-result')
-  async rejectResult(@Query('repairRequestId') id: string) {
+  @Patch('reject-result/:repairRequestId')
+  async rejectResult(@Param('repairRequestId') id: string) {
     return this.service.rejectResult(Number(id));
   }
 
   @Roles(Role.MaintenanceManager)
   @Get('machine-request')
-  async getMachineRequestsByRequestId(@Query('requestId', ParseIntPipe) requestId: number,) {
+  async getMachineRequestsByRequestId(@Param('requestId', ParseIntPipe) requestId: number,) {
     return this.service.getMachineReqByReqId(requestId);
   }
 }

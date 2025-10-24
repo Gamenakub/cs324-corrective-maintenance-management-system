@@ -122,10 +122,24 @@ export class RequestService {
     if (![RequestStatus.NEW, RequestStatus.REWORK].includes(req.status as RequestStatus))
       throw new BadRequestException('Only pending requests can be accepted');
 
-    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.ACCEPT);
+    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.ACCEPTED);
     const updated = await this.repo.findById(repairRequestId);
     return this.toObj(updated!);
   }
+
+  async dispatchRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
+  const req = await this.repo.findById(repairRequestId);
+  if (!req) throw new NotFoundException('Repair request not found');
+
+  if (req.status !== RequestStatus.ACCEPTED) {
+    throw new BadRequestException('Only accepted requests can be dispatched');
+  }
+
+  await this.repo.updateRequestStatus(repairRequestId, RequestStatus.IN_PROGRESS);
+  const updated = await this.repo.findById(repairRequestId);
+  return this.toObj(updated!);
+}
+
 
   async completeRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
@@ -136,7 +150,7 @@ export class RequestService {
     if (agg.pending > 0)
       throw new BadRequestException('All subtasks must be COMPLETE before finishing the request');
 
-    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.DONE);
+    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.WAITING_FOR_APPROVE);
     const updated = await this.repo.findById(repairRequestId);
     return this.toObj(updated!);
   }
@@ -146,7 +160,7 @@ export class RequestService {
       const req = await this.repo.findByIdTx(conn, repairRequestId);
       if (!req) throw new NotFoundException('Repair request not found');
 
-      await this.repo.updateRequestStatusTx(conn, repairRequestId, RequestStatus.CLOSE);
+      await this.repo.updateRequestStatusTx(conn, repairRequestId, RequestStatus.CLOSED);
       await this.repo.updateMachinesStatusByRequestTx(conn, repairRequestId, MachineRepairStatus.AVAILABLE);
 
       const updated = await this.repo.findByIdTx(conn, repairRequestId);

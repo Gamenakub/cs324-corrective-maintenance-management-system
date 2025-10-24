@@ -78,7 +78,6 @@ export function useRepairRequestDetail(reqId?: string) {
         if (alive) setLoading(false);
       }
     }
-
     loadData();
     return () => {
       alive = false;

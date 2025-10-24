@@ -5,7 +5,6 @@ import React from 'react';
 
 type PartFormProps = {
   form: {
-    partId: string;
     partName: string;
     unit: string;
     quantity: string;
@@ -34,24 +33,13 @@ export default function PartManageForm({
     );
   }
 
-    const handleQuantityChange = (value: string) => {
-        onChange('quantity', value);
-        onChange('available', value);
-    };
+  const handleQuantityChange = (value: string) => {
+    onChange('quantity', value);
+    onChange('available', value);
+  };
 
   return (
     <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-4">
-      {/* Part ID */}
-      <div>
-        <label className="block text-sm font-medium mb-1">รหัสอะไหล่</label>
-        <input
-          type="text"
-          value={form.partId}
-          onChange={(e) => onChange('partId', e.target.value)}
-          className="w-full border border-gray-300 rounded px-3 py-2"
-        />
-      </div>
-
       {/* Part Name */}
       <div>
         <label className="block text-sm font-medium mb-1">ชื่ออะไหล่</label>
@@ -84,7 +72,7 @@ export default function PartManageForm({
           value={form.available}
           onChange={(e) => onChange('available', e.target.value)}
           readOnly
-          className="w-full border border-gray-300 rounded px-3 py-2"
+          className="w-full border border-gray-300 rounded px-3 py-2 bg-gray-100"
         />
       </div>
 

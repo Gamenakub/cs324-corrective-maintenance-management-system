@@ -1,4 +1,4 @@
 export enum UserStatus {
   ACTIVE = "active",
-  IN_WORK = "in_work",
+  IN_WORK = "in work",
 }
