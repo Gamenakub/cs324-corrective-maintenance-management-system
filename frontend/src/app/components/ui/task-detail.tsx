@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
 import { StatusBadge } from "./status-badge";
@@ -10,67 +10,81 @@ import type { SparePart } from "../../dto/spare-part.dto";
 
 type TaskDetailProps = {
   task: any;
-  machine?: any | null;
   parts: SparePart[];
   role: "MM" | "MT" | "ST";
-  onSaveParts: (taskId: number, parts: SparePart[]) => void;
 };
 
 export function TaskDetail({
   task,
-  machine,
   parts,
   role,
-  onSaveParts,
 }: TaskDetailProps) {
+  const [status, setStatus] = useState(task.taskStatus);
   const [openManageParts, setOpenManageParts] = useState(false);
-  const [tempParts, setTempParts] = useState<SparePart[]>(parts);
-  const [openConfirmPurchase, setOpenConfirmPurchase] = useState(false);
+  const [selectedParts, setSelectedParts] = useState<SparePart[]>([]);
   const { performTaskAction, loading } = useRepairTaskAction();
 
-  const repairRequestId = task.repair_request_id ?? task.repairRequestId ?? 0;
-  const taskNo = task.task_no ?? task.taskNo ?? 0;
-  const technicianId = task.technician_id ?? task.technicianId ?? "Unknown";
-  const taskStatus = task.task_status ?? task.taskStatus ?? RepairTaskStatus.NEW;
-  const startTime = task.start_time ?? task.startTime;
-  const endTime = task.end_time ?? task.endTime;
+  const taskNo = task.taskNo;
+  const repairRequestId = task.repairRequestId;
 
-  const machineData = machine ?? task.machine ?? null;
-  const serialNo = machineData?.serial_no ?? machineData?.serialNo ?? "-";
-  const machineName = machineData?.machine_name ?? machineData?.machineName ?? "-";
-  const description = machineData?.description ?? "-";
-  const expectedDate =
-    machineData?.expected_date ?? machineData?.expectedDate ?? null;
-
-  const handlePartChange = (partId: number, qty: number) => {
-    const updated = tempParts.map((p) =>
-      String(p.partId) === String(partId) ? { ...p, quantity: qty } : p
-    );
-    setTempParts(updated);
-    onSaveParts(taskNo, updated.filter((p) => p.quantity > 0));
-  };
-
-  const selectedParts = tempParts.filter((p) => p.quantity > 0);
-
+  /** ✅ When technician accepts the subtask */
   const handleAcceptTask = async () => {
     if (loading) return;
-    await performTaskAction("accept", taskNo);
-    alert("รับงานสำเร็จแล้ว");
+    try {
+      await performTaskAction("accept", taskNo);
+      alert("รับงานสำเร็จแล้ว");
+      setStatus(RepairTaskStatus.IN_PROGRESS);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
+  /** ✅ When technician requests spare parts */
   const handleRequestParts = async () => {
-    const items = tempParts
-      .filter((p) => p.quantity > 0)
-      .map((p) => ({
-        partId: p.partId,
-        quantity: p.quantity,
-      }));
+    if (selectedParts.length === 0) {
+      alert("กรุณาเลือกอะไหล่ก่อน");
+      return;
+    }
 
-    await performTaskAction("request-spare-part", taskNo, {
-      repairRequestId,
-      items,
+    const items = selectedParts.map((p) => ({
+      partId: p.partId,
+      quantity: p.quantity,
+    }));
+
+    try {
+      await performTaskAction("request-spare-part", taskNo, {
+        repairRequestId,
+        items,
+      });
+      setStatus(RepairTaskStatus.WAITING_FOR_APPROVE)
+      alert("✅ ส่งคำขอเบิกอะไหล่เรียบร้อย");
+    } catch (err) {
+      console.error("❌ Request spare parts error:", err);
+    }
+  };
+
+  /** ✅ Toggle part selection */
+  const togglePartSelection = (part: SparePart) => {
+    setSelectedParts((prev) => {
+      const exists = prev.find((p) => p.partId === part.partId);
+      if (exists) {
+        return prev.filter((p) => p.partId !== part.partId);
+      } else {
+        return [...prev, { ...part, quantity: 1 }];
+      }
     });
-    alert("ส่งคำขอเบิกอะไหล่เรียบร้อย");
+  };
+
+  /** ✅ Handle quantity change */
+  const handleQtyChange = (partId: number, qty: number) => {
+    setSelectedParts((prev) =>
+      prev.map((p) => (String(p.partId) === String(partId) ? { ...p, quantity: qty } : p))
+    );
+  };
+
+  /** ✅ Save selected parts (just calls parent handler) */
+  const handleSaveSelectedParts = () => {
+    setOpenManageParts(false);
   };
 
   return (
@@ -79,48 +93,43 @@ export function TaskDetail({
       <div className="flex justify-between items-center border-b pb-3">
         <div>
           <h1 className="text-xl font-bold text-gray-700">TASK-{taskNo}</h1>
-          <p className="text-lg">Technician ID: {technicianId}</p>
+          <p className="text-lg">Technician ID: {task.technicianId}</p>
         </div>
-        <StatusBadge type="task" status={taskStatus} />
+        <StatusBadge type="task" status={status} />
       </div>
 
-      {/* Machine Info */}
-      {machineData ? (
+      {/* Machine info */}
+      {task.machine ? (
+        <div>
         <div className="space-y-1">
-          <p className="text-sm font-semibold">Machine Info</p>
-          <p className="text-sm">Serial No: {serialNo}</p>
-          <p className="text-sm">Name: {machineName}</p>
-          <p className="text-sm">Description: {description}</p>
-          <p className="text-sm">
-            Expected Date:{" "}
-            {expectedDate
-              ? new Date(expectedDate).toLocaleDateString()
-              : "-"}
-          </p>
+          <p className="text-m font-semibold">Machine Info</p>
+          <p className="text-m">Serial No: {task.machine.serialNo}</p>
+          <p className="text-m">Name: {task.machine.machineName}</p>
+          <p className="text-m">Description: {task.machine.description}</p>
+          <p className="text-m text-color:gray">Start Time: {task.startTime}</p>
+          <p className="text-m">End Time: {task.endTime}</p>
+        </div>
+        <div className="mt-4 space-y-1">
+          <p className="text-m font-semibold">Time Info</p>
+          <p className="text-m text-gray-600">Start Time: {task.startTime}</p>
+          <p className="text-m text-gray-600">End Time: {task.endTime??"Not Done Yet"}</p>
+        </div>
         </div>
       ) : (
-        <p className="text-sm text-gray-500 italic">No machine information.</p>
+        <p className="text-m text-gray-500 italic">No machine information.</p>
       )}
 
-      {/* Dates */}
-      <div className="text-sm text-gray-500">
-        <p>Start: {startTime ? new Date(startTime).toLocaleString() : "N/A"}</p>
-        <p>End: {endTime ? new Date(endTime).toLocaleString() : "---"}</p>
-      </div>
-
-      {/* Spare Parts Table */}
+      {/* Selected parts table */}
       {selectedParts.length > 0 && (
         <div className="mt-2">
-          <p className="font-medium text-gray-600 mb-1">Spare Parts:</p>
+          <p className="font-medium text-gray-600 mb-1">Selected Parts:</p>
           <div className="overflow-x-auto">
             <table className="min-w-full border border-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Part Name</th>
-                  <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Qty</th>
-                  <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Unit</th>
-                  <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Available</th>
-                  <th className="px-4 py-2 text-left text-sm font-medium text-gray-700 border-b">Shortage</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium border-b">Part Name</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium border-b">Qty</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium border-b">Available</th>
                 </tr>
               </thead>
               <tbody>
@@ -128,11 +137,7 @@ export function TaskDetail({
                   <tr key={p.partId}>
                     <td className="px-4 py-2 border-b">{p.partName}</td>
                     <td className="px-4 py-2 border-b">{p.quantity}</td>
-                    <td className="px-4 py-2 border-b">{p.unit}</td>
                     <td className="px-4 py-2 border-b">{p.available}</td>
-                    <td className="px-4 py-2 border-b text-red-600">
-                      {p.quantity > p.available ? p.quantity - p.available : 0}
-                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -143,17 +148,17 @@ export function TaskDetail({
 
       {/* Actions */}
       <div className="pt-4 flex gap-2 flex-wrap">
-        {role === "MT" && taskStatus === RepairTaskStatus.NEW && (
+        {role === "MT" && status === RepairTaskStatus.NEW && (
           <Button
             disabled={loading}
             className="bg-yellow-400 hover:bg-yellow-500 text-white"
             onClick={handleAcceptTask}
           >
-            {loading ? 'กำลังดำเนินการ...' : 'รับงานย่อย'}
+            {loading ? "กำลังดำเนินการ..." : "รับงานย่อย"}
           </Button>
         )}
 
-        {role === "MT" && taskStatus === RepairTaskStatus.IN_PROGRESS && (
+        {role === "MT" && status === RepairTaskStatus.IN_PROGRESS && (
           <>
             <Button
               className="bg-blue-500 hover:bg-blue-600 text-white"
@@ -166,40 +171,69 @@ export function TaskDetail({
               <Button
                 className="bg-green-500 hover:bg-green-600 text-white"
                 onClick={handleRequestParts}
+                disabled={loading}
               >
-                ขอเบิกอะไหล่
+                {loading ? "กำลังส่งคำขอ..." : "ขอเบิกอะไหล่"}
               </Button>
             )}
           </>
         )}
       </div>
 
-      {/* Dialog Manage Parts */}
+      {/* Dialog for part selection */}
       <Dialog
-        title="จัดการอะไหล่"
+        title="เลือกอะไหล่จากคลัง"
         open={openManageParts}
         onOpenChange={setOpenManageParts}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button className="bg-gray-300" onClick={() => setOpenManageParts(false)}>
+              ยกเลิก
+            </Button>
+            <Button className="bg-green-500 text-white" onClick={handleSaveSelectedParts}>
+              บันทึก
+            </Button>
+          </div>
+        }
       >
-        <div className="space-y-3 max-h-64 overflow-y-auto">
-          {tempParts.map((p) => (
-            <div key={p.partId} className="flex items-center justify-between gap-2">
-              <span>
-                {p.partName}{" "}
-                <span className="text-gray-500 text-sm">
-                  (Available: {p.available})
-                </span>
-              </span>
-              <input
-                type="number"
-                min={0}
-                value={p.quantity}
-                onChange={(e) =>
-                  handlePartChange(parseInt(p.partId), parseInt(e.target.value) || 0)
-                }
-                className="w-20 border px-2 py-1 rounded"
-              />
-            </div>
-          ))}
+        <div className="space-y-3 max-h-72 overflow-y-auto">
+          {parts.map((part) => {
+            const isSelected = selectedParts.some((p) => p.partId === part.partId);
+            const currentQty = selectedParts.find((p) => p.partId === part.partId)?.quantity ?? 0;
+            return (
+              <div
+                key={part.partId}
+                className={`flex items-center justify-between gap-2 p-2 rounded border ${
+                  isSelected ? "border-blue-400 bg-blue-50" : "border-gray-200"
+                }`}
+              >
+                <div>
+                  <p className="font-medium">{part.partName}</p>
+                  <p className="text-xs text-gray-500">Available: {part.available}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => togglePartSelection(part)}
+                    className="w-4 h-4 cursor-pointer"
+                  />
+                  {isSelected && (
+                    <input
+                      type="number"
+                      min={1}
+                      max={part.available}
+                      value={currentQty}
+                      onChange={(e) =>
+                        handleQtyChange(parseInt(part.partId), parseInt(e.target.value) || 1)
+                      }
+                      className="w-20 border px-2 py-1 rounded"
+                    />
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </Dialog>
     </div>
