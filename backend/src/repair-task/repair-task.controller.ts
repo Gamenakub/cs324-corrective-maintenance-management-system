@@ -20,7 +20,7 @@ import { RepairTaskResponseDto } from './dto/repair-task-response.dto';
 
 @Controller('repair-task')
 export class RepairTaskController {
-  constructor(private readonly service: RepairTaskService) {}
+  constructor(private readonly service: RepairTaskService) { }
 
   @Roles(Role.MaintenanceManager)
   @Post('assign')
@@ -30,18 +30,18 @@ export class RepairTaskController {
   }
 
   @Roles(Role.MaintenanceTech)
-  @Patch('accept')
-  accept(@Body() taskNo: number, @Request() req) {
+  @Patch(':taskNo/accept')
+  accept(@Param('taskNo') taskNo: string, @Request() req) {
     const technicianUserId = req.user['id'];
-    return this.service.acceptTask(taskNo, technicianUserId);
+    return this.service.acceptTask(Number(taskNo), technicianUserId);
   }
 
-  @Roles(Role.MaintenanceTech)
-  @Patch('status')
-  updateStatus(@Body() dto: UpdateRepairTaskDto, @Request() req) {
-    const actorUserId = req.user['id'];
-    return this.service.updateStatus(dto, actorUserId);
-  }
+  // @Roles(Role.MaintenanceTech)
+  // @Patch('status')
+  // updateStatus(@Body() dto: UpdateRepairTaskDto, @Request() req) {
+  //   const actorUserId = req.user['id'];
+  //   return this.service.updateStatus(dto, actorUserId);
+  // }
 
   @Roles(Role.MaintenanceManager)
   @Get('by-request')
@@ -56,10 +56,10 @@ export class RepairTaskController {
     return this.service.myTasks(technicianUserId);
   }
 
-@Get(':taskNo')
-getDetail(
-  @Param('taskNo', ParseIntPipe) taskNo: number,
-): Promise<RepairTaskResponseDto> {
-  return this.service.getDetail(taskNo);
-}
+  @Get(':taskNo')
+  getDetail(
+    @Param('taskNo', ParseIntPipe) taskNo: number,
+  ): Promise<RepairTaskResponseDto> {
+    return this.service.getDetail(taskNo);
+  }
 }

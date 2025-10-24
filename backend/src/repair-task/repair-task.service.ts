@@ -100,31 +100,31 @@ private toObj = (t: any): RepairTaskResponseDto => {
     return this.toObj(updated!);
   }
 
-  // อัปเดตสถานะงาน
-  async updateStatus(dto: UpdateRepairTaskDto, actorUserId: string) {
-    const current = await this.repo.findTask(dto.taskNo);
-    if (!current) throw new NotFoundException('Task not found');
-    if (current.technician_id !== actorUserId) {
-      throw new ForbiddenException('Only the assigned technician can update this task');
-    }
+  // // อัปเดตสถานะงาน
+  // async updateStatus(dto: UpdateRepairTaskDto, actorUserId: string) {
+  //   const current = await this.repo.findTask(dto.taskNo);
+  //   if (!current) throw new NotFoundException('Task not found');
+  //   if (current.technician_id !== actorUserId) {
+  //     throw new ForbiddenException('Only the assigned technician can update this task');
+  //   }
 
-    const sets: string[] = ['task_status = ?'];
-    const params: any[] = [dto.newStatus as RepairTaskStatus];
+  //   const sets: string[] = ['task_status = ?'];
+  //   const params: any[] = [dto.newStatus as RepairTaskStatus];
 
-    if (dto.newStatus === RepairTaskStatus.COMPLETE) {
-      sets.push('end_date = ?');
-      params.push(dto.endTime ? new Date(dto.endTime) : new Date());
-    }
+  //   if (dto.newStatus === RepairTaskStatus.COMPLETE) {
+  //     sets.push('end_date = ?');
+  //     params.push(dto.endTime ? new Date(dto.endTime) : new Date());
+  //   }
 
-    await this.repo.updateStatus(dto.taskNo, sets, params);
+  //   await this.repo.updateStatus(dto.taskNo, sets, params);
 
-    if (dto.newStatus === RepairTaskStatus.COMPLETE) {
-      await this.repo.insertStatusLog(dto.taskNo, current.repair_request_id, RepairTaskStatus.COMPLETE);
-    }
+  //   if (dto.newStatus === RepairTaskStatus.COMPLETE) {
+  //     await this.repo.insertStatusLog(dto.taskNo, current.repair_request_id, RepairTaskStatus.COMPLETE);
+  //   }
 
-    const updated = await this.repo.findTask(dto.taskNo);
-    return this.toObj(updated!);
-  }
+  //   const updated = await this.repo.findTask(dto.taskNo);
+  //   return this.toObj(updated!);
+  // }
 
   // ดูงานทั้งหมดของคำขอหนึ่ง
   async listByRequest(repairRequestId: number) {

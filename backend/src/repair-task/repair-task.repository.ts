@@ -83,7 +83,7 @@ export class RepairTaskRepository {
     return this.db.exec(
       `UPDATE repair_task SET task_status = ?, start_date = ${now ? 'NOW()' : 'start_date'}
        WHERE task_no = ?`,
-      ['in progress', 1],
+      ['in progress', taskNo],
     );
   }
 
@@ -119,7 +119,7 @@ export class RepairTaskRepository {
       WHERE task_no = ?
       LIMIT 1
       `,
-      [1],
+      [taskNo],
     );
     return rows[0] ?? null;
   }
