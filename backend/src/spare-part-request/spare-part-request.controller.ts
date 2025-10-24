@@ -23,6 +23,16 @@ import { Request } from 'express';
 export class SparePartRequestController {
   constructor(private readonly service: SparePartRequestService) {}
 
+  @Get()
+  getAll() {
+    return this.service.list();
+  }
+
+  @Get(':sparePartRequestId')
+  getDetail(@Param('sparePartRequestId', ParseIntPipe) sparePartRequestId: number) {
+    return this.service.getDetail(sparePartRequestId);
+  }
+
   @Roles(Role.MaintenanceTech)
   @Post()
   create(@Body() dto: CreateSparePartRequestDto, @Req() req: Request) {

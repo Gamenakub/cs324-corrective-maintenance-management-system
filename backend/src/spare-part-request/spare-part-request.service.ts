@@ -9,35 +9,8 @@ import { PurchaseRequestStatus } from 'src/purchase-request/enums/purchase-reque
 import {
   SparePartRequestRepository, SPRItemRow, PRItemRow,
 } from './spare-part-request.repository';
-
-type SparePartRequestItem = {
-  sparePartRequestListId: number;
-  partId: number;
-  quantity: number;
-  part?: { partId: number; partName: string; unit: string; available: 0 | 1; quantity: number };
-};
-
-type PurchaseRequestItem = { purchaseRequestId: string; partId: number; quantity: number };
-
-type PurchaseRequest = {
-  purchaseRequestId: string;
-  status: PurchaseRequestStatus | string;
-  taskNo: number | null;
-  repairRequestId: number | null;
-  items?: PurchaseRequestItem[];
-};
-
-type SparePartRequest = {
-  sparePartRequestId: number;
-  requestDate: Date;
-  status: SparePartRequestStatus | string;
-  requestedBy: string;
-  approvedBy: string | null;
-  taskNo: number;
-  repairRequestId: number;
-  items?: SparePartRequestItem[];
-  purchaseRequests?: PurchaseRequest[];
-};
+import { PurchaseRequest, PurchaseRequestItem } from './dto/pr-response.dto';
+import { SparePartRequest, SparePartRequestItem } from './dto/spr-response.dto';
 
 @Injectable()
 export class SparePartRequestService {
@@ -48,7 +21,7 @@ export class SparePartRequestService {
 
   private toItemObj = (it: any): SparePartRequestItem => ({
     sparePartRequestListId: it.spare_part_request_list_id,
-    partId: it.part_id,
+    partId: it.part_id ?? it.partId,
     quantity: it.quantity,
     part: it.part
       ? {
@@ -84,7 +57,6 @@ export class SparePartRequestService {
     taskNo: spr.task_no,
     repairRequestId: spr.repair_request_id,
     items: spr.items ? spr.items.map(this.toItemObj) : undefined,
-    purchaseRequests: spr.purchaseRequests ? spr.purchaseRequests.map(this.toPRObj) : undefined,
   });
 
   // ช่างสร้างใบขออะไหล่
@@ -206,6 +178,18 @@ export class SparePartRequestService {
     const spr = await this.repo.findSPRById(dto.sparePartRequestId);
     const items = await this.repo.findSPRItems(dto.sparePartRequestId);
     return this.toObj({ ...spr!, items });
+  }
+
+  async list() {
+    const sprs = await this.repo.findAll();
+    if (!sprs.length) return [];
+
+    const ids = sprs.map(s => s.spare_part_request_id);
+    const allItems = await Promise.all(ids.map(id => this.repo.findSPRItems(id)));
+    const grouped = new Map<number, SPRItemRow[]>();
+    ids.forEach((id, i) => grouped.set(id, allItems[i]));
+
+    return sprs.map(s => this.toObj({ ...s, items: grouped.get(s.spare_part_request_id) || [] }));
   }
 
   //ดูรายการขออะไหล่ของ task

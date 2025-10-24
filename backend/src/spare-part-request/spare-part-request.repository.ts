@@ -52,6 +52,15 @@ export class SparePartRequestRepository {
     return rows[0] ?? null;
   }
 
+async findAll(): Promise<SPRRow[]> {
+  return this.db.queryRows<SPRRow>(
+    `SELECT spare_part_request_id, request_date, status, requested_by, considered_by, task_no, repair_request_id
+     FROM spare_part_request
+     ORDER BY spare_part_request_id DESC`
+  );
+}
+
+
   async findPartsByIds(partIds: number[]): Promise<PartRow[]> {
     if (!partIds.length) return [];
     const ph = partIds.map(() => '?').join(',');

@@ -1,19 +1,12 @@
-import { SparePartPurchaseStatus } from "../enum/spare-part-purchase-status.enum";
-
-export interface SparePartPurchase {
-  purchaseRequestId: number;
-  requestedBy: number;     // FK -> User.user_id
-  requestDate: Date;
-  status: SparePartPurchaseStatus;           // VARCHAR(20)
-  rejectReason?: string | null;
-  consideredBy?: number | null; // FK -> User.user_id
-  taskNo?: number | null;
-  repairRequestId?: number | null;
-  remark?: string | null;
-}
-
-export interface SparePartPurchaseList {
-  purchaseRequestId: number;
+export interface PurchaseRequestItem {
   partId: number;
   quantity: number;
+}
+
+export interface PurchaseRequest {
+  purchaseRequestId: string;
+  status: string;
+  taskNo: number | null;
+  repairRequestId: number | null;
+  items: PurchaseRequestItem[];
 }

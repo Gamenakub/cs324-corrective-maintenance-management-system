@@ -1,19 +1,19 @@
 import { SparePartRequestStatus } from "../enum/spare-part-request-status.enum";
+import { PurchaseRequest } from "./spare-part-purchase.dto";
 
 export interface SparePartRequest {
   sparePartRequestId: number;
-  requestDate: Date;
-  status: SparePartRequestStatus;
-  rejectReason?: string | null;
-  consideredBy?: number | null;
-  taskNo?: number | null;
-  repairRequestId?: number | null;
-  requestedBy: number;
-  operatedBy: number;
+  requestDate: string;
+  status: string;
+  requestedBy: string;
+  approvedBy: string | null;
+  taskNo: number;
+  repairRequestId: number;
+  items: SparePartItem[];
+  purchaseRequests: PurchaseRequest[];
 }
 
-export interface SparePartRequestList {
-  sparePartRequestId: number;
+export interface SparePartItem {
   partId: number;
   quantity: number;
 }
