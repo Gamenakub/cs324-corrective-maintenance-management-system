@@ -46,7 +46,7 @@ export class MachineController {
     return this.service.update(machineId, dto);
   }
 
-  @Delete(':machineId')
+  @Patch(':machineId/deactive')
   async remove(@Param('machineId') machineId: number){
     return this.service.remove(machineId);
   }

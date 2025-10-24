@@ -18,8 +18,6 @@ export class RepairTaskService {
   ) { }
 
 private toObj = (t: any): RepairTaskResponseDto => {
-  console.log('toObj received:', t);
-  
   const machine = t.machine_id ? {
     machineId: t.machine_id,
     serialNo: t.serial_no ?? null,
@@ -138,7 +136,6 @@ private toObj = (t: any): RepairTaskResponseDto => {
   // ดูงานของช่างตามสถานะ
   async myTasks(technicianUserId: string, status?: RepairTaskStatus) {
     const rows = await this.repo.myTasks(technicianUserId, status);
-    console.log(rows);
     return rows.map((r) => this.toObj(r));
   }
 }

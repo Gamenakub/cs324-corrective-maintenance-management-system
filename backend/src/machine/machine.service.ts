@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { MachineRepository, MachineRow } from './machine.repository';
 import { CreateMachineDto } from './dto/create-machine.dto';
 import { UpdateMachineDto } from './dto/update-machine.dto';
 import { MachineResponseDto } from './dto/machine-response.dto';
+import { MachineRepairStatus } from './enums/machine-status.enum';
 
 @Injectable()
 export class MachineService {
@@ -65,10 +66,15 @@ export class MachineService {
     return this.getAny(machineId);
   }
 
-  async remove(machineId: number): Promise<MachineResponseDto> {
-    const exists = await this.repo.existsById(machineId);
-    if (!exists) throw new NotFoundException('Machine not found');
+  async remove(machineId: number) {
+    const machine = await this.repo.findById(machineId);
+    if (!machine) { 
+      throw new NotFoundException('Machine not found');
+    }
+  if (machine.repair_status === MachineRepairStatus.REPAIRING) {
+    throw new BadRequestException('ไม่สามารถปิดการใช้งานเครื่องจักรที่กำลังซ่อมอยู่ได้');
+  }
     await this.repo.softDelete(machineId);
-    return this.getAny(machineId);
+    return { message: 'ปิดการใช้งานเครื่องจักรเรียบร้อยแล้ว' };
   }
 }

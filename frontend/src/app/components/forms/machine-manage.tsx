@@ -17,7 +17,8 @@ interface MachineFormProps {
   loadingTypes?: boolean;
   typesError?: string | null;
   onChange: (field: string, value: string) => void;
-  onSubmit: (newStatus?: string) => void;
+  onSubmit: () => void;
+  onDeactivate: () => void;
   submitting?: boolean;
 }
 
@@ -29,6 +30,7 @@ export default function MachineForm({
   typesError = null,
   onChange,
   onSubmit,
+  onDeactivate,
   submitting = false,
 }: MachineFormProps) {
   const isEdit = !!serialNo;
@@ -131,7 +133,7 @@ export default function MachineForm({
       <div className="flex justify-between items-center pt-4">
         {isEdit && (
           <Button
-            onClick={() => onSubmit('inactive')}
+            onClick={onDeactivate} // ✅ เรียกฟังก์ชันเฉพาะปิดเครื่อง
             className="px-6 py-2 bg-red-200 hover:bg-red-300 text-black font-medium rounded-lg transition"
             type="button"
             disabled={submitting || form.status === 'inactive'}
@@ -145,7 +147,7 @@ export default function MachineForm({
         )}
 
         <Button
-          onClick={() => onSubmit()}
+          onClick={onSubmit} // ✅ เรียกฟังก์ชันบันทึก
           className="px-6 py-2 bg-green-200 hover:bg-green-300 text-black font-medium rounded-lg transition"
           type="button"
           disabled={submitting}

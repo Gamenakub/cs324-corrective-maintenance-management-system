@@ -15,7 +15,6 @@ export default function TechnicianForm({ userId }: TechnicianFormProps) {
 
   const [form, setForm] = useState({ name: '', password: '' });
 
-  /** ✅ Populate form with user data when loaded */
   useEffect(() => {
     if (user) {
       setForm({ name: user.name ?? '', password: '' });
@@ -36,7 +35,7 @@ export default function TechnicianForm({ userId }: TechnicianFormProps) {
       if (form.password.trim()) payload.password = form.password.trim();
 
       const ok = await updateUser(userId, payload);
-      if (ok) alert('✅ แก้ไขข้อมูลผู้ใช้สำเร็จ');
+      if (ok) alert('แก้ไขข้อมูลผู้ใช้สำเร็จ');
     } catch (err: any) {
       alert(err.message || 'อัปเดตข้อมูลไม่สำเร็จ');
     }
@@ -49,7 +48,7 @@ export default function TechnicianForm({ userId }: TechnicianFormProps) {
 
       {user && (
         <>
-          {/* ✅ Show readonly info */}
+          {/* Show readonly info */}
           <div className="mb-4 p-3 bg-gray-50 border rounded">
             <p>
               <span className="font-medium">รหัสผู้ใช้:</span> {user.userId}
