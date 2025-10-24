@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export type RepairTaskAction = 'accept' | 'request-spare-part';
+export type RepairTaskAction = 'accept' | 'request-spare-part' | 'complete';
 
 export function useRepairTaskAction() {
   const [loading, setLoading] = useState(false);
@@ -30,6 +30,9 @@ export function useRepairTaskAction() {
       if (action === 'accept') {
         url = `${baseUrl}/repair-task/${taskNo}/accept`;
       } 
+      else if (action === 'complete') {
+        url = `${baseUrl}/repair-task/${taskNo}/complete`;
+      }
       else if (action === 'request-spare-part') {
         if (!payload?.repairRequestId)
           throw new Error('repairRequestId is required');

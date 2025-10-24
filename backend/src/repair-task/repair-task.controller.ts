@@ -31,10 +31,17 @@ export class RepairTaskController {
 
   @Roles(Role.MaintenanceTech)
   @Patch(':taskNo/accept')
-  accept(@Param('taskNo') taskNo: string, @Request() req) {
+  accept(@Param('taskNo', ParseIntPipe) taskNo: number, @Request() req) {
     const technicianUserId = req.user['id'];
-    return this.service.acceptTask(Number(taskNo), technicianUserId);
+    return this.service.acceptTask(taskNo, technicianUserId);
   }
+
+@Roles(Role.MaintenanceTech)
+@Patch(':taskNo/complete')
+complete(@Param('taskNo', ParseIntPipe) taskNo: number, @Request() req) {
+  const technicianUserId = req.user['id'];
+  return this.service.completeTask(taskNo, technicianUserId);
+}
 
   // @Roles(Role.MaintenanceTech)
   // @Patch('status')
