@@ -15,10 +15,10 @@ import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.e
 
 type Part = { id: number; name: string; qty: number };
 type Role =
-  | "production manager"
-  | "maintenance manager"
-  | "storage"
-  | "maintenance technician";
+  | "PM"
+  | "MM"
+  | "ST"
+  | "MT";
 
 type PartItemProps =
   | {
@@ -137,6 +137,7 @@ export function PartItem(props: PartItemProps) {
       <div className="mt-4 flex justify-end flex-wrap gap-2 border-t pt-3">
         {mode === "request" && (
           <RequestActions
+            sparePartRequestId={id}
             status={status as SparePartRequestStatus}
             role={role}
             setStatus={
@@ -149,6 +150,7 @@ export function PartItem(props: PartItemProps) {
 
         {mode === "purchase" && (
           <PurchaseActions
+            purchaseRequestId={id}
             status={status as SparePartPurchaseStatus}
             role={role}
             setStatus={

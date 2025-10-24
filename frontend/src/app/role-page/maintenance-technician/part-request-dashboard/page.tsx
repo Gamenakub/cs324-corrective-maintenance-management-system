@@ -37,7 +37,7 @@ export default function PartRequestDashboard() {
               id: r.sparePartRequestId,
               requestedBy: r.requestedBy,
               parts:
-                r.items?.map((item: any) => ({
+                r.parts?.map((item: any) => ({
                   partName: item.partName,
                   quantity: item.quantity,
                 })) ?? [],

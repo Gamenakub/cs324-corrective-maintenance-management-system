@@ -16,7 +16,7 @@ export default function PartRequestDetailPage() {
   if (!detail) return <div className="p-6">ไม่พบรายละเอียดคำขอเบิกอะไหล่</div>;
 
   const parts =
-    detail.items?.map((item: any) => ({
+    detail.parts?.map((item: any) => ({
       id: item.partId,
       name: `Part-${item.partId}`,
       qty: item.quantity,
@@ -38,7 +38,7 @@ export default function PartRequestDetailPage() {
           requestedDate={new Date(detail.requestDate).toISOString()}
           parts={parts}
           mode="request"
-          role="maintenance technician"
+          role="MT"
         />
       </div>
     </div>

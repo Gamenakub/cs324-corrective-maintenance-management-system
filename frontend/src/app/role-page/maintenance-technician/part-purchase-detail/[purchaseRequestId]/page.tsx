@@ -22,7 +22,7 @@ export default function PartRequestDetailPage() {
       name: `Part-${item.partId}`,
       qty: item.quantity,
     })) ?? [];
-  const requestParts = requestDetail.items?.map((item: any) => ({
+  const requestParts = requestDetail.parts?.map((item: any) => ({
       id: item.partId,
       name: `Part-${item.partId}`,
       qty: item.quantity,
@@ -44,10 +44,10 @@ export default function PartRequestDetailPage() {
                   (SparePartRequestStatus[requestDetail.status.toUpperCase() as keyof typeof SparePartRequestStatus]) ||
                   SparePartRequestStatus.NEW
                 }
-                requestedDate={requestDetail.requestDate.toISOString()}
+                requestedDate={String(requestDetail.requestDate)}
                 parts={requestParts}
                 mode="request"
-                role="maintenance technician"
+                role="MT"
               />
         </div>
 
@@ -62,10 +62,10 @@ export default function PartRequestDetailPage() {
                   (SparePartPurchaseStatus[purchaseDetail.status.toUpperCase() as keyof typeof SparePartPurchaseStatus]) ||
                   SparePartPurchaseStatus.NEW
                 }
-                requestedDate={purchaseDetail.requestDate.toISOString()}
+                requestedDate={String(purchaseDetail.requestDate)}
                 parts={purchaseParts}
                 mode="purchase"
-                role="maintenance manager"
+                role="MT"
               />
         </div>
       </div>

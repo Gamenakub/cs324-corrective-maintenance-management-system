@@ -3,48 +3,94 @@
 import { useState } from "react";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
+import { useSparePartPurchaseAction } from "@/app/hooks/spare-part-purchase/useSparePartPurchaseAction";
 import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
 
-type Role = "production manager" | "maintenance manager" | "storage" | "maintenance technician";
+type Role =
+  | "PM"
+  | "MM"
+  | "ST"
+  | "MT";
 
 type PurchaseActionsProps = {
+  purchaseRequestId: number;
   status: SparePartPurchaseStatus;
   role: Role;
   setStatus: (newStatus: SparePartPurchaseStatus) => void;
 };
 
-export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProps) {
+export function PurchaseActions({
+  purchaseRequestId,
+  status,
+  role,
+  setStatus,
+}: PurchaseActionsProps) {
   const [purchaseComment, setPurchaseComment] = useState("");
   const [rejectReason, setRejectReason] = useState("");
   const [openRejectDialog, setOpenRejectDialog] = useState(false);
 
-  // ---- Functions ----
-  const handleSendToManager = () => {
+  const { performPurchaseAction, loading } = useSparePartPurchaseAction();
+
+  // --- Event handlers ---
+
+  /** PM → send to MM */
+  const handleSendToManager = async () => {
     if (!purchaseComment.trim()) {
       alert("กรุณากรอกความเห็นก่อนส่ง");
       return;
     }
-    setStatus(SparePartPurchaseStatus.WAITING_FOR_APPROVAL); // Waiting for Approval
+
+    setStatus(SparePartPurchaseStatus.WAITING_FOR_APPROVAL);
+    alert("ส่งคำขอไปให้หัวหน้าแผนกซ่อมบำรุงเรียบร้อยแล้ว");
   };
 
-  const handleApprove = () => setStatus(SparePartPurchaseStatus.APPROVED); // Approved
-  const handleReject = () => setOpenRejectDialog(true);
-  const handleRejectConfirm = () => {
+  /** MM → approve */
+  const handleApprove = async () => {
+    try {
+      await performPurchaseAction("approve-purchase-request", purchaseRequestId);
+      setStatus(SparePartPurchaseStatus.APPROVED);
+      alert("อนุมัติคำขอซื้ออะไหล่เรียบร้อยแล้ว");
+    } catch {}
+  };
+
+  /** MM → reject */
+  const handleRejectConfirm = async () => {
     if (!rejectReason.trim()) {
       alert("กรุณากรอกเหตุผลการปฏิเสธ");
       return;
     }
-    setStatus(SparePartPurchaseStatus.REJECTED); // Rejected
-    setOpenRejectDialog(false);
+    try {
+      await performPurchaseAction("reject-purchase-request", purchaseRequestId, {
+        rejectReason,
+      });
+      setStatus(SparePartPurchaseStatus.REJECTED);
+      setOpenRejectDialog(false);
+      alert("ปฏิเสธคำขอซื้ออะไหล่เรียบร้อยแล้ว");
+    } catch {}
   };
 
-  const handleReceiveRequest = () => setStatus(SparePartPurchaseStatus.IN_PROGRESS); // In Progress
-  const handleReceiveParts = () => setStatus(SparePartPurchaseStatus.DONE); // Done
+  /** ST → mark as received (In Progress) */
+  const handleReceiveRequest = async () => {
+    try {
+      await performPurchaseAction("receive-purchase-request", purchaseRequestId, {
+        items: [], // TODO: you can pass received part items if available
+      });
+      setStatus(SparePartPurchaseStatus.IN_PROGRESS);
+      alert("รับใบขอเบิกและซื้ออะไหล่เรียบร้อยแล้ว");
+    } catch {}
+  };
 
+  /** ST → mark as done */
+  const handleReceiveParts = async () => {
+    setStatus(SparePartPurchaseStatus.DONE);
+    alert("รับอะไหล่เข้าคลังเรียบร้อยแล้ว");
+  };
+
+  // --- UI rendering ---
   return (
     <>
-      {/* Production Manager แสดงความคิดเห็น */}
-      {status === SparePartPurchaseStatus.NEW && role === "production manager" && (
+      {/* PM แสดงความคิดเห็น */}
+      {status === SparePartPurchaseStatus.NEW && role === "PM" && (
         <div className="flex-1 flex flex-col">
           <textarea
             className="w-full border rounded p-2 mb-2"
@@ -54,6 +100,7 @@ export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProp
             onChange={(e) => setPurchaseComment(e.target.value)}
           />
           <Button
+            disabled={loading}
             className="bg-blue-500 hover:bg-blue-600 text-white self-end"
             onClick={handleSendToManager}
           >
@@ -62,21 +109,31 @@ export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProp
         </div>
       )}
 
-      {/* Maintenance Manager พิจารณา */}
-      {status === SparePartPurchaseStatus.WAITING_FOR_APPROVAL && role === "maintenance manager" && (
-        <>
-          <Button className="bg-green-500 hover:bg-green-600 text-white" onClick={handleApprove}>
-            อนุมัติ
-          </Button>
-          <Button className="bg-red-500 hover:bg-red-600 text-white" onClick={handleReject}>
-            ปฏิเสธ
-          </Button>
-        </>
-      )}
+      {/* MM พิจารณา */}
+      {status === SparePartPurchaseStatus.WAITING_FOR_APPROVAL &&
+        role === "MM" && (
+          <>
+            <Button
+              disabled={loading}
+              className="bg-green-500 hover:bg-green-600 text-white"
+              onClick={handleApprove}
+            >
+              อนุมัติ
+            </Button>
+            <Button
+              disabled={loading}
+              className="bg-red-500 hover:bg-red-600 text-white"
+              onClick={() => setOpenRejectDialog(true)}
+            >
+              ปฏิเสธ
+            </Button>
+          </>
+        )}
 
-      {/* Storage รับใบขอเบิกและซื้ออะไหล่ → In Progress */}
-      {status === SparePartPurchaseStatus.APPROVED && role === "storage" && (
+      {/* ST รับใบขอเบิกและซื้ออะไหล่ → In Progress */}
+      {status === SparePartPurchaseStatus.APPROVED && role === "ST" && (
         <Button
+          disabled={loading}
           className="bg-purple-500 hover:bg-purple-600 text-white"
           onClick={handleReceiveRequest}
         >
@@ -84,9 +141,13 @@ export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProp
         </Button>
       )}
 
-      {/* Storage รับอะไหล่เข้าคลัง → Done */}
-      {status === SparePartPurchaseStatus.IN_PROGRESS && role === "storage" && (
-        <Button className="bg-purple-500 hover:bg-purple-600 text-white" onClick={handleReceiveParts}>
+      {/* ST รับอะไหล่เข้าคลัง → Done */}
+      {status === SparePartPurchaseStatus.IN_PROGRESS && role === "ST" && (
+        <Button
+          disabled={loading}
+          className="bg-purple-500 hover:bg-purple-600 text-white"
+          onClick={handleReceiveParts}
+        >
           รับอะไหล่เข้าคลัง
         </Button>
       )}
@@ -98,10 +159,17 @@ export function PurchaseActions({ status, role, setStatus }: PurchaseActionsProp
         onOpenChange={setOpenRejectDialog}
         footer={
           <div className="flex gap-2">
-            <Button className="bg-gray-300" onClick={() => setOpenRejectDialog(false)}>
+            <Button
+              className="bg-gray-300"
+              onClick={() => setOpenRejectDialog(false)}
+            >
               ยกเลิก
             </Button>
-            <Button className="bg-red-500 hover:bg-red-600 text-white" onClick={handleRejectConfirm}>
+            <Button
+              className="bg-red-500 hover:bg-red-600 text-white"
+              onClick={handleRejectConfirm}
+              disabled={loading}
+            >
               ยืนยัน
             </Button>
           </div>
