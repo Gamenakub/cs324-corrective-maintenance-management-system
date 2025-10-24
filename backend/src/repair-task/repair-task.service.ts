@@ -15,17 +15,35 @@ export class RepairTaskService {
   constructor(
     private readonly db: DbService,
     private readonly repo: RepairTaskRepository,
-  ) {}
+  ) { }
 
-  // แปลง row เป็น object
-  private toObj = (t: TaskRow): RepairTaskResponseDto => ({
+private toObj = (t: any): RepairTaskResponseDto => {
+  console.log('toObj received:', t);
+  
+  const machine = t.machine_id ? {
+    machineId: t.machine_id,
+    serialNo: t.serial_no ?? null,
+    description: t.req_description ?? t.description ?? null,
+    expectedDate: t.expected_date
+      ? new Date(t.expected_date).toISOString()
+      : null,
+    machineName: t.machine_name ?? null,
+    machineStatus: t.machine_status ?? null,
+    repairStatus: t.repair_status ?? null,
+    machineType: t.machine_type ?? null,
+    machineDescription: t.machine_description ?? null,
+  } : null;
+
+  return {
     taskNo: t.task_no,
     repairRequestId: t.repair_request_id,
     technicianId: t.technician_id,
     taskStatus: t.task_status as RepairTaskStatus,
     startTime: t.start_date,
     endTime: t.end_date,
-  });
+    machine,
+  };
+};
 
   // สร้างงานซ่อมให้ช่างหลายคนในคำขอเดียว
   async assign(dto: CreateRepairTasksDto, managerUserId: string) {
@@ -45,13 +63,26 @@ export class RepairTaskService {
       }
 
       const now = new Date();
+
       for (const it of dto.items) {
-        await this.repo.insertTaskTx(conn, {
+        const result = await this.repo.insertTaskTx(conn, {
           repairRequestId: dto.repairRequestId,
           technicianId: String(it.userId),
           status: RepairTaskStatus.NEW,
           startDate: it.startTime ? new Date(it.startTime) : now,
         });
+
+        const taskNo = await this.repo.getLastInsertIdTx(conn);
+
+        if (it.machineId) {
+          await this.repo.insertMachineTaskListTx(conn, {
+            machineId: it.machineId,
+            repairRequestId: dto.repairRequestId,
+            taskNo: taskNo,
+            description: it.description ?? '',
+            expectedDate: it.expectedDate ? new Date(it.expectedDate) : null,
+          });
+        }
       }
 
       const created = await this.repo.findTasksByRequestTx(conn, dto.repairRequestId);
@@ -111,6 +142,7 @@ export class RepairTaskService {
   // ดูงานของช่างตามสถานะ
   async myTasks(technicianUserId: string, status?: RepairTaskStatus) {
     const rows = await this.repo.myTasks(technicianUserId, status);
-    return rows.map(this.toObj);
+    console.log(rows);
+    return rows.map((r) => this.toObj(r));
   }
 }

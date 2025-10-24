@@ -13,7 +13,7 @@ export type TaskRow = {
 
 @Injectable()
 export class RepairTaskRepository {
-  constructor(private readonly db: DbService) {}
+  constructor(private readonly db: DbService) { }
 
   // เช็คว่า repair_request มีจริงไหม
   async existsRequest(id: number): Promise<boolean> {
@@ -124,17 +124,74 @@ export class RepairTaskRepository {
   }
 
   // งานของช่าง (มีตัวกรองสถานะ)
-  async myTasks(technicianUserId: string, status?: string): Promise<TaskRow[]> {
-    const where = status
-      ? `WHERE technician_id = ? AND task_status = ?`
-      : `WHERE technician_id = ?`;
-    const params = status ? [technicianUserId, status] : [technicianUserId];
-    return this.db.queryRows<TaskRow>(
-      `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM repair_task
-       ${where}
-       ORDER BY task_status ASC, task_no ASC`,
-      params,
+async myTasks(technicianUserId: string, status?: string): Promise<any[]> {
+  const where = status
+    ? `WHERE rt.technician_id = ? AND rt.task_status = ?`
+    : `WHERE rt.technician_id = ?`;
+  const params = status ? [technicianUserId, status] : [technicianUserId];
+
+  return this.db.queryRows<any>(
+    `SELECT 
+        rt.task_no,
+        rt.repair_request_id,
+        rt.technician_id,
+        rt.task_status,
+        rt.start_date,
+        rt.end_date,
+        mtl.machine_id,
+        mtl.description AS req_description,
+        mtl.expected_date,
+        mc.serial_no,
+        mc.machine_name,
+        mc.machine_status,
+        mc.repair_status,
+        mt.machine_type,
+        mt.description AS machine_description
+     FROM repair_task rt
+     LEFT JOIN machine_task_list mtl 
+       ON rt.task_no = mtl.task_no 
+       AND rt.repair_request_id = mtl.repair_request_id
+     LEFT JOIN machine mc 
+       ON mtl.machine_id = mc.machine_id
+     LEFT JOIN machine_type mt 
+       ON mc.machine_type_id = mt.machine_type_id
+     ${where}
+     ORDER BY rt.task_no ASC`,
+    params,
+  );
+}
+
+  async insertMachineTaskListTx(
+    conn: any,
+    payload: {
+      machineId: number;
+      repairRequestId: number;
+      taskNo: number;
+      description?: string;
+      expectedDate?: Date | null;
+    },
+  ) {
+    return execTx(
+      conn,
+      `INSERT INTO machine_task_list
+      (machine_id, repair_request_id, task_no, description, expected_date)
+     VALUES (?, ?, ?, ?, ?)`,
+      [
+        payload.machineId,
+        payload.repairRequestId,
+        payload.taskNo,
+        payload.description ?? null,
+        payload.expectedDate ?? null,
+      ],
     );
   }
+
+  async getLastInsertIdTx(conn: any): Promise<number> {
+    const rows = await queryRowsTx<{ id: number }>(
+      conn,
+      'SELECT LAST_INSERT_ID() AS id',
+    );
+    return rows[0]?.id ?? 0;
+  }
 }
+

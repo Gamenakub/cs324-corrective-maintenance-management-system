@@ -27,7 +27,9 @@ export class RequestService {
     machineId: r.machine_id ?? null,
     serialNo: r.serial_no ?? null,
     description: r.req_description ?? r.description ?? null,
-    expectedDate: this.formatDate(new Date(r.expected_date)),
+    expectedDate: r.expected_date
+    ? new Date(r.expected_date).toISOString()
+    : null,
     machineName: r.machine_name ?? null,
     machineStatus: r.machine_status ?? null,
     repairStatus: r.repair_status ?? null,
@@ -35,25 +37,17 @@ export class RequestService {
     machineDescription: r.machine_description ?? null,
   });
 
-  private toObj = (r: any): RepairRequestResponseDto => {
-    const machines = Array.isArray(r.machine)
-      ? r.machine.map(this.toMachineReqObj)
-      : r.machine
-      ? [this.toMachineReqObj(r.machine)]
-      : [];
-
-    return {
-      repairRequestId: r.repair_request_id,
-      requestedBy: r.requested_by,
-      requestTo: r.request_to,
-      requestDate:
-        r.request_date instanceof Date
-          ? this.formatDate(r.request_date)
-          : String(r.request_date),
-      status: r.status,
-      machine: machines,
-    };
-  };
+private toObj = (r: any): RepairRequestResponseDto => ({
+  repairRequestId: r.repair_request_id,
+  requestedBy: r.requested_by,
+  requestTo: r.request_to,
+  requestDate:
+    r.request_date instanceof Date
+      ? this.formatDate(r.request_date)
+      : String(r.request_date),
+  status: r.status,
+  machine: Array.isArray(r.machine) ? r.machine : [],
+});
 
   async createRepairRequest(dto: CreateRepairRequestsDto): Promise<RepairRequestResponseDto[]> {
     const inserted: RRRow[] = [];
@@ -111,10 +105,11 @@ export class RequestService {
       .filter(r => r.machine_id)
       .map(r => this.toMachineReqObj(r));
 
-    return this.toObj({
-      ...base,
-      machine: machines,
-    });
+const result = this.toObj({
+  ...base,
+  machine: machines,
+});
+return result;
   }
 
   async acceptRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {

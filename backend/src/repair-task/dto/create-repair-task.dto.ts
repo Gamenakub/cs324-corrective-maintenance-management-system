@@ -5,6 +5,9 @@ export class CreateItemDto {
   @IsString()
   userId: string;
 
+  @IsInt()
+  machineId: number;
+
   @IsOptional()
   @IsString()
   description?: string;
@@ -12,6 +15,10 @@ export class CreateItemDto {
   @IsOptional()
   @IsDateString()
   startTime?: string;
+
+  @IsOptional()
+  @IsDateString()
+  expectedDate?: string;
 }
 
 export class CreateRepairTasksDto {

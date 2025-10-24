@@ -51,6 +51,7 @@ export class RequestRepository {
        WHERE rr.repair_request_id = ?`,
       [id],
     );
+    console.log(Object.keys(rows[0]));
     return rows;
   }
 

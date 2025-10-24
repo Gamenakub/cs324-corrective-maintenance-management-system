@@ -1,4 +1,5 @@
 import { RepairTaskStatus } from "../enums/repair-task-status.enum";
+import { RepairTaskMachineDto } from "./repair-task-machine.dto";
 
 export type RepairTaskResponseDto = {
       taskNo: number;
@@ -7,4 +8,5 @@ export type RepairTaskResponseDto = {
       taskStatus: RepairTaskStatus;
       startTime: Date | null;
       endTime: Date | null;
+      machine: RepairTaskMachineDto | null;
 }

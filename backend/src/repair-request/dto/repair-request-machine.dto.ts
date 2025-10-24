@@ -4,7 +4,7 @@ export type RepairRequestMachineDto = {
   machineId: number;
   serialNo: string;
   description: string | null;
-  expectedDate: string;
+  expectedDate: string | null;
   machineName: string,
   machineStatus: MachineStatus,
   repairStatus: MachineRepairStatus,
