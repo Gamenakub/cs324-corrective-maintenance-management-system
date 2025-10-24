@@ -16,5 +16,5 @@ export interface PurchaseRequest {
   rejectedReason: string | null;
   requestDate: Date;
   parts?: PurchaseRequestItem[];
-  sparePartRequest: SparePartRequest;
+  sparePartRequest?: SparePartRequest;
 }

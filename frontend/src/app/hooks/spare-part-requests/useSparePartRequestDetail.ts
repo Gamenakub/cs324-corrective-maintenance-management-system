@@ -35,20 +35,10 @@ export function useSparePartRequestDetail(sparePartRequestId?: string) {
           approvedBy: s.considered_by ?? s.approvedBy ?? null,
           taskNo: s.task_no ?? s.taskNo,
           repairRequestId: s.repair_request_id ?? s.repairRequestId,
-          items: (s.items ?? []).map((i: any) => ({
+          parts: (s.items ?? []).map((i: any) => ({
             partId: i.part_id ?? i.partId,
             partName: i.part_name ?? i.partName,
             quantity: i.quantity,
-          })),
-          purchaseRequests: (s.purchaseRequests ?? []).map((p: any) => ({
-            purchaseRequestId: p.purchase_request_id ?? p.purchaseRequestId,
-            status: p.status,
-            taskNo: p.task_no ?? p.taskNo,
-            repairRequestId: p.repair_request_id ?? p.repairRequestId,
-            items: (p.items ?? []).map((pi: any) => ({
-              partId: pi.part_id ?? pi.partId,
-              quantity: pi.quantity,
-            })),
           })),
         };
 

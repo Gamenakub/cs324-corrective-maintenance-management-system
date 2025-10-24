@@ -25,9 +25,10 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
           throw new Error(`โหลดรายละเอียดใบสั่งซื้ออะไหล่ล้มเหลว (${res.status})`);
 
         const p: any = await res.json();
+        const spr = p.sparePartRequest ?? {};
         const normalized: PurchaseRequest = {
           purchaseRequestId: p.purchase_request_id ?? p.purchaseRequestId,
-          requestedBy: p.requestedBy ?? p.requested_by,
+          requestedBy: p.requested_by ?? p.requestedBy,
           taskNo: p.task_no ?? p.taskNo ?? null,
           status: p.status,
           consideredBy: p.considered_by ?? p.consideredBy ?? null,
@@ -35,12 +36,27 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
           requestDate: p.request_date ?? p.requestDate,
           parts: (p.parts ?? p.items ?? []).map((it: any) => ({
             partId: it.part_id ?? it.partId,
-            partName: it.part_name ?? it.partName ?? "(unknown)",
+            partName: it.part_name ?? it.partName,
             quantity: it.quantity,
           })),
-          sparePartRequest: p.sparePartRequest
+
+          sparePartRequest: {
+            sparePartRequestId:
+              spr.spare_part_request_id ?? spr.sparePartRequestId ?? null,
+            requestDate: spr.request_date ?? spr.requestDate ?? null,
+            status: spr.status ?? null,
+            requestedBy: spr.requested_by ?? spr.requestedBy ?? null,
+            approvedBy: spr.considered_by ?? spr.approvedBy ?? null,
+            taskNo: spr.task_no ?? spr.taskNo ?? null,
+            repairRequestId: spr.repair_request_id ?? spr.repairRequestId ?? null,
+            parts: (spr.items ?? spr.parts ?? []).map((i: any) => ({
+              partId: i.part_id ?? i.partId,
+              partName: i.part_name ?? i.partName,
+              quantity: i.quantity,
+            })),
+          },
         };
-        console.log("normalized:",normalized)
+
         if (alive) setDetail(normalized);
       } catch (err) {
         console.error("โหลดรายละเอียดใบสั่งซื้ออะไหล่ล้มเหลว:", err);

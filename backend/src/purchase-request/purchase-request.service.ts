@@ -161,10 +161,39 @@ async list(): Promise<PurchaseRequest[]> {
     );
   }
 
-  async getDetail(id: number): Promise<PurchaseRequest | null> {
-    const pr = await this.repo.findById(id);
-    if (!pr) return null;
-    const items = await this.repo.findItemsByPRId(id);
-    return this.toObj({ ...pr, items: items.map(i => this.toItemObj(i)) });
+async getDetail(id: number): Promise<PurchaseRequest | null> {
+  const pr = await this.repo.findById(id);
+  if (!pr) return null;
+
+  const items = await this.repo.findItemsByPRId(id);
+  const sprRows = await this.repo.findSPRByTaskNo(pr.task_no);
+  let spr: SparePartRequest | null = null;
+
+  if (sprRows.length) {
+    const s = sprRows[0];
+    const sprItems = await this.repo.findSPRItems(s.spare_part_request_id);
+
+    spr = {
+      sparePartRequestId: s.spare_part_request_id,
+      requestDate: s.request_date,
+      status: s.status,
+      requestedBy: s.requested_by,
+      approvedBy: s.considered_by,
+      taskNo: s.task_no,
+      repairRequestId: s.repair_request_id,
+      items: sprItems.map((it: any) => ({
+        partId: it.part_id,
+        partName: it.part_name,
+        quantity: it.quantity,
+      })),
+    };
   }
+
+  return this.toObj({
+    ...pr,
+    items: items.map((i) => this.toItemObj(i)),
+    sparePartRequest: spr,
+  });
+}
+
 }
