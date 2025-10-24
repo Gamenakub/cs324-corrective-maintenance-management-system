@@ -39,11 +39,10 @@ export const repairRequestStatusMap: Record<RepairRequestStatus, { label: string
 export const repairTaskStatusMap: Record<RepairTaskStatus, { label: string; color: string }> = {
   [RepairTaskStatus.NEW]: { label: "New", color: "bg-gray-100 text-gray-700" },
   [RepairTaskStatus.IN_PROGRESS]: { label: "In Progress", color: "bg-sky-100 text-sky-700" },
-  [RepairTaskStatus.WAITING_FOR_APPROVAL]: { label: "Waiting for Approval", color: "bg-amber-100 text-amber-700" },
-  [RepairTaskStatus.WAITING_FOR_SPARE_PARTS]: { label: "Waiting for Spare Part", color: "bg-amber-100 text-amber-700" },
-  [RepairTaskStatus.WAITING_FOR_PARTS_PURCHASE]: { label: "Waiting for Purchase", color: "bg-amber-100 text-amber-700" },
-  [RepairTaskStatus.CLOSED]: { label: "Closed", color: "bg-emerald-100 text-emerald-700" },
-  [RepairTaskStatus.SPARE_READY]: { label: "Spare Part Ready", color: "bg-green-200 text-green-800" },
+  [RepairTaskStatus.WAITING_FOR_APPROVE]: { label: "Waiting for Approval", color: "bg-amber-100 text-amber-700" },
+  [RepairTaskStatus.WAITING_FOR_PART]: { label: "Waiting for Spare Part", color: "bg-amber-100 text-amber-700" },
+  [RepairTaskStatus.WAITING_FOR_PURCHASE]: { label: "Waiting for Purchase", color: "bg-amber-100 text-amber-700" },
+  [RepairTaskStatus.COMPLETE]: { label: "Closed", color: "bg-emerald-100 text-emerald-700" },
 };
 
 // 🔹 Machine Status

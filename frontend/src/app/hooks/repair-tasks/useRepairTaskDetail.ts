@@ -21,7 +21,7 @@ export function useRepairTaskDetail(taskNo?: string) {
 
         // Fetch both task and technicians
         const [taskRes, techRes] = await Promise.all([
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-task/my-task`, {
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-task/${taskNo}`, {
             credentials: "include",
           }),
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/user?role=MT`, {
