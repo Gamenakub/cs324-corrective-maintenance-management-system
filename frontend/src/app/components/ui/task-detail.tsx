@@ -22,12 +22,15 @@ export function TaskDetail({
   const [status, setStatus] = useState(task.taskStatus);
   const [openManageParts, setOpenManageParts] = useState(false);
   const [selectedParts, setSelectedParts] = useState<SparePart[]>([]);
+  const [confirmData, setConfirmData] = useState<{ partId: number; qty: number } | null>(null);
+  const [openConfirmPurchase, setOpenConfirmPurchase] = useState(false);
+
   const { performTaskAction, loading } = useRepairTaskAction();
 
   const taskNo = task.taskNo;
   const repairRequestId = task.repairRequestId;
 
-  /** ✅ When technician accepts the subtask */
+  /** ✅ Accept task */
   const handleAcceptTask = async () => {
     if (loading) return;
     try {
@@ -39,7 +42,7 @@ export function TaskDetail({
     }
   };
 
-  /** ✅ When technician requests spare parts */
+  /** ✅ Request parts */
   const handleRequestParts = async () => {
     if (selectedParts.length === 0) {
       alert("กรุณาเลือกอะไหล่ก่อน");
@@ -56,7 +59,7 @@ export function TaskDetail({
         repairRequestId,
         items,
       });
-      setStatus(RepairTaskStatus.WAITING_FOR_APPROVE)
+      setStatus(RepairTaskStatus.WAITING_FOR_APPROVE);
       alert("✅ ส่งคำขอเบิกอะไหล่เรียบร้อย");
     } catch (err) {
       console.error("❌ Request spare parts error:", err);
@@ -75,16 +78,30 @@ export function TaskDetail({
     });
   };
 
-  /** ✅ Handle quantity change */
   const handleQtyChange = (partId: number, qty: number) => {
+    const part = parts.find((p) => String(p.partId) === String(partId));
+    if (!part) return;
+
     setSelectedParts((prev) =>
-      prev.map((p) => (String(p.partId) === String(partId) ? { ...p, quantity: qty } : p))
+      prev.map((p) =>
+        String(p.partId) === String(partId) ? { ...p, quantity: qty } : p
+      )
     );
   };
 
-  /** ✅ Save selected parts (just calls parent handler) */
+  /** ✅ Save selected parts */
   const handleSaveSelectedParts = () => {
     setOpenManageParts(false);
+  };
+
+  /** ✅ Handle request click (opens confirm dialog if shortage) */
+  const handleRequestClick = () => {
+    const needPurchase = selectedParts.some((p) => p.quantity > p.available);
+    if (needPurchase) {
+      setOpenConfirmPurchase(true);
+    } else {
+      handleRequestParts();
+    }
   };
 
   return (
@@ -101,25 +118,23 @@ export function TaskDetail({
       {/* Machine info */}
       {task.machine ? (
         <div>
-        <div className="space-y-1">
-          <p className="text-m font-semibold">Machine Info</p>
-          <p className="text-m">Serial No: {task.machine.serialNo}</p>
-          <p className="text-m">Name: {task.machine.machineName}</p>
-          <p className="text-m">Description: {task.machine.description}</p>
-          <p className="text-m text-color:gray">Start Time: {task.startTime}</p>
-          <p className="text-m">End Time: {task.endTime}</p>
-        </div>
-        <div className="mt-4 space-y-1">
-          <p className="text-m font-semibold">Time Info</p>
-          <p className="text-m text-gray-600">Start Time: {task.startTime}</p>
-          <p className="text-m text-gray-600">End Time: {task.endTime??"Not Done Yet"}</p>
-        </div>
+          <div className="space-y-1">
+            <p className="text-m font-semibold">Machine Info</p>
+            <p className="text-m">Serial No: {task.machine.serialNo}</p>
+            <p className="text-m">Name: {task.machine.machineName}</p>
+            <p className="text-m">Description: {task.machine.description}</p>
+          </div>
+          <div className="mt-4 space-y-1">
+            <p className="text-m font-semibold">Time Info</p>
+            <p className="text-m text-gray-600">Start Time: {task.startTime}</p>
+            <p className="text-m text-gray-600">End Time: {task.endTime ?? "Not Done Yet"}</p>
+          </div>
         </div>
       ) : (
         <p className="text-m text-gray-500 italic">No machine information.</p>
       )}
 
-      {/* Selected parts table */}
+      {/* Selected parts */}
       {selectedParts.length > 0 && (
         <div className="mt-2">
           <p className="font-medium text-gray-600 mb-1">Selected Parts:</p>
@@ -170,7 +185,7 @@ export function TaskDetail({
             {selectedParts.length > 0 && (
               <Button
                 className="bg-green-500 hover:bg-green-600 text-white"
-                onClick={handleRequestParts}
+                onClick={handleRequestClick}
                 disabled={loading}
               >
                 {loading ? "กำลังส่งคำขอ..." : "ขอเบิกอะไหล่"}
@@ -222,7 +237,6 @@ export function TaskDetail({
                     <input
                       type="number"
                       min={1}
-                      max={part.available}
                       value={currentQty}
                       onChange={(e) =>
                         handleQtyChange(parseInt(part.partId), parseInt(e.target.value) || 1)
@@ -235,6 +249,31 @@ export function TaskDetail({
             );
           })}
         </div>
+      </Dialog>
+
+      {/* Confirmation Dialog for Purchase */}
+      <Dialog
+        title="ยืนยันการขอซื้ออะไหล่"
+        open={openConfirmPurchase}
+        onOpenChange={setOpenConfirmPurchase}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button className="bg-gray-300" onClick={() => setOpenConfirmPurchase(false)}>
+              ยกเลิก
+            </Button>
+            <Button
+              className="bg-red-500 text-white"
+              onClick={() => {
+                setOpenConfirmPurchase(false);
+                handleRequestParts();
+              }}
+            >
+              ยืนยันการขอซื้อ
+            </Button>
+          </div>
+        }
+      >
+        <p>มีอะไหล่บางชิ้นที่ขอเกิน stock — ต้องการทำการขอซื้ออะไหล่เพิ่มหรือไม่?</p>
       </Dialog>
     </div>
   );
