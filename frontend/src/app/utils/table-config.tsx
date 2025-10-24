@@ -81,9 +81,9 @@ export const tableConfigs: Record<string, Column<any>[]> = {
   ],
   task: [
     { key: "id", label: "Task ID" },
-    { key: "task", label: "Task" },
-    { key: "machine", label: "Machine" },
+    { key: "machineName", label: "Machine" },
     { key: "description", label: "Description" },
+    { key: "expectedDate", label: "DeadLine"},
     { key: "status", label: "Status", render: (row) => <StatusBadge type="task" status={row.status} /> },
   ],
   partRequest: [

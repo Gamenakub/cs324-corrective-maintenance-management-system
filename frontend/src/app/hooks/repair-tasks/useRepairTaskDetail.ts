@@ -1,29 +1,17 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { RepairRequestStatus } from "@/app/enum/repair-request-status.enum";
-import { UserStatus } from "@/app/enum/user-status.enum";
 import type { User } from "@/app/dto/user.dto";
+import { UserStatus } from "@/app/enum/user-status.enum";
 
-export interface RepairTaskDetail {
-  repairTaskId: number;
-  repairRequestId: number;
-  technicianId: number;
-  technicianName?: string;
-  description?: string;
-  startTime?: string;
-  endTime?: string;
-  status: RepairRequestStatus | string;
-}
-
-export function useRepairTaskDetail(taskId?: string) {
-  const [task, setTask] = useState<RepairTaskDetail | null>(null);
-  const [technician, setTechnician] = useState<User | null>(null);
+export function useRepairTaskDetail(taskNo?: string) {
+  const [task, setTask] = useState<any>(null); // raw backend response
+  const [technicians, setTechnicians] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!taskId) return;
+    if (!taskNo) return;
     let alive = true;
 
     async function loadData() {
@@ -31,9 +19,9 @@ export function useRepairTaskDetail(taskId?: string) {
         setLoading(true);
         setError(null);
 
-        // Fetch both the task and its assigned technician
+        // Fetch both task and technicians
         const [taskRes, techRes] = await Promise.all([
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-task/${taskId}`, {
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-task/my-task`, {
             credentials: "include",
           }),
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/user?role=MT`, {
@@ -42,7 +30,7 @@ export function useRepairTaskDetail(taskId?: string) {
         ]);
 
         if (!taskRes.ok)
-          throw new Error(`โหลดงานซ่อมไม่สำเร็จ (${taskRes.status})`);
+          throw new Error(`โหลดข้อมูลงานซ่อมไม่สำเร็จ (${taskRes.status})`);
         if (!techRes.ok)
           throw new Error(`โหลดรายชื่อช่างไม่สำเร็จ (${techRes.status})`);
 
@@ -53,46 +41,29 @@ export function useRepairTaskDetail(taskId?: string) {
 
         if (!alive) return;
 
-        const normalizedTask: RepairTaskDetail = {
-          repairTaskId:
-            taskData.repair_task_id ?? taskData.repairTaskId ?? Number(taskId),
-          repairRequestId:
-            taskData.repair_request_id ?? taskData.repairRequestId ?? null,
-          technicianId:
-            Number(taskData.technician_id ?? taskData.technicianId) || 0,
-          description: taskData.description ?? "-",
-          startTime: taskData.start_time ?? taskData.startTime ?? null,
-          endTime: taskData.end_time ?? taskData.endTime ?? null,
-          status:
-            (taskData.status ??
-              taskData.repair_status ??
-              RepairRequestStatus.NEW) as RepairRequestStatus,
-        };
+        // ✅ Set raw data directly (no normalization)
+        setTask(taskData);
 
-        // Extract technicians from backend response
+        // ✅ Extract technician list as-is
         const rawTechs = Array.isArray(techData.items)
           ? techData.items
           : Array.isArray(techData)
           ? techData
           : [];
 
-        const matchedTech = rawTechs.find(
-          (t: any) =>
-            String(t.user_id) === String(normalizedTask.technicianId)
-        );
-
-        if (matchedTech) {
-          setTechnician({
-            userId: String(matchedTech.user_id),
-            name: matchedTech.name,
-            role: matchedTech.role,
+        const filteredTechs: User[] = rawTechs
+          .filter((t: any) => String(t.role).toUpperCase() === "MT")
+          .map((t: any) => ({
+            userId: String(t.user_id ?? t.userId),
+            name: t.name ?? t.fullName ?? "-",
+            role: t.role ?? "MT",
             password: "",
-            status: matchedTech.status ?? UserStatus.ACTIVE,
-          });
-          normalizedTask.technicianName = matchedTech.name;
-        }
+            status: t.status ?? UserStatus.ACTIVE,
+          }));
 
-        setTask(normalizedTask);
+        setTechnicians(filteredTechs);
+
+        console.log("🧩 Raw task:", taskData);
       } catch (err: any) {
         if (!alive) return;
         setError(err.message || "ไม่สามารถโหลดข้อมูลงานซ่อมได้");
@@ -105,7 +76,7 @@ export function useRepairTaskDetail(taskId?: string) {
     return () => {
       alive = false;
     };
-  }, [taskId]);
+  }, [taskNo]);
 
-  return { task, technician, loading, error };
+  return { task, technicians, loading, error };
 }

@@ -34,17 +34,27 @@ export default function MaintenanceDashboard() {
 
         {/* ✅ Data Table */}
         {!loading && (
-<DataTable
-  type="repair"
-  data={tasks.map((t) => ({
-    id: t.taskNo,
-    repairRequestId: t.repairRequestId,
-    technicianId: t.technicianId,
-    startTime: t.startTime,
-    status: t.taskStatus ?? RepairTaskStatus.NEW,
-  }))}
-/>
-        )}  
+          <DataTable
+            type="task"
+            data={tasks.map((t) => ({
+              id: t.taskNo,
+              machineName: t.machine?.machineName ?? '-',
+              serialNo: t.machine?.serialNo ?? '-',
+              description: t.machine?.description ?? '-',
+              expectedDate: t.machine?.expectedDate
+                ? new Date(t.machine.expectedDate).toLocaleDateString()
+                : '-',
+              technicianId: t.technicianId,
+              startTime: t.startTime
+                ? new Date(t.startTime).toLocaleString()
+                : '-',
+              status: t.taskStatus ?? RepairTaskStatus.NEW,
+            }))}
+            actionHref={(row: { id: string | number }) =>
+              `/role-page/maintenance-technician/task-detail/${row.id}`
+            }
+          />
+        )}
       </main>
     </div>
   );

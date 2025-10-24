@@ -1,11 +1,10 @@
-"use client";
+'use client';
 
 import { useState } from "react";
 import { Button } from "./button";
 import { Dialog } from "./dialog";
 import { StatusBadge } from "./status-badge";
-
-import { repairTaskStatusMap, machineStatusMap, machineRepairStatusMap } from "../../utils/status-map";
+import { machineRepairStatusMap } from "../../utils/status-map";
 import { RepairTaskStatus } from "../../enum/repair-task-status.enum";
 
 import type { SparePart } from "../../dto/spare-part.dto";
@@ -13,10 +12,10 @@ import type { Machine } from "../../dto/machine.dto";
 import type { RepairTask } from "../../dto/repair-task.dto";
 
 type TaskDetailProps = {
-  task: RepairTask;
-  machine: Machine;
+  task: any; // raw backend response (snake_case)
+  machine?: any | null;
   parts: SparePart[];
-  role: "manager" | "technician" | "storage";
+  role: "MM" | "MT" | "ST";
   onUpdateStatus: (taskId: number, newStatus: RepairTaskStatus) => void;
   onSaveParts: (taskId: number, parts: SparePart[]) => void;
 };
@@ -33,16 +32,30 @@ export function TaskDetail({
   const [tempParts, setTempParts] = useState<SparePart[]>(parts);
   const [openConfirmPurchase, setOpenConfirmPurchase] = useState(false);
 
-  // ✅ update quantity
-  const handlePartChange = (partId: string, qty: number) => {
+  // ✅ handle snake_case fields gracefully
+  const taskNo = task.task_no ?? task.taskNo ?? 0;
+  const technicianId = task.technician_id ?? task.technicianId ?? "Unknown";
+  const taskStatus = task.task_status ?? task.taskStatus ?? RepairTaskStatus.NEW;
+  const startTime = task.start_time ?? task.startTime;
+  const endTime = task.end_time ?? task.endTime;
+
+  // ✅ handle machine object safely
+  const machineData = machine ?? task.machine ?? null;
+  const serialNo = machineData?.serial_no ?? machineData?.serialNo ?? "-";
+  const machineName = machineData?.machine_name ?? machineData?.machineName ?? "-";
+  const description = machineData?.description ?? "-";
+  const expectedDate =
+    machineData?.expected_date ?? machineData?.expectedDate ?? null;
+
+  // ✅ Update part quantity
+  const handlePartChange = (partId: number, qty: number) => {
     const updated = tempParts.map((p) =>
-      p.partId === partId ? { ...p, quantity: qty } : p
+      String(p.partId) === String(partId) ? { ...p, quantity: qty } : p
     );
     setTempParts(updated);
-    onSaveParts(task.task_no, updated.filter((p) => p.quantity > 0));
+    onSaveParts(taskNo, updated.filter((p) => p.quantity > 0));
   };
 
-  // ✅ selected parts only
   const selectedParts = tempParts.filter((p) => p.quantity > 0);
 
   return (
@@ -50,45 +63,51 @@ export function TaskDetail({
       {/* Header */}
       <div className="flex justify-between items-center border-b pb-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-700">
-            TASK-{task.task_no}
-          </h1>
-          <p className="text-lg">Technician ID: {task.technician_id}</p>
+          <h1 className="text-xl font-bold text-gray-700">TASK-{taskNo}</h1>
+          <p className="text-lg">Technician ID: {technicianId}</p>
         </div>
-        <StatusBadge type="task" status={task.task_status} />
+        <StatusBadge type="task" status={taskStatus} />
       </div>
 
       {/* Machine Info */}
-      <div className="space-y-1">
-        <p className="text-sm font-semibold">Machine Info</p>
-        <p className="text-sm">Serial No: {machine.serialNo}</p>
-        <p className="text-sm">Name: {machine.machineName}</p>
-        <p className="text-sm">Type: {machine.machineTypeId}</p>
-        <p className="text-sm">
-          Status:{" "}
-          <span className={machineRepairStatusMap[machine.repairStatus].color}>
-            {machineRepairStatusMap[machine.repairStatus].label}
-          </span>
-        </p>
-      </div>
+      {machineData ? (
+        <div className="space-y-1">
+          <p className="text-sm font-semibold">Machine Info</p>
+          <p className="text-sm">Serial No: {serialNo}</p>
+          <p className="text-sm">Name: {machineName}</p>
+          <p className="text-sm">Description: {description}</p>
+          <p className="text-sm">
+            Expected Date:{" "}
+            {expectedDate
+              ? new Date(expectedDate).toLocaleDateString()
+              : "-"}
+          </p>
+          {/* {machineData.repair_status && (
+            <p className="text-sm">
+              Status:{" "}
+              <span
+                className={
+                  machineRepairStatusMap[machineData.repair_status]?.color
+                }
+              >
+                {machineRepairStatusMap[machineData.repair_status]?.label}
+              </span>
+            </p>
+          )} */}
+        </div>
+      ) : (
+        <p className="text-sm text-gray-500 italic">No machine information.</p>
+      )}
 
       {/* Dates */}
       <div className="text-sm text-gray-500">
         <p>
-          Start:{" "}
-          {task.start_date
-            ? new Date(task.start_date).toLocaleString()
-            : "N/A"}
+          Start: {startTime ? new Date(startTime).toLocaleString() : "N/A"}
         </p>
-        <p>
-          End:{" "}
-          {task.end_date
-            ? new Date(task.end_date).toLocaleString()
-            : "---"}
-        </p>
+        <p>End: {endTime ? new Date(endTime).toLocaleString() : "---"}</p>
       </div>
 
-      {/* Spare Parts */}
+      {/* Spare Parts Table */}
       {selectedParts.length > 0 && (
         <div className="mt-2">
           <p className="font-medium text-gray-600 mb-1">Spare Parts:</p>
@@ -133,57 +152,53 @@ export function TaskDetail({
 
       {/* Actions */}
       <div className="pt-4 flex gap-2 flex-wrap">
-        {role === "technician" &&
-          task.task_status === RepairTaskStatus.NEW && (
-            <Button
-              className="bg-yellow-400 hover:bg-yellow-500 text-white"
-              onClick={() =>
-                onUpdateStatus(task.task_no, RepairTaskStatus.IN_PROGRESS)
-              }
-            >
-              รับงานย่อย
-            </Button>
-          )}
+        {role === "MT" && taskStatus === RepairTaskStatus.NEW && (
+          <Button
+            className="bg-yellow-400 hover:bg-yellow-500 text-white"
+            onClick={() => onUpdateStatus(taskNo, RepairTaskStatus.IN_PROGRESS)}
+          >
+            รับงานย่อย
+          </Button>
+        )}
 
-        {role === "technician" &&
-          task.task_status === RepairTaskStatus.IN_PROGRESS && (
-            <>
+        {role === "MT" && taskStatus === RepairTaskStatus.IN_PROGRESS && (
+          <>
+            <Button
+              className="bg-blue-500 hover:bg-blue-600 text-white"
+              onClick={() => setOpenManageParts(true)}
+            >
+              จัดการอะไหล่
+            </Button>
+
+            {selectedParts.length > 0 && (
               <Button
-                className="bg-blue-500 hover:bg-blue-600 text-white"
-                onClick={() => setOpenManageParts(true)}
-              >
-                จัดการอะไหล่
-              </Button>
-              {selectedParts.some((p) => p.quantity > 0) && (
-                <Button
-                  className="bg-green-500 hover:bg-green-600 text-white"
-                  onClick={() => {
-                    const needPurchase = selectedParts.some(
-                      (p) => p.quantity > p.available
+                className="bg-green-500 hover:bg-green-600 text-white"
+                onClick={() => {
+                  const needPurchase = selectedParts.some(
+                    (p) => p.quantity > p.available
+                  );
+                  if (needPurchase) {
+                    setOpenConfirmPurchase(true);
+                  } else {
+                    onUpdateStatus(
+                      taskNo,
+                      RepairTaskStatus.WAITING_FOR_APPROVAL
                     );
-                    if (needPurchase) {
-                      setOpenConfirmPurchase(true);
-                    } else {
-                      onUpdateStatus(
-                        task.task_no,
-                        RepairTaskStatus.WAITING_FOR_APPROVAL
-                      );
-                    }
-                  }}
-                >
-                  ขอเบิกอะไหล่
-                </Button>
-              )}
-              <Button
-                className="bg-green-700 hover:bg-green-800 text-white"
-                onClick={() =>
-                  onUpdateStatus(task.task_no, RepairTaskStatus.CLOSED)
-                }
+                  }
+                }}
               >
-                ส่งผลการซ่อมงานย่อย
+                ขอเบิกอะไหล่
               </Button>
-            </>
-          )}
+            )}
+
+            <Button
+              className="bg-green-700 hover:bg-green-800 text-white"
+              onClick={() => onUpdateStatus(taskNo, RepairTaskStatus.CLOSED)}
+            >
+              ส่งผลการซ่อมงานย่อย
+            </Button>
+          </>
+        )}
       </div>
 
       {/* Dialog Manage Parts */}
@@ -209,7 +224,7 @@ export function TaskDetail({
                 min={0}
                 value={p.quantity}
                 onChange={(e) =>
-                  handlePartChange(p.partId, parseInt(e.target.value) || 0)
+                  handlePartChange(parseInt(p.partId), parseInt(e.target.value) || 0)
                 }
                 className="w-20 border px-2 py-1 rounded"
               />
@@ -234,10 +249,7 @@ export function TaskDetail({
             <Button
               className="bg-red-500 hover:bg-red-600 text-white"
               onClick={() => {
-                onUpdateStatus(
-                  task.task_no,
-                  RepairTaskStatus.WAITING_FOR_PARTS_PURCHASE
-                );
+                onUpdateStatus(taskNo, RepairTaskStatus.WAITING_FOR_PARTS_PURCHASE);
                 setOpenConfirmPurchase(false);
               }}
             >
