@@ -6,6 +6,5 @@ export class ReceivePurchaseItemDto {
 }
 
 export class ReceivePurchaseRequestDto {
-  @IsString() purchaseRequestId: number;
   @IsArray() items: ReceivePurchaseItemDto[];
 }

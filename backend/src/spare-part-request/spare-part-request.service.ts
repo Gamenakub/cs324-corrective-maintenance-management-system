@@ -195,10 +195,10 @@ export class SparePartRequestService {
   }
 
   // หัวหน้าแผนกซ่อมบำรุงอนุมัติหรือปฏิเสธ
-  async approve(dto: DecideSparePartRequestDto, storageUserId: string) {
-    await this.repo.updateSPRReject(dto.sparePartRequestId, SparePartRequestStatus.APPROVE, storageUserId);
-    const spr = await this.repo.findSPRById(dto.sparePartRequestId);
-    const items = await this.repo.findSPRItems(dto.sparePartRequestId);
+  async approve(sparePartRequestId: number, storageUserId: string) {
+    await this.repo.updateSPRReject(sparePartRequestId, SparePartRequestStatus.APPROVE, storageUserId);
+    const spr = await this.repo.findSPRById(sparePartRequestId);
+    const items = await this.repo.findSPRItems(sparePartRequestId);
     return this.toObj({ ...spr!, items });
   }
 

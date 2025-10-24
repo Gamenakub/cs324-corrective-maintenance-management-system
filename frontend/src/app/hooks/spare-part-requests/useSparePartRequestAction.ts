@@ -3,9 +3,9 @@
 import { useState } from 'react';
 
 export type SparePartAction =
-  | 'receive-spare-part'
-  | 'approve-spare-part'
-  | 'reject-spare-part';
+  | 'approve-spare-part-request'
+  | 'reject-spare-part-request'
+  | 'receive-spare-part-request';
 
 export function useSparePartRequestAction() {
   const [loading, setLoading] = useState(false);
@@ -14,10 +14,16 @@ export function useSparePartRequestAction() {
 
   async function performSparePartAction(
     action: SparePartAction,
-    sparePartRequestId: number,
+    sparePartRequestId?: number,
     payload?: any
   ) {
-    if (!sparePartRequestId) throw new Error('sparePartRequestId is required');
+    if (
+      (action !== 'reject-spare-part-request' && !sparePartRequestId) ||
+      (action === 'reject-spare-part-request' && !payload)
+    ) {
+      throw new Error('ข้อมูลไม่ครบถ้วน');
+    }
+
     setLoading(true);
     setError(null);
     setSuccess(false);
@@ -30,27 +36,23 @@ export function useSparePartRequestAction() {
       let method: 'PATCH' = 'PATCH';
       let body: any = null;
 
-      if (action === 'receive-spare-part') {
-        url = `${baseUrl}/spare-part-request/receive`;
-        body = JSON.stringify(sparePartRequestId);
+      if (action === 'approve-spare-part-request') {
+        url = `${baseUrl}/spare-part-request/${sparePartRequestId}/approve`;
       }
 
-      else if (action === 'approve-spare-part') {
-        url = `${baseUrl}/spare-part-request/approve`;
-        body = JSON.stringify({
-          sparePartRequestId,
-        });
-      }
-
-      else if (action === 'reject-spare-part') {
-        if (!payload?.rejectReason?.trim()) {
-          throw new Error('กรุณาระบุเหตุผลในการปฏิเสธ');
+      else if (action === 'reject-spare-part-request') {
+        if (!payload?.sparePartRequestId || !payload?.rejectReason?.trim()) {
+          throw new Error('กรุณาระบุรหัสคำขอและเหตุผลในการปฏิเสธ');
         }
         url = `${baseUrl}/spare-part-request/reject`;
         body = JSON.stringify({
-          sparePartRequestId,
+          sparePartRequestId: payload.sparePartRequestId,
           rejectReason: payload.rejectReason.trim(),
         });
+      }
+
+      else if (action === 'receive-spare-part-request') {
+        url = `${baseUrl}/spare-part-request/${sparePartRequestId}/receive`;
       }
 
       const res = await fetch(url, {

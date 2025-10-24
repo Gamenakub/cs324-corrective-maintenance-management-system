@@ -1,11 +1,10 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { PurchaseRequestRepository, PRRow, PRItemRow, PartRow } from './purchase-request.repository';
 import { PurchaseRequestStatus } from './enums/purchase-request.enum';
-import { DecidePurchaseRequestDto } from './dto/decide-purchase-request.dto';
-import { MarkOrderedDto } from './dto/mark-ordered-purchase-request.dto';
 import { ReceivePurchaseRequestDto } from './dto/recieved-purchase-request.dto';
 import { DbService } from '../db/db.service';
 import { withTx } from '../db/tx';
+import { DecidePurchaseRequestDto } from './dto/decide-purchase-request.dto';
 
 type PurchaseRequestItem = {
   purchaseRequestId: number;
@@ -66,8 +65,8 @@ export class PurchaseRequestService {
     };
   }
 
-  async approve(dto: DecidePurchaseRequestDto, approverUserId: string): Promise<PurchaseRequest> {
-    const pr = await this.repo.findById(dto.purchaseRequestId);
+  async approve(purchaseRequestId: number, approverUserId: string): Promise<PurchaseRequest> {
+    const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
     if (pr.status !== PurchaseRequestStatus.WAITING_FOR_APPROVE) {
       throw new BadRequestException('PR must be WAITING_FOR_APPROVE');
@@ -78,8 +77,8 @@ export class PurchaseRequestService {
     return this.toObj(updated!);
   }
 
-  async reject(dto: DecidePurchaseRequestDto, approverUserId: string): Promise<PurchaseRequest> {
-    const pr = await this.repo.findById(dto.purchaseRequestId);
+  async reject(purchaseRequestId: number, dto: DecidePurchaseRequestDto, approverUserId: string): Promise<PurchaseRequest> {
+    const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
 
     await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.REJECT, approverUserId, dto.reason ?? null);
@@ -87,8 +86,8 @@ export class PurchaseRequestService {
     return this.toObj(updated!);
   }
 
-  async markOrdered(dto: MarkOrderedDto, _buyerUserId: string): Promise<PurchaseRequest> {
-    const pr = await this.repo.findById(dto.purchaseRequestId);
+  async markOrdered(purchaseRequestId: number, _buyerUserId: string): Promise<PurchaseRequest> {
+    const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
     if (pr.status !== PurchaseRequestStatus.APPROVE) {
       throw new BadRequestException('PR must be APPROVE before ORDERED');
@@ -99,9 +98,9 @@ export class PurchaseRequestService {
     return this.toObj(updated!);
   }
 
-  async receive(dto: ReceivePurchaseRequestDto, _receiverUserId: string): Promise<PurchaseRequest> {
+  async receive(purchaseRequestId:number, dto: ReceivePurchaseRequestDto, _receiverUserId: string): Promise<PurchaseRequest> {
     return withTx(this.db, async (conn) => {
-      const pr = await this.repo.findByIdForUpdateTx(conn, dto.purchaseRequestId);
+      const pr = await this.repo.findByIdForUpdateTx(conn, purchaseRequestId);
       if (!pr) throw new NotFoundException('PurchaseRequest not found');
       if (pr.status !== PurchaseRequestStatus.ORDERED) {
         throw new BadRequestException('PR must be ORDERED to receive');

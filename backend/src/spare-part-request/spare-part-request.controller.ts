@@ -1,6 +1,19 @@
-import { Controller, Post, Body, Get, Query, Patch, Req, Param } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Query,
+  Patch,
+  Req,
+  Param,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { SparePartRequestService } from './spare-part-request.service';
-import { CreateSparePartRequestDto, DecideSparePartRequestDto } from './dto/create-spare-part-request.dto';
+import {
+  CreateSparePartRequestDto,
+  DecideSparePartRequestDto,
+} from './dto/create-spare-part-request.dto';
 import { ReceiveSparePartRequestDto } from './dto/receive-spare-part.dto';
 import { Roles } from '../auth/decorators/role.decorator';
 import { Role } from '../auth/enums/roles.enum';
@@ -18,10 +31,13 @@ export class SparePartRequestController {
   }
 
   @Roles(Role.MaintenanceManager)
-  @Patch('approve')
-  approve(@Body() dto: DecideSparePartRequestDto, @Req() req: Request) {
+  @Patch(':sparePartRequestId/approve')
+  approve(
+    @Param('sparePartRequestId', ParseIntPipe) sparePartRequestId: number,
+    @Req() req: Request,
+  ) {
     const userId = (req.user as any).id;
-    return this.service.approve(dto, userId);
+    return this.service.approve(sparePartRequestId, userId);
   }
 
   @Roles(Role.MaintenanceManager)
@@ -31,19 +47,22 @@ export class SparePartRequestController {
     return this.service.reject(dto, userId);
   }
 
-  @Get('by-task')
-  listByTask(@Query('task_no') task_no: string) {
-    return this.service.listByTask(Number(task_no));
-  }
+  // @Get('by-task')
+  // listByTask(@Query('task_no') task_no: string) {
+  //   return this.service.listByTask(Number(task_no));
+  // }
 
   @Get(':sparePartRequestId')
-  get(@Param('sparePartRequestId') sparePartRequestId: string) {
-    return this.service.getDetail(Number(sparePartRequestId));
+  get(@Param('sparePartRequestId', ParseIntPipe) sparePartRequestId: number) {
+    return this.service.getDetail(sparePartRequestId);
   }
 
   @Roles(Role.MaintenanceTech)
-  @Patch('receive')
-  receive(@Body() sparePartRequestId: number, @Req() req: Request) {
+  @Patch(':sparePartRequestId/receive')
+  receive(
+    @Param('sparePartRequestId', ParseIntPipe) sparePartRequestId: number,
+    @Req() req: Request,
+  ) {
     const userId = (req.user as any).id;
     return this.service.receive(sparePartRequestId, userId);
   }
