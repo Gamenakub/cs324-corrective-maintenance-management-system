@@ -63,7 +63,7 @@ export function TaskDetail({
         <p className="text-sm font-semibold">Machine Info</p>
         <p className="text-sm">Serial No: {machine.serialNo}</p>
         <p className="text-sm">Name: {machine.machineName}</p>
-        <p className="text-sm">Type: {machine.machineType}</p>
+        <p className="text-sm">Type: {machine.machineTypeId}</p>
         <p className="text-sm">
           Status:{" "}
           <span className={machineRepairStatusMap[machine.repairStatus].color}>
@@ -115,8 +115,8 @@ export function TaskDetail({
               </thead>
               <tbody>
                 {selectedParts.map((p) => (
-                  <tr key={p.part_id}>
-                    <td className="px-4 py-2 border-b">{p.part_name}</td>
+                  <tr key={p.partId}>
+                    <td className="px-4 py-2 border-b">{p.partName}</td>
                     <td className="px-4 py-2 border-b">{p.quantity}</td>
                     <td className="px-4 py-2 border-b">{p.unit}</td>
                     <td className="px-4 py-2 border-b">{p.available}</td>
@@ -195,11 +195,11 @@ export function TaskDetail({
         <div className="space-y-3 max-h-64 overflow-y-auto">
           {tempParts.map((p) => (
             <div
-              key={p.part_id}
+              key={p.partId}
               className="flex items-center justify-between gap-2"
             >
               <span>
-                {p.part_name}{" "}
+                {p.partName}{" "}
                 <span className="text-gray-500 text-sm">
                   (Available: {p.available})
                 </span>
@@ -209,7 +209,7 @@ export function TaskDetail({
                 min={0}
                 value={p.quantity}
                 onChange={(e) =>
-                  handlePartChange(p.part_id, parseInt(e.target.value) || 0)
+                  handlePartChange(p.partId, parseInt(e.target.value) || 0)
                 }
                 className="w-20 border px-2 py-1 rounded"
               />
