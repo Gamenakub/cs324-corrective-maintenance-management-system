@@ -22,7 +22,7 @@ export function useUpdateSparePart() {
       setSuccess(false);
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/spare-part?part_id=${encodeURIComponent(partId)}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/spare-part/${encodeURIComponent(partId)}`,
         {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
