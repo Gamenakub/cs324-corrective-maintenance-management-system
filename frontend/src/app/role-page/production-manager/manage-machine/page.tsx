@@ -26,7 +26,6 @@ export default function CreateMachinePage() {
       return;
     }
 
-    // ✅ Find selected machine type to get its ID
     const selectedType = machineTypes.find(
       (t) => t.machineType === form.machineType
     );

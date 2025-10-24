@@ -11,25 +11,20 @@ import { useSparePartList } from '@/app/hooks/spare-parts/useSparePartList';
 export default function EditMachineTypePage() {
   const { machineType } = useParams<{ machineType: string }>();
 
-  // ✅ Fetch machine type detail
   const { machineTypeDetail, loading: loadingType, error: typeError } =
     useMachineTypeDetail(machineType);
 
-  // ✅ Fetch available parts for selection
   const { availableParts, loadingParts, error: partsError } = useSparePartList();
 
-  // ✅ Update machine type hook
   const { updateMachineType, loading: updating, error: updateError, success } =
     useUpdateMachineType();
 
-  // ✅ Form state
   const [form, setForm] = useState({
     nameType: '',
     description: '',
-    parts: [] as string[],
+    parts: [] as number[],
   });
 
-  // ✅ Populate form after fetching details
   useEffect(() => {
     if (machineTypeDetail) {
       setForm({
@@ -40,11 +35,9 @@ export default function EditMachineTypePage() {
     }
   }, [machineTypeDetail]);
 
-  // ✅ Handle field changes
   const handleChange = (field: string, value: any) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
-  // ✅ Handle submit
   const handleSubmit = async () => {
     if (!machineType) {
       alert('ไม่พบ machineType ใน URL');
@@ -55,10 +48,10 @@ export default function EditMachineTypePage() {
       const payload = {
         machineType: form.nameType.trim(),
         description: form.description.trim() || null,
-        partIds: form.parts, // ✅ partIds array stays in the body
+        partIds: form.parts,
       };
 
-      const ok = await updateMachineType(machineType, payload);
+      const ok = await updateMachineType(machineTypeDetail!.machineTypeId, payload);
       if (ok) {
         alert('อัปเดตประเภทเครื่องจักรสำเร็จ');
       }

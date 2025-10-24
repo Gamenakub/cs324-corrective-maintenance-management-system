@@ -5,7 +5,7 @@ import { useState } from 'react';
 export interface CreateMachineTypePayload {
   machineType: string;
   description?: string | null;
-  partIds: string[];
+  partIds: number[];
 }
 
 export function useCreateMachineType() {

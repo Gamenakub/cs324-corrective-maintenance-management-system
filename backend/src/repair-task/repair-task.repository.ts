@@ -48,15 +48,6 @@ export class RepairTaskRepository {
     );
   }
 
-  // ตั้งสถานะคำขอเป็น assigned
-  async setRequestAssignedTx(conn: any, id: number) {
-    return execTx(
-      conn,
-      `UPDATE Repair_Request SET status = 'assigned' WHERE repair_request_id = ?`,
-      [id],
-    );
-  }
-
   // ดึง task ทั้งหมดของคำขอ
   async findTasksByRequestTx(conn: any, id: number): Promise<TaskRow[]> {
     return queryRowsTx<TaskRow>(
@@ -87,6 +78,14 @@ export class RepairTaskRepository {
       ['IN_PROGRESS', taskNo],
     );
   }
+  // อัปเดตสถานะของงานหลัก
+  async setRequestInProgressTx(conn: any, id: number) {
+  return execTx(
+    conn,
+    `UPDATE Repair_Request SET status = 'in_progress' WHERE repair_request_id = ?`,
+    [id],
+  );
+}
 
   // อัปเดตฟิลด์สถานะ
   async updateStatus(taskNo: number, sets: string[], params: any[]) {

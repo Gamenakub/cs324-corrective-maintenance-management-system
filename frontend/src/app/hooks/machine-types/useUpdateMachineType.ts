@@ -5,7 +5,7 @@ import { useState } from 'react';
 export interface UpdateMachineTypePayload {
   machineType: string;
   description?: string | null;
-  partIds: string[];
+  partIds: number[];
 }
 
 export function useUpdateMachineType() {
@@ -13,14 +13,14 @@ export function useUpdateMachineType() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const updateMachineType = async (machineType: string, payload: UpdateMachineTypePayload) => {
+  const updateMachineType = async (machineTypeId: number, payload: UpdateMachineTypePayload) => {
     try {
       setLoading(true);
       setError(null);
       setSuccess(false);
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/machine-type/${machineType}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/machine-type/${machineTypeId}`,
         {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },

@@ -39,7 +39,7 @@ export default function CreateTechnicianPage() {
 
     const success = await registerUser(payload);
     if (success) {
-      alert('✅ สร้างบัญชีผู้ใช้ช่างซ่อมบำรุงสำเร็จ!');
+      alert('สร้างบัญชีผู้ใช้ช่างซ่อมบำรุงสำเร็จ!');
       setUserId('');
       setName('');
       setPassword('');

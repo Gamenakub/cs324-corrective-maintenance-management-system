@@ -62,7 +62,7 @@ export class RepairTaskService {
         });
       }
 
-      await this.repo.setRequestAssignedTx(conn, dto.repairRequestId);
+      await this.repo.setRequestInProgressTx(conn, dto.repairRequestId);
 
       const created = await this.repo.findTasksByRequestTx(conn, dto.repairRequestId);
       return { repairRequestId: dto.repairRequestId, tasks: created.map(this.toObj) };
