@@ -2,14 +2,21 @@
 
 import { useState } from 'react';
 
-export type SparePartAction = 'receive-spare-part';
+export type SparePartAction =
+  | 'receive-spare-part'
+  | 'approve-spare-part'
+  | 'reject-spare-part';
 
 export function useSparePartRequestAction() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  async function performSparePartAction(action: SparePartAction, sparePartRequestId: number) {
+  async function performSparePartAction(
+    action: SparePartAction,
+    sparePartRequestId: number,
+    payload?: any
+  ) {
     if (!sparePartRequestId) throw new Error('sparePartRequestId is required');
     setLoading(true);
     setError(null);
@@ -26,6 +33,24 @@ export function useSparePartRequestAction() {
       if (action === 'receive-spare-part') {
         url = `${baseUrl}/spare-part-request/receive`;
         body = JSON.stringify(sparePartRequestId);
+      }
+
+      else if (action === 'approve-spare-part') {
+        url = `${baseUrl}/spare-part-request/approve`;
+        body = JSON.stringify({
+          sparePartRequestId,
+        });
+      }
+
+      else if (action === 'reject-spare-part') {
+        if (!payload?.rejectReason?.trim()) {
+          throw new Error('กรุณาระบุเหตุผลในการปฏิเสธ');
+        }
+        url = `${baseUrl}/spare-part-request/reject`;
+        body = JSON.stringify({
+          sparePartRequestId,
+          rejectReason: payload.rejectReason.trim(),
+        });
       }
 
       const res = await fetch(url, {

@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Query, Patch, Req } from '@nestjs/common';
+import { Controller, Post, Body, Get, Query, Patch, Req, Param } from '@nestjs/common';
 import { SparePartRequestService } from './spare-part-request.service';
 import { CreateSparePartRequestDto, DecideSparePartRequestDto } from './dto/create-spare-part-request.dto';
 import { ReceiveSparePartRequestDto } from './dto/receive-spare-part.dto';
@@ -36,9 +36,9 @@ export class SparePartRequestController {
     return this.service.listByTask(Number(task_no));
   }
 
-  @Get('detail')
-  get(@Query('id') id: string) {
-    return this.service.getDetail(Number(id));
+  @Get(':sparePartRequestId')
+  get(@Param('sparePartRequestId') sparePartRequestId: string) {
+    return this.service.getDetail(Number(sparePartRequestId));
   }
 
   @Roles(Role.MaintenanceTech)

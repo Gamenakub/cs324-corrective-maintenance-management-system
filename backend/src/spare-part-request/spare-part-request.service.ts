@@ -140,8 +140,9 @@ export class SparePartRequestService {
         const prRow = await this.repo.selectPRTx(conn, prId);
         const prItems = await this.repo.selectPRItemsTx(conn, prId);
         prObj = this.toPRObj({ ...prRow!, items: prItems });
+        await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_PURCHASE).catch(() => null);
       }
-
+      
       const spr = await this.repo.selectSPRByIdTx(conn, sprId);
       const items = await this.repo.selectSPRItemsTx(conn, sprId);
       const sprObj = this.toObj({ ...spr!, items });
