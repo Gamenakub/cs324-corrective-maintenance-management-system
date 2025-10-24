@@ -8,13 +8,12 @@ export type SPRRow = {
   request_date: Date;
   status: string;
   requested_by: string;
-  approved_by: string | null;
+  considered_by: string | null;
   task_no: number;
   repair_request_id: number;
 };
 
 export type SPRItemRow = {
-  spare_part_request_list_id: number;
   spare_part_request_id: number;
   part_id: number;
   quantity: number;
@@ -64,7 +63,7 @@ export class SparePartRequestRepository {
 
   async findSPRById(id: number): Promise<SPRRow | null> {
     const rows = await this.db.queryRows<SPRRow>(
-      `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
+      `SELECT spare_part_request_id, request_date, status, requested_by, considered_by, task_no, repair_request_id
        FROM spare_part_request WHERE spare_part_request_id = ? LIMIT 1`,
       [id],
     );
@@ -73,7 +72,7 @@ export class SparePartRequestRepository {
 
   async findSPRItems(id: number): Promise<SPRItemRow[]> {
     return this.db.queryRows<SPRItemRow>(
-      `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
+      `SELECT spare_part_request_id, part_id, quantity
        FROM spare_part_request_list WHERE spare_part_request_id = ?`,
       [id],
     );
@@ -81,7 +80,7 @@ export class SparePartRequestRepository {
 
   async listSPRByTask(taskNo: number): Promise<SPRRow[]> {
     return this.db.queryRows<SPRRow>(
-      `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
+      `SELECT spare_part_request_id, request_date, status, requested_by, considered_by, task_no, repair_request_id
        FROM spare_part_request
        WHERE task_no = ?
        ORDER BY spare_part_request_id DESC`,
@@ -92,7 +91,7 @@ export class SparePartRequestRepository {
   async updateSPRReject(id: number, status: SparePartRequestStatus, by: string, reason?: string | null) {
     return this.db.exec(
       `UPDATE spare_part_request
-         SET status = ?, approved_by = ?, reject_reason = ?
+         SET status = ?, considered_by = ?, reject_reason = ?
        WHERE spare_part_request_id = ?`,
       [status, by, reason ?? null, id],
     );
@@ -143,7 +142,7 @@ export class SparePartRequestRepository {
   async selectSPRForUpdateTx(conn: any, id: number): Promise<SPRRow | null> {
     const rows = await queryRowsTx<SPRRow>(
       conn,
-      `SELECT spare_part_request_id, status, requested_by, approved_by, task_no, repair_request_id, request_date
+      `SELECT spare_part_request_id, status, requested_by, considered_by, task_no, repair_request_id, request_date
        FROM spare_part_request WHERE spare_part_request_id = ? FOR UPDATE`,
       [id],
     );
@@ -153,7 +152,7 @@ export class SparePartRequestRepository {
   async selectSPRItemsTx(conn: any, id: number): Promise<SPRItemRow[]> {
     return queryRowsTx<SPRItemRow>(
       conn,
-      `SELECT spare_part_request_list_id, spare_part_request_id, part_id, quantity
+      `SELECT spare_part_request_id, part_id, quantity
        FROM spare_part_request_list WHERE spare_part_request_id = ?`,
       [id],
     );
@@ -179,7 +178,7 @@ export class SparePartRequestRepository {
   async setSPRApprovedTx(conn: any, id: number, by: string) {
     return execTx(
       conn,
-      `UPDATE spare_part_request SET status = ?, approved_by = ? WHERE spare_part_request_id = ?`,
+      `UPDATE spare_part_request SET status = ?, considered_by = ? WHERE spare_part_request_id = ?`,
       ['APPROVE', by, id],
     );
   }
@@ -195,7 +194,7 @@ export class SparePartRequestRepository {
   async selectSPRByIdTx(conn: any, id: number): Promise<SPRRow | null> {
     const rows = await queryRowsTx<SPRRow>(
       conn,
-      `SELECT spare_part_request_id, request_date, status, requested_by, approved_by, task_no, repair_request_id
+      `SELECT spare_part_request_id, request_date, status, requested_by, considered_by, task_no, repair_request_id
        FROM spare_part_request WHERE spare_part_request_id = ?`,
       [id],
     );
@@ -208,7 +207,6 @@ export class SparePartRequestRepository {
     >(
       conn,
       `SELECT
-         l.spare_part_request_list_id,
          l.spare_part_request_id,
          l.part_id,
          l.quantity,

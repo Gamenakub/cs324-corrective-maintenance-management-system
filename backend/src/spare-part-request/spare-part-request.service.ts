@@ -119,7 +119,7 @@ export class SparePartRequestService {
         await this.repo.insertSPRItemTx(conn, { sprId, partId: Number(it.partId), quantity: it.quantity });
       }
 
-      await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_APPROVE).catch(() => null);
+      await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_APPROVE);
 
       let prObj: PurchaseRequest | undefined;
       if (shortages.length) {
@@ -140,7 +140,7 @@ export class SparePartRequestService {
         const prRow = await this.repo.selectPRTx(conn, prId);
         const prItems = await this.repo.selectPRItemsTx(conn, prId);
         prObj = this.toPRObj({ ...prRow!, items: prItems });
-        await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_PURCHASE).catch(() => null);
+        await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_PURCHASE);
       }
       
       const spr = await this.repo.selectSPRByIdTx(conn, sprId);
