@@ -14,6 +14,6 @@ export class UpdateMachineTypeDto {
 
   @IsOptional()
   @IsArray()
-  @IsString({ each: true })
+  @IsInt({ each: true })
   partIds?: number[];
 }

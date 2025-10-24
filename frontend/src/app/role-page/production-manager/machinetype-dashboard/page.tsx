@@ -22,9 +22,9 @@ export default function MachineTypeDashboard() {
         {!loading && !error && (
           <DataTable
             type="machineType"
-            data={machineTypes.map((mt) => ({ ...mt, id: mt.machineType }))}
+            data={machineTypes.map((mt) => ({ ...mt, id: mt.machineTypeId }))}
             actionHref={(row) =>
-              `/role-page/production-manager/manage-machinetype/${row.machineType}`
+              `/role-page/production-manager/manage-machinetype/${row.machineTypeId}`
             }
           />
 
