@@ -1,17 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/app/components/ui/button';
 import { useUserDetail } from '@/app/hooks/users/useUserDetail';
 import { useUpdateUser } from '@/app/hooks/users/useUpdateUser';
+import { useDeleteUser } from '@/app/hooks/users/useDeleteUser';
+import { UserStatus } from '@/app/enum/user-status.enum';
 
 type TechnicianFormProps = {
   userId: string;
 };
 
 export default function TechnicianForm({ userId }: TechnicianFormProps) {
+  const router = useRouter();
   const { user, loading: loadingDetail, error: detailError } = useUserDetail(userId);
   const { updateUser, loading: updating, error: updateError, success } = useUpdateUser();
+  const { deleteUser, loading: deleting } = useDeleteUser();
 
   const [form, setForm] = useState({ name: '', password: '' });
 
@@ -41,6 +46,14 @@ export default function TechnicianForm({ userId }: TechnicianFormProps) {
     }
   };
 
+  const handleDeactivate = async () => {
+    const ok = await deleteUser(userId);
+    if (ok) {
+      alert('ปิดการใช้งานผู้ใช้เรียบร้อยแล้ว');
+      router.push('/role-page/maintenance-manager/technician-dashboard');
+    }
+  };
+
   return (
     <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-4">
       {loadingDetail && <p className="text-sm text-gray-600">กำลังโหลดข้อมูล...</p>}
@@ -48,7 +61,6 @@ export default function TechnicianForm({ userId }: TechnicianFormProps) {
 
       {user && (
         <>
-          {/* Show readonly info */}
           <div className="mb-4 p-3 bg-gray-50 border rounded">
             <p>
               <span className="font-medium">รหัสผู้ใช้:</span> {user.userId}
@@ -60,7 +72,7 @@ export default function TechnicianForm({ userId }: TechnicianFormProps) {
               <span className="font-medium">สถานะ:</span>{' '}
               <span
                 className={`font-semibold ${
-                  user.status === 'ACTIVE' ? 'text-green-600' : 'text-red-600'
+                  user.status === UserStatus.ACTIVE ? 'text-green-600' : 'text-red-600'
                 }`}
               >
                 {user.status}
@@ -68,7 +80,6 @@ export default function TechnicianForm({ userId }: TechnicianFormProps) {
             </p>
           </div>
 
-          {/* Editable fields */}
           <div>
             <label className="block text-sm font-medium mb-1">ชื่อ-นามสกุล</label>
             <input
@@ -79,26 +90,19 @@ export default function TechnicianForm({ userId }: TechnicianFormProps) {
             />
           </div>
 
-          {/* Optional password field (if you want to allow reset) */}
-          {/* <div>
-            <label className="block text-sm font-medium mb-1">รหัสผ่านใหม่ (ถ้ามี)</label>
-            <input
-              type="password"
-              value={form.password}
-              onChange={(e) => handleChange('password', e.target.value)}
-              className="w-full border border-gray-300 rounded px-3 py-2"
-              placeholder="เว้นว่างถ้าไม่เปลี่ยนรหัสผ่าน"
-            />
-          </div> */}
+          <div className="flex justify-between items-center pt-4">
+            <Button
+              onClick={handleDeactivate}
+              disabled={deleting || user.status === UserStatus.INACTIVE}
+              className="px-6 py-2 bg-red-200 hover:bg-red-300 text-black font-medium rounded-lg transition"
+            >
+              {user.status === UserStatus.INACTIVE
+                ? 'ผู้ใช้ถูกปิดแล้ว'
+                : deleting
+                ? 'กำลังปิดการใช้งาน...'
+                : 'ปิดการใช้งานผู้ใช้'}
+            </Button>
 
-          {updateError && (
-            <p className="text-sm text-red-600">{updateError}</p>
-          )}
-          {success && (
-            <p className="text-sm text-green-600">บันทึกสำเร็จแล้ว</p>
-          )}
-
-          <div className="flex justify-end">
             <Button
               onClick={handleSubmit}
               disabled={updating}

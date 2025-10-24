@@ -25,8 +25,8 @@ const mapByType = {
   request: sparePartRequestStatusMap,
   repair: repairRequestStatusMap,
   task: repairTaskStatusMap,
-  machine: machineStatusMap,          // ✅ FIXED
-  machine_rep: machineRepairStatusMap, // ✅ FIXED
+  machine: machineStatusMap,
+  machine_rep: machineRepairStatusMap,
   technician: userStatusMap,
 };
 

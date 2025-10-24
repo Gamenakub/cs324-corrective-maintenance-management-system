@@ -12,7 +12,6 @@ export default function EditTechnicianPage() {
       <PageHeader />
 
       <div className="max-w-3xl mx-auto py-6 px-4">
-        {/* ✅ TechnicianForm already handles its own fetch/update logic */}
         <TechnicianForm userId={userId} />
       </div>
     </div>
