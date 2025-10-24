@@ -54,4 +54,9 @@ export class RepairTaskController {
     const technicianUserId = req.user['id'];
     return this.service.myTasks(technicianUserId);
   }
+
+  @Get(':taskNo')
+  getDetail(taskNo: number): Promise<RepairTaskResponseDto> {
+    return this.service.getDetail(taskNo);
+  }
 }

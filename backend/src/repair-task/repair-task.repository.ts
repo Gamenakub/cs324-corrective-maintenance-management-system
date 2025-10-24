@@ -155,6 +155,36 @@ async myTasks(technicianUserId: string, status?: string): Promise<any[]> {
   );
 }
 
+async findTaskByTaskNo(taskNo: number): Promise<any[]> {
+  const where = `WHERE rt.task_no = ?`;
+  const params = [taskNo];
+  const rows = this.db.queryRows<any>(
+    `SELECT 
+        rt.task_no,
+        rt.repair_request_id,
+        rt.technician_id,
+        rt.task_status,
+        rt.start_date,
+        rt.end_date,
+        mtl.machine_id,
+        mtl.description AS req_description,
+        mtl.expected_date,
+        mc.serial_no,
+        mc.machine_name
+     FROM repair_task rt
+     LEFT JOIN machine_task_list mtl 
+       ON rt.task_no = mtl.task_no 
+       AND rt.repair_request_id = mtl.repair_request_id
+     LEFT JOIN machine mc 
+       ON mtl.machine_id = mc.machine_id
+     ${where}
+     ORDER BY rt.task_no ASC`,
+    params,
+  );
+  return rows[0];
+}
+
+
   async insertMachineTaskListTx(
     conn: any,
     payload: {

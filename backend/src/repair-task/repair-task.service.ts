@@ -138,4 +138,9 @@ private toObj = (t: any): RepairTaskResponseDto => {
     const rows = await this.repo.myTasks(technicianUserId, status);
     return rows.map((r) => this.toObj(r));
   }
+
+  async getDetail(taskNo: number) {
+    const task = await this.repo.findTaskByTaskNo(taskNo)
+    return this.toObj(task);
+  }
 }
