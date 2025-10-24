@@ -47,7 +47,7 @@ export class SparePartRequestService {
     approvedBy: spr.approved_by ?? null,
     taskNo: spr.task_no,
     repairRequestId: spr.repair_request_id,
-    items: spr.items ? spr.items.map(this.toItemObj) : undefined,
+    parts: spr.items ? spr.items.map(this.toItemObj) : undefined,
   });
 
   // ช่างสร้างใบขออะไหล่

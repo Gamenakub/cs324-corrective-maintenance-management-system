@@ -33,18 +33,9 @@ export function useSparePartRequestList() {
             partName: i.part_name ?? i.partName,
             quantity: i.quantity,
           })),
-          purchaseRequests: (s.purchaseRequests ?? []).map((p: any) => ({
-            purchaseRequestId: p.purchase_request_id ?? p.purchaseRequestId,
-            status: p.status,
-            taskNo: p.task_no ?? p.taskNo,
-            repairRequestId: p.repair_request_id ?? p.repairRequestId,
-            parts: (p.parts ?? []).map((pi: any) => ({
-              purchaseRequestId: pi.purchase_request_id ?? pi.purchaseRequestId,
-              partId: pi.part_id ?? pi.partId,
-              quantity: pi.quantity,
-            })),
-          })),
         }));
+
+        console.log(normalized)
 
         if (alive) setRequests(normalized);
       } catch (err) {

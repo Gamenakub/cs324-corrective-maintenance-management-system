@@ -78,7 +78,7 @@ async list(): Promise<PurchaseRequest[]> {
           approvedBy: s.considered_by,
           taskNo: s.task_no,
           repairRequestId: s.repair_request_id,
-          items: sprItems.map((it: any) => ({
+          parts: sprItems.map((it: any) => ({
             partId: it.part_id,
             partName: it.part_name,
             quantity: it.quantity,
@@ -181,7 +181,7 @@ async getDetail(id: number): Promise<PurchaseRequest | null> {
       approvedBy: s.considered_by,
       taskNo: s.task_no,
       repairRequestId: s.repair_request_id,
-      items: sprItems.map((it: any) => ({
+      parts: sprItems.map((it: any) => ({
         partId: it.part_id,
         partName: it.part_name,
         quantity: it.quantity,

@@ -15,5 +15,5 @@ export type SparePartRequest = {
   approvedBy: string | null;
   taskNo: number;
   repairRequestId: number;
-  items?: SparePartRequestItem[];
+  parts?: SparePartRequestItem[];
 };

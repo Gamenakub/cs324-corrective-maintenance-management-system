@@ -35,7 +35,7 @@ export function useSparePartRequestDetail(sparePartRequestId?: string) {
           approvedBy: s.considered_by ?? s.approvedBy ?? null,
           taskNo: s.task_no ?? s.taskNo,
           repairRequestId: s.repair_request_id ?? s.repairRequestId,
-          parts: (s.items ?? []).map((i: any) => ({
+          parts: (s.parts ?? []).map((i: any) => ({
             partId: i.part_id ?? i.partId,
             partName: i.part_name ?? i.partName,
             quantity: i.quantity,
