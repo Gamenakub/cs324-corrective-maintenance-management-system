@@ -59,7 +59,6 @@ export function TaskDetail({
         repairRequestId,
         items,
       });
-      setStatus(RepairTaskStatus.WAITING_FOR_APPROVE);
       alert("✅ ส่งคำขอเบิกอะไหล่เรียบร้อย");
     } catch (err) {
       console.error("❌ Request spare parts error:", err);
@@ -82,7 +81,7 @@ export function TaskDetail({
     const part = parts.find((p) => String(p.partId) === String(partId));
     if (!part) return;
 
-    setSelectedParts((prev) =>
+    setSelectedParts((prev) =>  
       prev.map((p) =>
         String(p.partId) === String(partId) ? { ...p, quantity: qty } : p
       )
@@ -101,6 +100,7 @@ export function TaskDetail({
       setOpenConfirmPurchase(true);
     } else {
       handleRequestParts();
+      setStatus(RepairTaskStatus.WAITING_FOR_PURCHASE);
     }
   };
 
@@ -266,6 +266,7 @@ export function TaskDetail({
               onClick={() => {
                 setOpenConfirmPurchase(false);
                 handleRequestParts();
+                setStatus(RepairTaskStatus.WAITING_FOR_PURCHASE);
               }}
             >
               ยืนยันการขอซื้อ
