@@ -60,7 +60,6 @@ export default function EditMachineTypePage() {
       alert(err.message || 'อัปเดตไม่สำเร็จ');
     }
   };
-
   return (
     <div className="min-h-screen bg-gray-100">
       <PageHeader />
@@ -89,6 +88,7 @@ export default function EditMachineTypePage() {
             )}
 
             <MachineTypeForm
+              machineType={machineTypeDetail}
               form={form}
               onChange={handleChange}
               onSubmit={handleSubmit}

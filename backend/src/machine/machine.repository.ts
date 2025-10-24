@@ -56,7 +56,7 @@ export class MachineRepository {
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
     ${whereSql}
-    ORDER BY m.serial_no ASC
+    ORDER BY m.machine_id ASC
     LIMIT ? OFFSET ?
     `,
     [...params, pageSize, offset],

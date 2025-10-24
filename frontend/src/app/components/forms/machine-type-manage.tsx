@@ -41,7 +41,7 @@ export default function MachineTypeForm({
     onChange('parts', tempParts);
     setOpen(false);
   };
-
+  console.log(machineType,availableParts);
   return (
     <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-4">
       {/* Info section (edit only) */}
