@@ -33,17 +33,17 @@ export default function PartRequestDashboard() {
         {!loading && (
           <DataTable  
             type="partPurchase"
-            data={purchases.map((r) => ({
-              id: r.purchaseRequestId,
-              requestedBy: r.requestedBy ?? "---",
+            data={purchases.map((p) => ({
+              id: p.purchaseRequestId,
+              requestedBy: p.requestedBy,
               parts:
-                r.parts?.map((part: any) => ({
+                p.parts?.map((part: any) => ({
                   partName: part.partName,  
                   quantity: part.quantity,
                 })) ?? [],
               status:
                 (SparePartPurchaseStatus[
-                  r.status.toUpperCase() as keyof typeof SparePartPurchaseStatus
+                  p.status.toUpperCase() as keyof typeof SparePartPurchaseStatus
                 ] ?? SparePartPurchaseStatus.NEW),
             }))}
             actionHref={(row: { id: string | number }) =>

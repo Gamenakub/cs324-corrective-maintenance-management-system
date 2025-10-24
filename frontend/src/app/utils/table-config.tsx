@@ -98,7 +98,7 @@ export const tableConfigs: Record<string, Column<any>[]> = {
     },
   ],
 
-  purchase: [
+  partPurchase: [
     { key: "id", label: "Request ID" },
     { key: "requestedBy", label: "Requested By" },
     {
