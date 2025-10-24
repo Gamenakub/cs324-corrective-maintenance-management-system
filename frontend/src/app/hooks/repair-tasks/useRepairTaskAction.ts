@@ -28,8 +28,7 @@ export function useRepairTaskAction() {
       let body: any = null;
 
       if (action === 'accept') {
-        url = `${baseUrl}/repair-task/accept`;
-        body = JSON.stringify({taskNo});
+        url = `${baseUrl}/repair-task/${taskNo}/accept`;
       } 
       else if (action === 'request-spare-part') {
         if (!payload?.repairRequestId)

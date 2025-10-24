@@ -15,27 +15,6 @@ export default function Page() {
   if (error) return <div className="p-6 text-red-600">{error}</div>;
   if (!task) return <div className="p-6">ไม่พบข้อมูลงานซ่อม</div>;
 
-  // ✅ Handler: Update Task Status
-  const handleUpdateStatus = async (taskNo: number, newStatus: RepairTaskStatus) => {
-    console.log("🔧 Updating task", taskNo, "to status:", newStatus);
-
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-task/${taskNo}/status`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (!res.ok) throw new Error(`อัปเดตสถานะล้มเหลว (${res.status})`);
-      alert("อัปเดตสถานะงานซ่อมสำเร็จ");
-    } catch (err: any) {
-      console.error(err);
-      alert(err.message || "ไม่สามารถอัปเดตสถานะได้");
-    }
-  };
-
-  // ✅ Handler: Save Parts
   const handleSaveParts = async (taskNo: number, partsData: SparePart[]) => {
     console.log("💾 Saving parts for task:", taskNo, partsData);
 
@@ -64,7 +43,6 @@ export default function Page() {
           machine={task.machine ?? null}
           parts={(task as any).parts ?? []}
           role="MT"
-          onUpdateStatus={handleUpdateStatus}
           onSaveParts={handleSaveParts}
         />
       </div>
