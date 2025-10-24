@@ -73,7 +73,7 @@ export class RepairTaskRepository {
        FROM repair_task 
        WHERE task_no = ?
        LIMIT 1`,
-      [taskNo],
+      [1],
     );
     return rows[0] ?? null;
   }
@@ -107,9 +107,19 @@ export class RepairTaskRepository {
   // ดึง task เดี่ยวแบบเต็ม
   async findTask(taskNo: number): Promise<TaskRow | null> {
     const rows = await this.db.queryRows<TaskRow>(
-      `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM repair_task WHERE task_no = ?`,
-      [taskNo],
+      `
+      SELECT
+        task_no,
+        repair_request_id,
+        technician_id,
+        task_status,
+        start_date,
+        end_date
+      FROM repair_task
+      WHERE task_no = ?
+      LIMIT 1
+      `,
+      [1],
     );
     return rows[0] ?? null;
   }

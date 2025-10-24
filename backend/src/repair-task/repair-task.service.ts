@@ -85,7 +85,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
 
   // ช่างกดรับงาน
   async acceptTask(taskNo: number, technicianUserId: string) {
-    const lite = await this.repo.findTaskLite(taskNo);
+    const lite = await this.repo.findTask(taskNo);
     if (!lite) throw new NotFoundException('Task not found');
     if (lite.technician_id !== technicianUserId) {
       throw new ForbiddenException('You are not assigned to this task');
