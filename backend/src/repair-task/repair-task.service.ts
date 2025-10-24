@@ -6,17 +6,9 @@ import { AcceptTaskDto } from './dto/accept-task.dto';
 import { UpdateRepairTaskDto } from './dto/update-repair-task.dto';
 import { RepairTaskStatus } from './enums/repair-task-status.enum';
 import { RepairTaskRepository, TaskRow } from './repair-task.repository';
+import { RepairTaskResponseDto } from './dto/repair-task-response.dto';
 
 const TECHNICIAN_ROLE = 'MT';
-
-type RepairTask = {
-  taskNo: number;
-  repairRequestId: number;
-  technicianId: string;
-  taskStatus: RepairTaskStatus;
-  startTime: Date | null;
-  endTime: Date | null;
-};
 
 @Injectable()
 export class RepairTaskService {
@@ -26,7 +18,7 @@ export class RepairTaskService {
   ) {}
 
   // แปลง row เป็น object
-  private toObj = (t: TaskRow): RepairTask => ({
+  private toObj = (t: TaskRow): RepairTaskResponseDto => ({
     taskNo: t.task_no,
     repairRequestId: t.repair_request_id,
     technicianId: t.technician_id,

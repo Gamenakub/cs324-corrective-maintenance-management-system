@@ -15,6 +15,7 @@ import { Roles } from '../auth/decorators/role.decorator';
 import { Role } from '../auth/enums/roles.enum';
 import { RepairTaskStatus } from './enums/repair-task-status.enum';
 import { SubmitTaskDto } from './dto/submit-task.dto';
+import { RepairTaskResponseDto } from './dto/repair-task-response.dto';
 
 @Controller('repair-task')
 export class RepairTaskController {
@@ -49,8 +50,8 @@ export class RepairTaskController {
 
   @Roles(Role.MaintenanceTech)
   @Get('my-task')
-  myTasks(@Query('status') status: RepairTaskStatus | undefined, @Request() req) {
+  myTasks(@Request() req): Promise<RepairTaskResponseDto[]> {
     const technicianUserId = req.user['id'];
-    return this.service.myTasks(technicianUserId, status);
+    return this.service.myTasks(technicianUserId);
   }
 }
