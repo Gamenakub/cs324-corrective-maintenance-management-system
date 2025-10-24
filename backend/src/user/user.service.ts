@@ -1,4 +1,4 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException, BadRequestException } from '@nestjs/common';
 import { UserRepository, UserRow } from './user.repository';
 import { UserResponseDto } from './dto/user-response.dto';
 import { UserRole } from './enum/user-role.enum';
@@ -19,8 +19,8 @@ export class UserService {
     };
   }
 
-  async findAll() {
-    return this.repo.findAll();
+  async findAllActive() {
+    return this.repo.findAllActive();
   }
 
   async findByUserId(userId: string) {
@@ -32,7 +32,7 @@ export class UserService {
   async createUser(data: { userId: string; name: string; password: string }) {
     try {
       await this.repo.createUser(data.userId, data.name, data.password);
-      return await this.repo.findOne(data.userId);
+      return await this.repo.findById(data.userId);
     } catch (e: any) {
       if (e?.errno === 1062 || e?.code === 'ER_DUP_ENTRY') {
         throw new ConflictException('user_id already exists');
@@ -42,16 +42,22 @@ export class UserService {
   }
 
   async updateUser(userId: string, data: Partial<UserRow>) {
-    const user = await this.repo.findOne(userId);
+    const user = await this.repo.findById(userId);
     if (!user) throw new NotFoundException('User not found');
     await this.repo.updateUser(userId, data);
-    return this.repo.findOne(userId);
+    return this.repo.findById(userId);
   }
 
-  async deleteUser(userId: string) {
-    const user = await this.repo.findOne(userId);
-    if (!user) throw new NotFoundException('User not found');
-    await this.repo.softDeleteUser(userId);
-    return { message: 'User deactivated successfully' };
+async deleteUser(userId: string) {
+  const user = await this.repo.findById(userId);
+  if (!user) {
+    throw new NotFoundException('User not found');
   }
+  if (user.status !== UserStatus.ACTIVE) {
+    throw new BadRequestException('ไม่สามารถปิดการใช้งานผู้ใช้ที่ไม่อยู่ในสถานะ active ได้');
+  }
+  await this.repo.softDeleteUser(userId);
+
+  return { message: 'ปิดการใช้งานผู้ใช้เรียบร้อยแล้ว' };
+}
 }

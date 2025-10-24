@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DbService } from '../db/db.service';
 import * as bcrypt from 'bcrypt';
+import { UserStatus } from './enum/user-status.enum';
 
 export type UserRow = {
   user_id: string;
@@ -15,11 +16,13 @@ export type UserRow = {
 export class UserRepository {
   constructor(private readonly db: DbService) {}
 
-  async findAll(): Promise<UserRow[]> {
+  async findAllActive(): Promise<UserRow[]> {
     return this.db.queryRows<UserRow>(
       `SELECT user_id, name, role, status, sign_path
        FROM user
-       ORDER BY user_id ASC`,
+       WHERE status != ?
+       ORDER BY user_id ASC
+       `,[UserStatus.INACTIVE]
     );
   }
 
@@ -43,7 +46,7 @@ export class UserRepository {
     );
   }
 
-  async findOne(userId: string): Promise<UserRow | null> {
+  async findById(userId: string): Promise<UserRow | null> {
     const rows = await this.db.queryRows<UserRow>(
       `SELECT user_id, name, role, status, sign_path
        FROM user
