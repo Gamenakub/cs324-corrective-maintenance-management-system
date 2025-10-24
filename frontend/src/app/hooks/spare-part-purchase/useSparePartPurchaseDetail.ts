@@ -40,7 +40,7 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
           })),
           sparePartRequest: p.sparePartRequest
         };
-
+        console.log("normalized:",normalized)
         if (alive) setDetail(normalized);
       } catch (err) {
         console.error("โหลดรายละเอียดใบสั่งซื้ออะไหล่ล้มเหลว:", err);
