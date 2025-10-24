@@ -16,6 +16,7 @@ export type SPRRow = {
 export type SPRItemRow = {
   spare_part_request_id: number;
   part_id: number;
+  part_name: string;
   quantity: number;
 };
 
@@ -79,13 +80,21 @@ async findAll(): Promise<SPRRow[]> {
     return rows[0] ?? null;
   }
 
-  async findSPRItems(id: number): Promise<SPRItemRow[]> {
-    return this.db.queryRows<SPRItemRow>(
-      `SELECT spare_part_request_id, part_id, quantity
-       FROM spare_part_request_list WHERE spare_part_request_id = ?`,
-      [id],
-    );
-  }
+async findSPRItems(id: number): Promise<SPRItemRow[]> {
+  return this.db.queryRows<SPRItemRow>(
+    `SELECT 
+        l.spare_part_request_id,
+        l.part_id,
+        (SELECT p.part_name 
+         FROM spare_part p 
+         WHERE p.part_id = l.part_id 
+         LIMIT 1) AS part_name,
+        l.quantity
+     FROM spare_part_request_list l
+     WHERE l.spare_part_request_id = ?`,
+    [id],
+  );
+}
 
   async listSPRByTask(taskNo: number): Promise<SPRRow[]> {
     return this.db.queryRows<SPRRow>(

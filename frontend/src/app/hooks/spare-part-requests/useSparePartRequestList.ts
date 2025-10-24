@@ -1,20 +1,5 @@
-import { useState, useEffect } from "react";
-
-export interface SparePartItem {
-  partId: number;
-  quantity: number;
-}
-
-export interface SparePartRequest {
-  sparePartRequestId: number;
-  requestDate: string;
-  status: string;
-  requestedBy: string;
-  approvedBy: string | null;
-  taskNo: number;
-  repairRequestId: number;
-  items: SparePartItem[];
-}
+import { useEffect, useState } from "react";
+import type { SparePartRequest } from "@/app/dto/spare-part-request.dto";
 
 export function useSparePartRequestList() {
   const [requests, setRequests] = useState<SparePartRequest[]>([]);
@@ -23,7 +8,7 @@ export function useSparePartRequestList() {
   useEffect(() => {
     let alive = true;
 
-    async function fetchList() {
+    async function fetchRequests() {
       try {
         setLoading(true);
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/spare-part-request`, {
@@ -31,8 +16,7 @@ export function useSparePartRequestList() {
           credentials: "include",
           headers: { "Content-Type": "application/json" },
         });
-
-        if (!res.ok) throw new Error(`โหลดข้อมูลใบขออะไหล่ล้มเหลว (${res.status})`);
+        if (!res.ok) throw new Error(`โหลดใบขออะไหล่ล้มเหลว (${res.status})`);
 
         const data: any[] = await res.json();
 
@@ -46,19 +30,31 @@ export function useSparePartRequestList() {
           repairRequestId: s.repair_request_id ?? s.repairRequestId,
           items: (s.items ?? []).map((i: any) => ({
             partId: i.part_id ?? i.partId,
+            partName: i.part_name ?? i.partName,
             quantity: i.quantity,
+          })),
+          purchaseRequests: (s.purchaseRequests ?? []).map((p: any) => ({
+            purchaseRequestId: p.purchase_request_id ?? p.purchaseRequestId,
+            status: p.status,
+            taskNo: p.task_no ?? p.taskNo,
+            repairRequestId: p.repair_request_id ?? p.repairRequestId,
+            items: (p.items ?? []).map((pi: any) => ({
+              purchaseRequestId: pi.purchase_request_id ?? pi.purchaseRequestId,
+              partId: pi.part_id ?? pi.partId,
+              quantity: pi.quantity,
+            })),
           })),
         }));
 
         if (alive) setRequests(normalized);
       } catch (err) {
-        console.error("โหลดใบขออะไหล่ล้มเหลว:", err);
+        console.error("โหลดรายการใบขออะไหล่ล้มเหลว:", err);
       } finally {
         if (alive) setLoading(false);
       }
     }
 
-    fetchList();
+    fetchRequests();
     return () => {
       alive = false;
     };

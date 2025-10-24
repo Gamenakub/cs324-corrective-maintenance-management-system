@@ -52,7 +52,6 @@ export class PurchaseRequestController {
     return this.service.listByTask(taskNo);
   }
 
-  @Roles(Role.MaintenanceManager)
   @Get(':id')
   getDetail(@Param('id', ParseIntPipe) id: number) {
     return this.service.getDetail(id);

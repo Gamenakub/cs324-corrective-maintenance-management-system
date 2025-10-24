@@ -3,17 +3,18 @@ import { PurchaseRequest } from "./spare-part-purchase.dto";
 
 export interface SparePartRequest {
   sparePartRequestId: number;
-  requestDate: string;
-  status: string;
+  requestDate: Date;
+  status: SparePartRequestStatus | string;
   requestedBy: string;
   approvedBy: string | null;
   taskNo: number;
   repairRequestId: number;
-  items: SparePartItem[];
-  purchaseRequests: PurchaseRequest[];
+  items?: SparePartItem[];
+  purchaseRequests?: PurchaseRequest[];
 }
 
 export interface SparePartItem {
-  partId: number;
+  partId: number,
+  partName: string,
   quantity: number;
 }

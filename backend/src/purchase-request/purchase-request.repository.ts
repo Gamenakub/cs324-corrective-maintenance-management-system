@@ -17,6 +17,7 @@ export type PRRow = {
 export type PRItemRow = {
   purchase_request_id: number;
   part_id: number;
+  part_name: string;
   quantity: number;
 };
 
@@ -25,7 +26,7 @@ export type PartRow = {
   part_name: string;
   unit: string;
   quantity: number;
-  available: 0 | 1;
+  available: number;
 };
 
 @Injectable()
@@ -99,15 +100,20 @@ export class PurchaseRequestRepository {
     );
   }
 
-  async findItemsByPRId(id: number): Promise<PRItemRow[]> {
-    return this.db.queryRows<PRItemRow>(
-      `SELECT purchase_request_id, part_id, quantity
-       FROM spare_part_purchase_list
-       WHERE purchase_request_id = ?`,
-      [id],
-    );
-  }
-
+async findItemsByPRId(id: number): Promise<PRItemRow[]> {
+  return this.db.queryRows<PRItemRow>(
+    `SELECT 
+        l.part_id,
+        (SELECT p.part_name 
+         FROM spare_part p 
+         WHERE p.part_id = l.part_id 
+         LIMIT 1) AS part_name,
+        l.quantity
+     FROM spare_part_purchase_list l
+     WHERE l.purchase_request_id = ?`,
+    [id],
+  );
+}
   async findItemsByPRIdTx(conn: any, id: number): Promise<PRItemRow[]> {
     return queryRowsTx<PRItemRow>(
       conn,
@@ -126,17 +132,6 @@ export class PurchaseRequestRepository {
        FROM spare_part_purchase_list
        WHERE purchase_request_id IN (${placeholders})`,
       ids,
-    );
-  }
-
-  async findPartsByIds(partIds: number[]): Promise<PartRow[]> {
-    if (!partIds.length) return [];
-    const placeholders = partIds.map(() => '?').join(',');
-    return this.db.queryRows<PartRow>(
-      `SELECT part_id, part_name, unit, quantity, available
-       FROM spare_part
-       WHERE part_id IN (${placeholders})`,
-      partIds,
     );
   }
 

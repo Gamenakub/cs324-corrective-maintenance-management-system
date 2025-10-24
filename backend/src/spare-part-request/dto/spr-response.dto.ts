@@ -2,10 +2,9 @@ import { SparePartRequestStatus } from "../enums/spare-part-request-status.enum"
 import { PurchaseRequest } from "./pr-response.dto";
 
 export type SparePartRequestItem = {
-  sparePartRequestListId: number;
-  partId: number;
+  partId: number,
+  partName: string,
   quantity: number;
-  part?: { partId: number; partName: string; unit: string; available: 0 | 1; quantity: number };
 };
 
 export type SparePartRequest = {

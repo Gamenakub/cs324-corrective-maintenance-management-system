@@ -20,18 +20,9 @@ export class SparePartRequestService {
   ) {}
 
   private toItemObj = (it: any): SparePartRequestItem => ({
-    sparePartRequestListId: it.spare_part_request_list_id,
     partId: it.part_id ?? it.partId,
-    quantity: it.quantity,
-    part: it.part
-      ? {
-          partId: it.part.part_id,
-          partName: it.part.part_name,
-          unit: it.part.unit,
-          available: it.part.available,
-          quantity: it.part.quantity,
-        }
-      : undefined,
+    partName: it.part_name ?? it.partName,
+    quantity: it.quantity
   });
 
   private toPRItemObj = (it: any): PurchaseRequestItem => ({
