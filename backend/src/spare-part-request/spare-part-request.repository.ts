@@ -188,7 +188,7 @@ export class SparePartRequestRepository {
     return execTx(
       conn,
       `UPDATE spare_part_request SET status = ? WHERE spare_part_request_id = ?`,
-      ['DONE', id],
+      [SparePartRequestStatus.COMPLETE, id],
     );
   }
 

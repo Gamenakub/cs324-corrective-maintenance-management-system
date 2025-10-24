@@ -43,8 +43,8 @@ export class SparePartRequestController {
 
   @Roles(Role.MaintenanceTech)
   @Patch('receive')
-  receive(@Body() dto: ReceiveSparePartRequestDto, @Req() req: Request) {
+  receive(@Body() sparePartRequestId: number, @Req() req: Request) {
     const userId = (req.user as any).id;
-    return this.service.receive(dto, userId);
+    return this.service.receive(sparePartRequestId, userId);
   }
 }

@@ -243,9 +243,9 @@ export class SparePartRequestService {
   }
 
   //ช่างรับของ ปิดใบขอ และปล่อยสถานะ task
-  async receive(dto: ReceiveSparePartRequestDto, technicianUserId: string) {
+  async receive(sparePartRequestId: number, technicianUserId: string) {
     return withTx(this.db, async (conn) => {
-      const spr = await this.repo.selectSPRForUpdateTx(conn, dto.sparePartRequestId);
+      const spr = await this.repo.selectSPRForUpdateTx(conn, sparePartRequestId);
       if (!spr) throw new NotFoundException('SparePartRequest not found');
       if (spr.requested_by !== technicianUserId) throw new ForbiddenException('Only the requester technician can receive parts');
       if (spr.status !== SparePartRequestStatus.APPROVE) {

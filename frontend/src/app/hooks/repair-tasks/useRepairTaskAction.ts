@@ -1,0 +1,81 @@
+'use client';
+
+import { useState } from 'react';
+
+export type RepairTaskAction = 'accept' | 'request' | 'receive';
+
+export function useRepairTaskAction() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  async function performTaskAction(
+    action: RepairTaskAction,
+    taskNo: number,
+    payload?: any
+  ) {
+    if (!taskNo) throw new Error('taskNo or sparePartRequestId is required');
+    setLoading(true);
+    setError(null);
+    setSuccess(false);
+
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      if (!baseUrl) throw new Error('API URL is not defined in environment');
+
+      let url = '';
+      let method: 'POST' | 'PATCH' = 'PATCH';
+      let body: any = taskNo;
+
+      if (action === 'accept') {
+        url = `${baseUrl}/repair-task/accept`;
+        method = 'PATCH';
+        body = JSON.stringify(taskNo);
+      }
+
+      else if (action === 'request') {
+        if (!payload || !payload.items?.length) {
+          throw new Error('ต้องระบุรายการอะไหล่ที่ต้องการขอ');
+        }
+        url = `${baseUrl}/spare-part-request`;
+        method = 'POST';
+        body = JSON.stringify({
+          task_no: taskNo,
+          items: payload.items,
+        });
+      }
+
+      else if (action === 'receive') {
+        url = `${baseUrl}/spare-part-request/receive`;
+        method = 'PATCH';
+        body = JSON.stringify(taskNo);
+      }
+
+      const res = await fetch(url, {
+        method,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      });
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        throw new Error(text || `ไม่สามารถดำเนินการ "${action}" ได้ (${res.status})`);
+      }
+
+      const data = await res.json();
+      setSuccess(true);
+      return data;
+    } catch (err: any) {
+      console.error('Repair task action failed:', err);
+      const message = err.message || 'เกิดข้อผิดพลาดในการดำเนินการงานซ่อม';
+      setError(message);
+      alert(message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return { performTaskAction, loading, error, success };
+}
