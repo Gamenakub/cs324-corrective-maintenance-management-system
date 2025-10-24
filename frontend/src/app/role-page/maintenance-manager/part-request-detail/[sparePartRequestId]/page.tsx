@@ -17,7 +17,7 @@ export default function PartRequestDetailPage() {
   const parts =
     detail.parts?.map((item: any) => ({
       id: item.partId,
-      name: `Part-${item.partId}`,
+      name: item.partName,
       qty: item.quantity,
     })) ?? [];
 
