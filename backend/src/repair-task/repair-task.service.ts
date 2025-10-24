@@ -2,7 +2,6 @@ import { Injectable, BadRequestException, NotFoundException, ForbiddenException 
 import { DbService } from '../db/db.service';
 import { withTx } from '../db/tx';
 import { CreateRepairTasksDto } from './dto/create-repair-task.dto';
-import { AcceptTaskDto } from './dto/accept-task.dto';
 import { UpdateRepairTaskDto } from './dto/update-repair-task.dto';
 import { RepairTaskStatus } from './enums/repair-task-status.enum';
 import { RepairTaskRepository, TaskRow } from './repair-task.repository';
@@ -85,8 +84,8 @@ private toObj = (t: any): RepairTaskResponseDto => {
   }
 
   // ช่างกดรับงาน
-  async acceptTask(dto: AcceptTaskDto, technicianUserId: string) {
-    const lite = await this.repo.findTaskLite(dto.taskNo);
+  async acceptTask(taskNo: number, technicianUserId: string) {
+    const lite = await this.repo.findTaskLite(taskNo);
     if (!lite) throw new NotFoundException('Task not found');
     if (lite.technician_id !== technicianUserId) {
       throw new ForbiddenException('You are not assigned to this task');
@@ -95,9 +94,9 @@ private toObj = (t: any): RepairTaskResponseDto => {
       throw new BadRequestException('Task is not in NEW state');
     }
 
-    await this.repo.setInProgress(dto.taskNo);
+    await this.repo.setInProgress(taskNo);
 
-    const updated = await this.repo.findTask(dto.taskNo);
+    const updated = await this.repo.findTask(taskNo);
     return this.toObj(updated!);
   }
 

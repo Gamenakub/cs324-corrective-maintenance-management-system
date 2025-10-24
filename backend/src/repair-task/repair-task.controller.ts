@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { RepairTaskService } from './repair-task.service';
 import { CreateRepairTasksDto } from './dto/create-repair-task.dto';
-import { AcceptTaskDto } from './dto/accept-task.dto';
 import { UpdateRepairTaskDto } from './dto/update-repair-task.dto';
 import { Roles } from '../auth/decorators/role.decorator';
 import { Role } from '../auth/enums/roles.enum';
@@ -32,9 +31,9 @@ export class RepairTaskController {
 
   @Roles(Role.MaintenanceTech)
   @Patch('accept')
-  accept(@Body() dto: AcceptTaskDto, @Request() req) {
+  accept(@Body() taskNo: number, @Request() req) {
     const technicianUserId = req.user['id'];
-    return this.service.acceptTask(dto, technicianUserId);
+    return this.service.acceptTask(taskNo, technicianUserId);
   }
 
   @Roles(Role.MaintenanceTech)
