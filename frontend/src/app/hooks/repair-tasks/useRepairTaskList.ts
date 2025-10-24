@@ -8,8 +8,15 @@ export type RepairTask = {
   repairRequestId: number;
   technicianId: string;
   taskStatus: RepairTaskStatus;
-  startTime: Date | null;
-  endTime: Date | null;
+  startTime: string | null;
+  endTime: string | null;
+  machine: {
+    machineId: number;
+    serialNo: string;
+    description: string | null;
+    expectedDate: string | null;
+    machineName: string;
+  } | null;
 };
 
 export function useRepairTaskList() {
