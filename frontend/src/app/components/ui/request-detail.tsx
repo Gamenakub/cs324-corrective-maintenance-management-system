@@ -137,7 +137,7 @@ export function RequestDetail({
       ) : (
         machines.map((m, index) => (
           <div key={`${m.machineId}-${index}`} className="border-b pb-3 mt-2">
-            <p className="font-medium text-gray-700">เครื่องจักร: {m.machineId}</p>
+            <p className="font-medium text-gray-700">เครื่องจักร: {m.machineName}</p>
             <p className="text-sm">{m.description ?? "-"}</p>
             <p className="text-sm text-gray-500">
               Deadline: {fmtDateTime((m as any).expectedDate)}
@@ -197,7 +197,10 @@ export function RequestDetail({
                 userId: String(m.selectedTech),
                 description: m.description ?? "",
                 startTime: new Date().toISOString(),
+                machineId: m.machineId,
+                expectedDate: m.expectedDate ? new Date(m.expectedDate).toISOString() : null,
               }));
+              
 
               await handleAction(
                 "dispatch", 

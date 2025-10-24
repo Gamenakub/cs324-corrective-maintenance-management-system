@@ -1,19 +1,17 @@
 'use client';
 
+import { RepairTaskStatus } from '@/app/enum/repair-task-status.enum';
 import { useEffect, useState } from 'react';
 
 export type RepairTask = {
-  repairTaskId: number;
+  taskNo: number;
   repairRequestId: number;
-  technicianId: number;
-  description?: string;
-  startTime?: string;
-  status: string;
+  technicianId: string;
+  taskStatus: RepairTaskStatus;
+  startTime: Date | null;
+  endTime: Date | null;
 };
 
-/**
- * Fetch list of repair tasks from backend
- */
 export function useRepairTaskList() {
   const [tasks, setTasks] = useState<RepairTask[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +26,7 @@ export function useRepairTaskList() {
         setError(null);
 
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/repair-task/my-tasks`,
+          `${process.env.NEXT_PUBLIC_API_URL}/repair-task/my-task`,
           {
             method: 'GET',
             credentials: 'include',
@@ -43,6 +41,7 @@ export function useRepairTaskList() {
 
         const data = await res.json();
         const items = Array.isArray(data) ? data : data.items ?? [];
+        console.log(items)
 
         if (alive) setTasks(items);
       } catch (e: any) {

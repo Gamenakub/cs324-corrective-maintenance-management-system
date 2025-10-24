@@ -8,6 +8,8 @@ export interface AssignRepairTaskPayload {
     userId: string;
     description?: string;
     startTime?: string;
+    machineId: number;
+    expectedDate?: string;
   }[];
 }
 

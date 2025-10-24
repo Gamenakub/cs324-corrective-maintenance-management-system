@@ -34,18 +34,16 @@ export default function MaintenanceDashboard() {
 
         {/* ✅ Data Table */}
         {!loading && (
-          <DataTable
-            type="repair"
-            data={tasks.map((t) => ({
-              id: t.taskId,
-              machineName: t.machineName,
-              description: t.description,
-              status: t.status ?? RepairTaskStatus.NEW,
-            }))}
-            actionHref={(row: { id: string | number }) =>
-              `/role-page/maintenance-technician/request-detail/${row.id}`
-            }
-          />
+<DataTable
+  type="repair"
+  data={tasks.map((t) => ({
+    id: t.taskNo,
+    repairRequestId: t.repairRequestId,
+    technicianId: t.technicianId,
+    startTime: t.startTime,
+    status: t.taskStatus ?? RepairTaskStatus.NEW,
+  }))}
+/>
         )}  
       </main>
     </div>

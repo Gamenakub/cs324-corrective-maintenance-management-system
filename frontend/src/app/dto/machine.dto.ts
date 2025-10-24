@@ -14,6 +14,7 @@ export interface Machine {
 
 export interface MachineReqList {
   machineId: number;
+  machineName: string;
   repairRequestId: number;
   description?: string | null;
   expectedDate?: Date | null;

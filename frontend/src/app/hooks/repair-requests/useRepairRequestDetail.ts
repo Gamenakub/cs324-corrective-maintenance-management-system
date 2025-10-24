@@ -52,6 +52,8 @@ export function useRepairRequestDetail(reqId?: string) {
         });
 
         setMachines(reqData.machine);
+
+        console.log(reqData.machine);
         
         const rawTechs = Array.isArray(techData.items)
           ? techData.items
