@@ -38,6 +38,7 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
             partName: it.part_name ?? it.partName ?? "(unknown)",
             quantity: it.quantity,
           })),
+          sparePartRequest: p.sparePartRequest
         };
 
         if (alive) setDetail(normalized);

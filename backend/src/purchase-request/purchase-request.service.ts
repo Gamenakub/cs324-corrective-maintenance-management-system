@@ -5,6 +5,7 @@ import { ReceivePurchaseRequestDto } from './dto/recieved-purchase-request.dto';
 import { DbService } from '../db/db.service';
 import { withTx } from '../db/tx';
 import { DecidePurchaseRequestDto } from './dto/decide-purchase-request.dto';
+import { SparePartRequest } from 'src/spare-part-request/dto/spr-response.dto';
 
 type PurchaseRequestItem = {
   partId: number;
@@ -21,6 +22,7 @@ type PurchaseRequest = {
   rejectedReason: string | null;
   requestDate: Date;
   parts?: PurchaseRequestItem[];
+  sparePartRequest: SparePartRequest;
 };
 
 @Injectable()
@@ -38,35 +40,60 @@ export class PurchaseRequestService {
     };
   }
 
-  private toObj(pr: PRRow & { items?: PurchaseRequestItem[] }): PurchaseRequest {
-    return {
-      purchaseRequestId: pr.purchase_request_id,
-      taskNo: pr.task_no ?? null,
-      status: pr.status,
-      requestedBy: pr.requested_by,
-      consideredBy: pr.considered_by ?? null,
-      rejectedReason: pr.rejected_reason ?? null,
-      requestDate: pr.request_date,
-      parts: pr.items ?? [],
-    };
-  }
+private toObj(pr: PRRow & { items?: PurchaseRequestItem[]; sparePartRequest?: SparePartRequest | null }): PurchaseRequest {
+  return {
+    purchaseRequestId: pr.purchase_request_id,
+    taskNo: pr.task_no ?? null,
+    status: pr.status,
+    requestedBy: pr.requested_by,
+    consideredBy: pr.considered_by ?? null,
+    rejectedReason: pr.rejected_reason ?? null,
+    requestDate: pr.request_date,
+    parts: pr.items ?? [],
+    sparePartRequest: pr.sparePartRequest ?? ({} as any),
+  };
+}
 
-  async list(): Promise<PurchaseRequest[]> {
-    const prs = await this.repo.findAll();
-    if (!prs.length) return [];
+async list(): Promise<PurchaseRequest[]> {
+  const prs = await this.repo.findAll();
+  if (!prs.length) return [];
 
-    const ids = prs.map(p => p.purchase_request_id);
-    const allItems = await Promise.all(ids.map(id => this.repo.findItemsByPRId(id)));
-    const grouped = new Map<number, PRItemRow[]>();
-    ids.forEach((id, i) => grouped.set(id, allItems[i]));
+  const ids = prs.map((p) => p.purchase_request_id);
+  const allItems = await Promise.all(ids.map((id) => this.repo.findItemsByPRId(id)));
+  const grouped = new Map<number, PRItemRow[]>();
+  ids.forEach((id, i) => grouped.set(id, allItems[i]));
 
-    return prs.map(pr =>
-      this.toObj({
+  return await Promise.all(
+    prs.map(async (pr) => {
+      const sprRows = await this.repo.findSPRByTaskNo(pr.task_no);
+      let spr: SparePartRequest | null = null;
+      if (sprRows.length) {
+        const s = sprRows[0];
+        const sprItems = await this.repo.findSPRItems(s.spare_part_request_id);
+        spr = {
+          sparePartRequestId: s.spare_part_request_id,
+          requestDate: s.request_date,
+          status: s.status,
+          requestedBy: s.requested_by,
+          approvedBy: s.considered_by,
+          taskNo: s.task_no,
+          repairRequestId: s.repair_request_id,
+          items: sprItems.map((it: any) => ({
+            partId: it.part_id,
+            partName: it.part_name,
+            quantity: it.quantity,
+          })),
+        };
+      }
+
+      return this.toObj({
         ...pr,
-        items: (grouped.get(pr.purchase_request_id) || []).map(i => this.toItemObj(i)),
-      }),
-    );
-  }
+        items: (grouped.get(pr.purchase_request_id) || []).map((i) => this.toItemObj(i)),
+        sparePartRequest: spr,
+      });
+    }),
+  );
+}
 
   async approve(purchaseRequestId: number, approverUserId: string): Promise<PurchaseRequest> {
     const pr = await this.repo.findById(purchaseRequestId);

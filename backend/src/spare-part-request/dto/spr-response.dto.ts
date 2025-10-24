@@ -16,5 +16,4 @@ export type SparePartRequest = {
   taskNo: number;
   repairRequestId: number;
   items?: SparePartRequestItem[];
-  purchaseRequests?: PurchaseRequest[];
 };

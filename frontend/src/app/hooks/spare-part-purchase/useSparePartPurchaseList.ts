@@ -21,7 +21,7 @@ export function   useSparePartPurchaseList() {
         const data: any[] = await res.json();
         const normalized: PurchaseRequest[] = data.map((p) => ({
           purchaseRequestId: p.purchase_request_id ?? p.purchaseRequestId,
-          requestedBy: p.requestBy ?? p.requested_by,
+          requestedBy: p.requestedBy ?? p.requested_by,
           taskNo: p.task_no ?? p.taskNo ?? null,
           status: p.status,
           consideredBy: p.considered_by ?? p.consideredBy ?? null,
@@ -32,6 +32,7 @@ export function   useSparePartPurchaseList() {
             partName: it.part_name ?? it.partName ?? "(unknown)",
             quantity: it.quantity,
           })),
+          sparePartRequest: p.sparePartRequest
         }));
 
         if (alive) setPurchases(normalized);

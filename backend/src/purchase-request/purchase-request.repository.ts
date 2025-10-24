@@ -9,7 +9,7 @@ export type PRRow = {
   status: string;
   rejected_reason: string | null;
   considered_by: string | null;
-  task_no: number | null;
+  task_no: number;
   repair_request_id: number | null;
   remark: string | null;
 };
@@ -155,4 +155,37 @@ async findItemsByPRId(id: number): Promise<PRItemRow[]> {
       [taskNo],
     );
   }
+
+async findSPRByTaskNo(taskNo: number) {
+  return this.db.queryRows<any>(
+    `SELECT 
+        r.spare_part_request_id,
+        r.request_date,
+        r.status,
+        r.requested_by,
+        r.considered_by,
+        r.task_no,
+        r.repair_request_id
+     FROM spare_part_request r
+     WHERE r.task_no = ?
+     ORDER BY r.spare_part_request_id DESC
+     LIMIT 1`,
+    [taskNo],
+  );
+}
+
+async findSPRItems(sprId: number) {
+  return this.db.queryRows<any>(
+    `SELECT 
+        l.part_id,
+        (SELECT p.part_name 
+         FROM spare_part p 
+         WHERE p.part_id = l.part_id 
+         LIMIT 1) AS part_name,
+        l.quantity
+     FROM spare_part_request_list l
+     WHERE l.spare_part_request_id = ?`,
+    [sprId],
+  );
+}
 }

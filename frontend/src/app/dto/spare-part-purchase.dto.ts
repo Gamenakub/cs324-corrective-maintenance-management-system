@@ -1,4 +1,5 @@
 import { SparePartPurchaseStatus } from "../enum/spare-part-purchase-status.enum";
+import { SparePartRequest } from "./spare-part-request.dto";
 
 export interface PurchaseRequestItem {
   partId: number;
@@ -15,4 +16,5 @@ export interface PurchaseRequest {
   rejectedReason: string | null;
   requestDate: Date;
   parts?: PurchaseRequestItem[];
+  sparePartRequest: SparePartRequest;
 }
