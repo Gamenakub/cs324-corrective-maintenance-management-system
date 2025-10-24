@@ -237,8 +237,8 @@ async findAll(): Promise<SPRRow[]> {
     return execTx(
       conn,
       `INSERT INTO spare_part_purchase
-         (purchase_request_id, requested_by, status, task_no, repair_request_id, remark)
-       VALUES (?, ?, ?, ?, ?, NULL)`,
+         (requested_by, status, task_no, repair_request_id, remark)
+       VALUES (?, ?, ?, ?, NULL)`,
       [payload.requestedBy, payload.status, payload.taskNo, payload.repairRequestId],
     );
   }
