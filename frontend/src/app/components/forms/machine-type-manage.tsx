@@ -41,7 +41,7 @@ export default function MachineTypeForm({
     onChange('parts', tempParts);
     setOpen(false);
   };
-  console.log(machineType,availableParts);
+  console.log(machineType?.parts, "machine type parts");
   return (
     <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-4">
       {/* Info section (edit only) */}
@@ -106,7 +106,7 @@ export default function MachineTypeForm({
             </thead>
             <tbody>
               {safeForm.parts.map((id) => {
-                const part = availableParts.find((p) => Number(p.partId) === id); // ✅ numeric comparison
+                const part = availableParts.find((p) => Number(p.partId) === id);
                 return (
                   <tr key={id}>
                     <td className="border px-2 py-1">{part?.partId ?? id}</td>

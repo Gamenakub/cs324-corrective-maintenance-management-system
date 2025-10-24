@@ -7,6 +7,7 @@ export type MachineDetail = {
   description: string;
   machineTypeId: number;
   machineType: string;
+  machineStatus?: string;
 };
 
 export function useFetchMachineDetail(machineId?: string|number) {
@@ -21,7 +22,7 @@ export function useFetchMachineDetail(machineId?: string|number) {
     (async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/${parseInt(machineId)}`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine/${machineId}`, {
           method: "GET",
           credentials: "include",
           headers: { "Content-Type": "application/json" },

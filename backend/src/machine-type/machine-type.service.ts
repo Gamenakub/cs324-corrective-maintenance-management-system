@@ -42,18 +42,23 @@ export class MachineTypeService {
     return rows.map((r) => this.toObj(r));
   }
 
-  async getDetail(machineTypeId: number): Promise<MachineTypeResponseDto> {
-    const rows = await this.repo.findById(machineTypeId);
-    if (!rows || rows.length === 0) throw new NotFoundException('Machine type not found');
+async getDetail(machineTypeId: number): Promise<MachineTypeResponseDto> {
+  const rows = await this.repo.findById(machineTypeId);
+  if (!rows || rows.length === 0)
+    throw new NotFoundException('Machine type not found');
 
-    const base = rows[0];
-    const parts = rows.filter((r) => r.part_id).map((r) => this.toPartObj(r));
+  const base = rows[0];
+  const parts = rows
+    .filter((r) => r.part_id)
+    .map((r) => this.toPartObj(r));
 
-    return this.toObj({
-      ...base,
-      parts,
-    });
-  }
+  return {
+    machineTypeId: base.machine_type_id,
+    machineType: base.machine_type,
+    description: base.description ?? base.machine_type_desc ?? null,
+    parts, // ✅ already in correct shape
+  };
+}
 
   async create(dto: CreateMachineTypeDto): Promise<MachineTypeResponseDto> {
     try {

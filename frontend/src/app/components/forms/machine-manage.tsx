@@ -12,11 +12,12 @@ interface MachineFormProps {
     name: string;
     description: string;
     machineType: string;
+    status?: string;
   };
   loadingTypes?: boolean;
   typesError?: string | null;
   onChange: (field: string, value: string) => void;
-  onSubmit: () => void;
+  onSubmit: (newStatus?: string) => void;
   submitting?: boolean;
 }
 
@@ -28,6 +29,7 @@ export default function MachineForm({
   typesError = null,
   onChange,
   onSubmit,
+  submitting = false,
 }: MachineFormProps) {
   const isEdit = !!serialNo;
 
@@ -37,7 +39,6 @@ export default function MachineForm({
 
   return (
     <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-4">
-      {/* ✅ Display read-only machine info when editing */}
       {isEdit && (
         <div className="mb-4 p-3 border rounded bg-gray-50">
           <h3 className="font-semibold text-lg mb-2">รายละเอียดเครื่องจักร</h3>
@@ -54,11 +55,21 @@ export default function MachineForm({
             <li>
               <span className="font-medium">รายละเอียด:</span> {form.description || '-'}
             </li>
+            <li>
+              <span className="font-medium">สถานะ:</span>{' '}
+              <span
+                className={`font-semibold ${
+                  form.status === 'inactive' ? 'text-red-600' : 'text-green-600'
+                }`}
+              >
+                {form.status === 'inactive' ? 'ปิดการใช้งาน' : 'ใช้งานอยู่'}
+              </span>
+            </li>
           </ul>
         </div>
       )}
 
-      {/* Editable form fields */}
+      {/* Input fields */}
       <div>
         <label className="block text-sm font-medium mb-1">Serial No</label>
         <input
@@ -99,12 +110,16 @@ export default function MachineForm({
           disabled={loadingTypes || !!typesError}
         >
           <option value="">
-            {loadingTypes ? 'กำลังโหลด...' : typesError ? 'โหลดไม่สำเร็จ' : '-- เลือกประเภท --'}
+            {loadingTypes
+              ? 'กำลังโหลด...'
+              : typesError
+              ? 'โหลดไม่สำเร็จ'
+              : '-- เลือกประเภท --'}
           </option>
           {!loadingTypes &&
             !typesError &&
             machineTypes.map((t) => (
-              <option key={t.machineType} value={t.machineType}>
+              <option key={t.machineTypeId} value={t.machineType}>
                 {t.machineType}
               </option>
             ))}
@@ -112,11 +127,28 @@ export default function MachineForm({
         {typesError && <p className="text-sm text-red-600 mt-1">{typesError}</p>}
       </div>
 
-      <div className="flex justify-end">
+      {/* Buttons */}
+      <div className="flex justify-between items-center pt-4">
+        {isEdit && (
+          <Button
+            onClick={() => onSubmit('inactive')}
+            className="px-6 py-2 bg-red-200 hover:bg-red-300 text-black font-medium rounded-lg transition"
+            type="button"
+            disabled={submitting || form.status === 'inactive'}
+          >
+            {form.status === 'inactive'
+              ? 'เครื่องจักรถูกปิดแล้ว'
+              : submitting
+              ? 'กำลังปิดการใช้งาน...'
+              : 'ปิดการใช้งานเครื่องจักร'}
+          </Button>
+        )}
+
         <Button
-          onClick={onSubmit}
+          onClick={() => onSubmit()}
           className="px-6 py-2 bg-green-200 hover:bg-green-300 text-black font-medium rounded-lg transition"
           type="button"
+          disabled={submitting}
         >
           {isEdit ? 'บันทึกการแก้ไข' : 'บันทึกเครื่องจักร'}
         </Button>

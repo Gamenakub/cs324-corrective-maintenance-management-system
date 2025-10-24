@@ -5,6 +5,7 @@ export type UpdateMachinePayload = {
   machineName: string;
   description: string;
   machineTypeId: number;
+  status: string;
 };
 
 export function useUpdateMachine() {
