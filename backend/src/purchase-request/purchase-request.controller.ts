@@ -15,7 +15,12 @@ import { ReceivePurchaseRequestDto } from './dto/recieved-purchase-request.dto';
 
 @Controller('purchase-request')
 export class PurchaseRequestController {
-  constructor(private readonly service: PurchaseRequestService) {}
+  constructor(private readonly service: PurchaseRequestService) { }
+
+  @Get()
+  getAll() {
+    return this.service.list();
+  }
 
   @Roles(Role.MaintenanceManager)
   @Patch(':id/approve')

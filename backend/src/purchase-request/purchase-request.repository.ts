@@ -8,10 +8,10 @@ export type PRRow = {
   request_date: Date;
   status: string;
   rejected_reason: string | null;
-  approved_by: string | null;
+  considered_by: string | null;
   task_no: number | null;
   repair_request_id: number | null;
-  comment: string | null;
+  remark: string | null;
 };
 
 export type PRItemRow = {
@@ -30,12 +30,22 @@ export type PartRow = {
 
 @Injectable()
 export class PurchaseRequestRepository {
-  constructor(private readonly db: DbService) {}
+  constructor(private readonly db: DbService) { }
+
+  async findAll(): Promise<PRRow[]> {
+    return this.db.queryRows<PRRow>(
+      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
+            considered_by, task_no, repair_request_id, remark
+     FROM spare_part_purchase
+     ORDER BY purchase_request_id DESC`
+    );
+  }
+
 
   async findById(id: number): Promise<PRRow | null> {
     const rows = await this.db.queryRows<PRRow>(
       `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              approved_by, task_no, repair_request_id, comment
+              considered_by, task_no, repair_request_id, remark
        FROM spare_part_purchase 
        WHERE purchase_request_id = ? 
        LIMIT 1`,
@@ -48,7 +58,7 @@ export class PurchaseRequestRepository {
     const rows = await queryRowsTx<PRRow>(
       conn,
       `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              approved_by, task_no, repair_request_id, comment
+              considered_by, task_no, repair_request_id, remark
        FROM spare_part_purchase 
        WHERE purchase_request_id = ? 
        LIMIT 1`,
@@ -61,7 +71,7 @@ export class PurchaseRequestRepository {
     const rows = await queryRowsTx<PRRow>(
       conn,
       `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              approved_by, task_no, repair_request_id, comment
+              considered_by, task_no, repair_request_id, remark
        FROM spare_part_purchase 
        WHERE purchase_request_id = ? 
        FOR UPDATE`,
@@ -73,7 +83,7 @@ export class PurchaseRequestRepository {
   async updateStatus(id: number, status: string, approvedBy?: string | null, rejectedReason?: string | null) {
     return this.db.exec(
       `UPDATE spare_part_purchase
-         SET status = ?, approved_by = ?, rejected_reason = ?
+         SET status = ?, considered_by = ?, rejected_reason = ?
        WHERE purchase_request_id = ?`,
       [status, approvedBy ?? null, rejectedReason ?? null, id],
     );
@@ -83,7 +93,7 @@ export class PurchaseRequestRepository {
     return execTx(
       conn,
       `UPDATE spare_part_purchase
-         SET status = ?, approved_by = ?, rejected_reason = ?
+         SET status = ?, considered_by = ?, rejected_reason = ?
        WHERE purchase_request_id = ?`,
       [status, approvedBy ?? null, rejectedReason ?? null, id],
     );
@@ -143,7 +153,7 @@ export class PurchaseRequestRepository {
   async findByTaskNo(taskNo: number): Promise<PRRow[]> {
     return this.db.queryRows<PRRow>(
       `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              approved_by, task_no, repair_request_id, comment
+              considered_by, task_no, repair_request_id, remark
        FROM spare_part_purchase
        WHERE task_no = ?
        ORDER BY purchase_request_id DESC`,
