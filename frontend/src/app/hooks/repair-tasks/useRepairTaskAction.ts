@@ -29,7 +29,7 @@ export function useRepairTaskAction() {
 
       if (action === 'accept') {
         url = `${baseUrl}/repair-task/accept`;
-        body = JSON.stringify({ taskNo });
+        body = JSON.stringify({taskNo});
       } 
       else if (action === 'request-spare-part') {
         if (!payload?.repairRequestId)

@@ -1,6 +1,6 @@
   'use client';
 
-  import { useState } from "react";
+  import { useEffect, useState } from "react";
   import { Button } from "./button";
   import { Dialog } from "./dialog";
   import { StatusBadge } from "./status-badge";
@@ -59,11 +59,12 @@
 
     const selectedParts = tempParts.filter((p) => p.quantity > 0);
 
-      const handleAcceptTask = async () => {
+    const handleAcceptTask = async () => {
+      if (loading) return;
       await performTaskAction("accept", taskNo);
       alert("รับงานสำเร็จแล้ว");
     };
-
+    
   const handleRequestParts = async () => {
       const items = tempParts
         .filter((p) => p.quantity > 0)
@@ -78,6 +79,14 @@
       });
       alert("ส่งคำขอเบิกอะไหล่เรียบร้อย");
     };
+
+    useEffect(() => {
+      if (success) {
+        onUpdateStatus(taskNo, RepairTaskStatus.IN_PROGRESS);
+      }
+    }, [success]);
+
+
     return (
       <div className="max-w-4xl mx-auto bg-white shadow rounded-lg py-4 px-4 mt-4 space-y-4">
         {/* Header */}
@@ -174,10 +183,11 @@
         <div className="pt-4 flex gap-2 flex-wrap">
           {role === "MT" && taskStatus === RepairTaskStatus.NEW && (
             <Button
+              disabled={loading}
               className="bg-yellow-400 hover:bg-yellow-500 text-white"
               onClick={handleAcceptTask}
             >
-              รับงานย่อย
+              {loading ? 'กำลังดำเนินการ...' : 'รับงานย่อย'}
             </Button>
           )}
 
@@ -213,7 +223,7 @@
 
               <Button
                 className="bg-green-700 hover:bg-green-800 text-white"
-                onClick={handleRequestParts}
+                onClick={() => onUpdateStatus(taskNo, RepairTaskStatus.COMPLETE)}
               >
                 ส่งผลการซ่อมงานย่อย
               </Button>
