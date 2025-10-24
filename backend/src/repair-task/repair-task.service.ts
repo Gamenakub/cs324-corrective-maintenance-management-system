@@ -100,6 +100,30 @@ private toObj = (t: any): RepairTaskResponseDto => {
     return this.toObj(updated!);
   }
 
+  async completeTask(taskNo: number, technicianUserId: string) {
+  const task = await this.repo.findTask(taskNo);
+  if (!task) throw new NotFoundException('Task not found');
+
+  if (task.technician_id !== technicianUserId) {
+    throw new ForbiddenException('You are not assigned to this task');
+  }
+
+  if (task.task_status !== RepairTaskStatus.IN_PROGRESS) {
+    throw new BadRequestException('Task must be IN_PROGRESS to complete');
+  }
+
+  await this.repo.updateStatus(
+    taskNo,
+    ['task_status = ?', 'end_date = NOW()'],
+    [RepairTaskStatus.COMPLETE],
+  );
+
+  await this.repo.insertStatusLog(taskNo, task.repair_request_id, RepairTaskStatus.COMPLETE);
+
+  const updated = await this.repo.findTask(taskNo);
+  return this.toObj(updated!);
+}
+
   // // อัปเดตสถานะงาน
   // async updateStatus(dto: UpdateRepairTaskDto, actorUserId: string) {
   //   const current = await this.repo.findTask(dto.taskNo);
