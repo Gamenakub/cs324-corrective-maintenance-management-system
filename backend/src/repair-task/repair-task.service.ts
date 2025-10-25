@@ -76,6 +76,11 @@ private toObj = (t: any): RepairTaskResponseDto => {
             expectedDate: it.expectedDate ? new Date(it.expectedDate) : null,
           });
         }
+    
+      await this.repo.insertStatusLog(
+          taskNo,
+          `repair-task-${RepairTaskStatus.NEW}`,
+        );
       }
 
       const created = await this.repo.findTasksByRequestTx(conn, dto.repairRequestId);
@@ -95,7 +100,10 @@ private toObj = (t: any): RepairTaskResponseDto => {
     }
 
     await this.repo.setInProgress(taskNo);
-
+          await this.repo.insertStatusLog(
+          taskNo,
+          `repair-task-${RepairTaskStatus.IN_PROGRESS}`,
+        );
     const updated = await this.repo.findTask(taskNo);
     return this.toObj(updated!);
   }
@@ -108,7 +116,6 @@ private toObj = (t: any): RepairTaskResponseDto => {
     throw new ForbiddenException('You are not assigned to this task');
   }
 
-  console.log(task.task_status);
 
   if (task.task_status !== RepairTaskStatus.IN_PROGRESS) {
     throw new BadRequestException('Task must be IN_PROGRESS to complete');
@@ -120,8 +127,10 @@ private toObj = (t: any): RepairTaskResponseDto => {
     [RepairTaskStatus.COMPLETED],
   );
 
-  await this.repo.insertStatusLog(taskNo, task.repair_request_id, RepairTaskStatus.COMPLETED);
-
+      await this.repo.insertStatusLog(
+          taskNo,
+          `repair-task-${RepairTaskStatus.COMPLETED}`,
+        );
   const updated = await this.repo.findTask(taskNo);
   return this.toObj(updated!);
 }
