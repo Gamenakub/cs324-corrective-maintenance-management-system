@@ -32,7 +32,7 @@ import { StatusLogModule } from './status-log/status-log.module';
     PurchaseRequestModule,
     StatusLogModule,
   ],
-  controllers: [AppController, StatusLogController],
-  providers: [AppService, StatusLogService],
+  controllers: [AppController],
+  providers: [AppService],
 })
 export class AppModule {}
