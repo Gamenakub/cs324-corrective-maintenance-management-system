@@ -113,9 +113,9 @@ export class SparePartRequestService {
   }
 
   // คลังอนุมัติและตัดสต๊อก
-  async operate(dto: DecideSparePartRequestDto, storageUserId: string) {
+  async operate(sparePartRequestId: number, storageUserId: string) {
     return withTx(this.db, async (conn) => {
-      const spr = await this.repo.selectSPRForUpdateTx(conn, dto.sparePartRequestId);
+      const spr = await this.repo.selectSPRForUpdateTx(conn, sparePartRequestId);
       if (!spr) throw new NotFoundException('SparePartRequest not found');
       if (spr.status !== SparePartRequestStatus.WAITING_FOR_APPROVE) {
         throw new BadRequestException('Request must be WAITING_FOR_APPROVE');
@@ -158,14 +158,14 @@ export class SparePartRequestService {
 
   // หัวหน้าแผนกซ่อมบำรุงอนุมัติหรือปฏิเสธ
   async approve(sparePartRequestId: number, storageUserId: string) {
-    await this.repo.updateSPRReject(sparePartRequestId, SparePartRequestStatus.APPROVE, storageUserId);
+    await this.repo.updateSPRStatus(sparePartRequestId, SparePartRequestStatus.APPROVE, storageUserId);
     const spr = await this.repo.findSPRById(sparePartRequestId);
     const items = await this.repo.findSPRItems(sparePartRequestId);
     return this.toObj({ ...spr!, items });
   }
 
   async reject(dto: DecideSparePartRequestDto, storageUserId: string) {
-    await this.repo.updateSPRReject(dto.sparePartRequestId, SparePartRequestStatus.REJECT, storageUserId, dto.rejectReason ?? null);
+    await this.repo.updateSPRStatus(dto.sparePartRequestId, SparePartRequestStatus.REJECT, storageUserId, dto.rejectReason ?? null);
     const spr = await this.repo.findSPRById(dto.sparePartRequestId);
     const items = await this.repo.findSPRItems(dto.sparePartRequestId);
     return this.toObj({ ...spr!, items });

@@ -106,7 +106,7 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
     );
   }
 
-  async updateSPRReject(id: number, status: SparePartRequestStatus, by: string, reason?: string | null) {
+  async updateSPRStatus(id: number, status: SparePartRequestStatus, by: string, reason?: string | null) {
     return this.db.exec(
       `UPDATE spare_part_request
          SET status = ?, considered_by = ?, reject_reason = ?
