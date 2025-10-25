@@ -7,12 +7,14 @@ import { useSparePartPurchaseDetail } from "@/app/hooks/spare-part-purchase/useS
 import { useParams } from "next/navigation";
 import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
 import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
+import { UserRole } from "@/app/enum/user-role.enum";
 export default function PartRequestDetailPage() {
   const { purchaseRequestId } = useParams<{ purchaseRequestId: string }>();
   const { detail:purchaseDetail, loading: purchaseLoading,  } = useSparePartPurchaseDetail(purchaseRequestId);
   const requestDetail = purchaseDetail?.sparePartRequest
 
   console.log("Purchase Detail:",purchaseDetail,"RequestDetail:",requestDetail)
+  console.log(purchaseDetail?.status.toUpperCase())
   if (purchaseLoading) return <div className="p-6">กำลังโหลดข้อมูล...</div>;
   if (!purchaseDetail) return <div className="p-6">ไม่พบรายละเอียดคำขอซื้ออะไหล่</div>;
   if (!requestDetail) return <div className="p-6">ไม่พบรายละเอียดคำขอเบิกอะไหล่</div>;
@@ -40,14 +42,11 @@ export default function PartRequestDetailPage() {
                 key={requestDetail.sparePartRequestId}
                 id={requestDetail.sparePartRequestId}
                 requestedBy={`User-${requestDetail.requestedBy}`}
-                status={
-                  (SparePartRequestStatus[requestDetail.status.toUpperCase() as keyof typeof SparePartRequestStatus]) ||
-                  SparePartRequestStatus.NEW
-                }
+                status={purchaseDetail.status}
                 requestedDate={String(requestDetail.requestDate)}
                 parts={requestParts}
                 mode="request"
-                role="MM"
+                role={UserRole.MaintenanceManager}
               />
         </div>
 
@@ -58,14 +57,11 @@ export default function PartRequestDetailPage() {
                 key={purchaseDetail.purchaseRequestId}
                 id={purchaseDetail.purchaseRequestId}
                 requestedBy={`User-${purchaseDetail.requestedBy}`}
-                status={
-                  (SparePartPurchaseStatus[purchaseDetail.status.toUpperCase() as keyof typeof SparePartPurchaseStatus]) ||
-                  SparePartPurchaseStatus.NEW
-                }
+                status={purchaseDetail.status}
                 requestedDate={String(purchaseDetail.requestDate)}
                 parts={purchaseParts}
                 mode="purchase"
-                role="MM"
+                role={UserRole.MaintenanceManager}
               />
         </div>
       </div>

@@ -1,6 +1,6 @@
 export enum UserRole {
-    MT = "maintenance-technician",
-    MM = "maintenance-manager",
-    PM = "product-manager",
-    ST = "storage"
+  MaintenanceTech = 'MT',
+  MaintenanceManager = 'MM',
+  ProductionManager = 'PM',
+  Storage = 'ST'
 }

@@ -5,7 +5,8 @@ import { useState } from 'react';
 export type SparePartPurchaseAction =
   | 'approve-purchase-request'
   | 'reject-purchase-request'
-  | 'receive-purchase-request';
+  | 'receive-purchase-request'
+  | 'comment-purchase-request';
 
 export function useSparePartPurchaseAction() {
   const [loading, setLoading] = useState(false);
@@ -51,6 +52,13 @@ export function useSparePartPurchaseAction() {
         url = `${baseUrl}/purchase-request/${purchaseRequestId}/receive`;
         body = JSON.stringify({
           items: payload.items,
+        });
+      }
+
+      else if (action === 'comment-purchase-request') {
+        url = `${baseUrl}/purchase-request/${purchaseRequestId}/comment`;
+        body = JSON.stringify({
+          comment: payload.comment,
         });
       }
 

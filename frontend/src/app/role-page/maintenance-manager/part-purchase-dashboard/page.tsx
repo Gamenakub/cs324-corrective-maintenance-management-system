@@ -6,11 +6,12 @@ import { DataTable } from "@/app/components/ui/data-table";
 import { SummaryCards } from "@/app/components/ui/summary-card";
 import { sparePartPurchaseStatusMap } from "@/app/utils/status-map";
 import { useSparePartPurchaseList } from "@/app/hooks/spare-part-purchase/useSparePartPurchaseList";
-import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
 
 export default function PartRequestDashboard() {
   const { purchases, loading } = useSparePartPurchaseList();
   console.log("purchase list:",purchases)
+          console.log()
+
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">

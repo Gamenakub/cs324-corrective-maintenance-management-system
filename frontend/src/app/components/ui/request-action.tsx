@@ -5,13 +5,13 @@ import { Button } from "./button";
 import { Dialog } from "./dialog";
 import { useSparePartRequestAction } from "@/app/hooks/spare-part-requests/useSparePartRequestAction";
 import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
+import { UserRole } from "@/app/enum/user-role.enum";
 
-type Role = "PM" | "MM" | "ST" | "MT";
 
 type RequestActionsProps = {
   sparePartRequestId: number;
   status: SparePartRequestStatus;
-  role: Role;
+  role: UserRole;
   setStatus: (newStatus: SparePartRequestStatus) => void;
 };
 
@@ -85,7 +85,7 @@ export function RequestActions({
   return (
     <>
       {/* MM อนุมัติหรือปฏิเสธ */}
-      {status === SparePartRequestStatus.NEW && role === "MM" && (
+      {status === SparePartRequestStatus.NEW && role === UserRole.MaintenanceManager && (
         <>
           <Button
             disabled={loading}
@@ -105,7 +105,7 @@ export function RequestActions({
       )}
 
       {/* ST ดำเนินการตามใบอะไหล่/จ่ายอะไหล่ */}
-      {status === SparePartRequestStatus.APPROVED && role === "ST" && (
+      {status === SparePartRequestStatus.APPROVED && role === UserRole.Storage && (
         <Button
           disabled={loading}
           className="bg-indigo-500 hover:bg-indigo-600 text-white"
@@ -116,7 +116,7 @@ export function RequestActions({
       )}
 
       {/* ผู้ขอหรือผู้รับ รับอะไหล่ */}
-      {status === SparePartRequestStatus.PENDING_RECEIPT && role === "MT" && (
+      {status === SparePartRequestStatus.PENDING_RECEIPT && role === UserRole.MaintenanceTech && (
         <Button
           disabled={loading}
           className="bg-green-500 hover:bg-green-600 text-white"

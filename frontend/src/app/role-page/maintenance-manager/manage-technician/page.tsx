@@ -33,7 +33,7 @@ export default function CreateTechnicianPage() {
       userId: userId.trim(),
       name: name.trim(),
       password: password.trim(),
-      role: UserRole.MT,
+      role: UserRole.MaintenanceTech,
       status: UserStatus.ACTIVE,
     };
 

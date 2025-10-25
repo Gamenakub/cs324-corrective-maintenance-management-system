@@ -12,13 +12,9 @@ import {
 import { StatusBadge } from "./status-badge";
 import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
 import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
+import { UserRole } from "@/app/enum/user-role.enum";
 
 type Part = { id: number; name: string; qty: number };
-type Role =
-  | "PM"
-  | "MM"
-  | "ST"
-  | "MT";
 
 type PartItemProps =
   | {
@@ -27,7 +23,7 @@ type PartItemProps =
       requestedDate: string;
       parts: Part[];
       mode: "request";
-      role: Role;
+      role: UserRole;
       status: SparePartRequestStatus | string;
       className?: string;
     }
@@ -37,7 +33,7 @@ type PartItemProps =
       requestedDate: string;
       parts: Part[];
       mode: "purchase";
-      role: Role;
+      role: UserRole;
       status: SparePartPurchaseStatus | string;
       className?: string;
     };

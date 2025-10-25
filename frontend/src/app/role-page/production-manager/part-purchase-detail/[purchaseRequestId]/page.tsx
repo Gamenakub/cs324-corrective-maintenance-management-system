@@ -7,6 +7,7 @@ import { useSparePartPurchaseDetail } from "@/app/hooks/spare-part-purchase/useS
 import { useParams } from "next/navigation";
 import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
 import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
+import { UserRole } from "@/app/enum/user-role.enum";
 export default function PartRequestDetailPage() {
   const { purchaseRequestId } = useParams<{ purchaseRequestId: string }>();
   const { detail:purchaseDetail, loading: purchaseLoading,  } = useSparePartPurchaseDetail(purchaseRequestId);
@@ -44,7 +45,7 @@ export default function PartRequestDetailPage() {
                 requestedDate={String(requestDetail.requestDate)}
                 parts={requestParts}
                 mode="request"
-                role="MM"
+                role={UserRole.ProductionManager}
               />
         </div>
 
@@ -59,7 +60,7 @@ export default function PartRequestDetailPage() {
                 requestedDate={String(purchaseDetail.requestDate)}
                 parts={purchaseParts}
                 mode="purchase"
-                role="MM"
+                role={UserRole.ProductionManager}
               />
         </div>
       </div>

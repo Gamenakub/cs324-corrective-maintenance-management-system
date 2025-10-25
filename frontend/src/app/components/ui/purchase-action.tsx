@@ -5,17 +5,12 @@ import { Button } from "./button";
 import { Dialog } from "./dialog";
 import { useSparePartPurchaseAction } from "@/app/hooks/spare-part-purchase/useSparePartPurchaseAction";
 import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
-
-type Role =
-  | "PM"
-  | "MM"
-  | "ST"
-  | "MT";
+import { UserRole } from "@/app/enum/user-role.enum";
 
 type PurchaseActionsProps = {
   purchaseRequestId: number;
   status: SparePartPurchaseStatus;
-  role: Role;
+  role: UserRole;
   setStatus: (newStatus: SparePartPurchaseStatus) => void;
 };
 
@@ -35,11 +30,13 @@ export function PurchaseActions({
 
   /** PM → send to MM */
   const handleSendToManager = async () => {
-    if (!purchaseComment.trim()) {
+    const comment = purchaseComment.trim();
+    if (!comment) {
       alert("กรุณากรอกความเห็นก่อนส่ง");
       return;
     }
-
+    
+    performPurchaseAction("comment-purchase-request",purchaseRequestId, {comment})
     setStatus(SparePartPurchaseStatus.WAITING_FOR_APPROVAL);
     alert("ส่งคำขอไปให้หัวหน้าแผนกซ่อมบำรุงเรียบร้อยแล้ว");
   };
@@ -90,7 +87,7 @@ export function PurchaseActions({
   return (
     <>
       {/* PM แสดงความคิดเห็น */}
-      {status === SparePartPurchaseStatus.NEW && role === "PM" && (
+      {status === SparePartPurchaseStatus.NEW && role === UserRole.ProductionManager && (
         <div className="flex-1 flex flex-col">
           <textarea
             className="w-full border rounded p-2 mb-2"
@@ -111,7 +108,7 @@ export function PurchaseActions({
 
       {/* MM พิจารณา */}
       {status === SparePartPurchaseStatus.WAITING_FOR_APPROVAL &&
-        role === "MM" && (
+        role === UserRole.MaintenanceManager && (
           <>
             <Button
               disabled={loading}
@@ -131,7 +128,7 @@ export function PurchaseActions({
         )}
 
       {/* ST รับใบขอเบิกและซื้ออะไหล่ → In Progress */}
-      {status === SparePartPurchaseStatus.APPROVED && role === "ST" && (
+      {status === SparePartPurchaseStatus.APPROVED && role === UserRole.Storage && (
         <Button
           disabled={loading}
           className="bg-purple-500 hover:bg-purple-600 text-white"
@@ -142,7 +139,7 @@ export function PurchaseActions({
       )}
 
       {/* ST รับอะไหล่เข้าคลัง → Done */}
-      {status === SparePartPurchaseStatus.IN_PROGRESS && role === "ST" && (
+      {status === SparePartPurchaseStatus.IN_PROGRESS && role === UserRole.Storage && (
         <Button
           disabled={loading}
           className="bg-purple-500 hover:bg-purple-600 text-white"

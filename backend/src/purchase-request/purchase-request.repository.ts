@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DbService } from '../db/db.service';
 import { queryRowsTx, execTx } from '../db/tx-helper';
+import { PurchaseRequestStatus } from './enums/purchase-request.enum';
 
 export type PRRow = {
   purchase_request_id: number;
@@ -186,6 +187,15 @@ async findSPRItems(sprId: number) {
      FROM spare_part_request_list l
      WHERE l.spare_part_request_id = ?`,
     [sprId],
+  );
+}
+
+async addComment(id: number, comment: string) {
+  return this.db.exec(
+    `UPDATE spare_part_purchase
+     SET remark = ?, status = ?
+     WHERE purchase_request_id = ?`,
+    [comment,PurchaseRequestStatus.WAITING_FOR_APPROVAL, id],
   );
 }
 }

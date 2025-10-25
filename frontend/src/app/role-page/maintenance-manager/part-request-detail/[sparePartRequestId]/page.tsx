@@ -6,6 +6,7 @@ import { PartItem } from "@/app/components/ui/part-item";
 import { useSparePartRequestDetail } from "@/app/hooks/spare-part-requests/useSparePartRequestDetail";
 import { useParams } from "next/navigation";
 import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
+import { UserRole } from "@/app/enum/user-role.enum";
 
 export default function PartRequestDetailPage() {
   const { sparePartRequestId } = useParams<{ sparePartRequestId: string }>();
@@ -31,14 +32,11 @@ export default function PartRequestDetailPage() {
           key={detail.sparePartRequestId}
           id={detail.sparePartRequestId}
           requestedBy={`User-${detail.requestedBy}`}
-          status={
-            (SparePartRequestStatus[detail.status.toUpperCase() as keyof typeof SparePartRequestStatus]) ||
-            SparePartRequestStatus.NEW
-          }
+          status={detail.status}
           requestedDate={new Date(detail.requestDate).toISOString()}
           parts={parts}
           mode="request"
-          role="MM"
+          role={UserRole.ProductionManager}
         />
       </div>
     </div>

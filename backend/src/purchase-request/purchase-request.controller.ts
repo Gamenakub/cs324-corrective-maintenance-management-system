@@ -46,6 +46,13 @@ export class PurchaseRequestController {
     return this.service.receive(id, dto, req.user['id']);
   }
 
+  @Roles(Role.ProductionManager)
+  @Patch(':id/comment')
+  addComment(@Param('id', ParseIntPipe) id: number, @Body('comment') comment: string,) {
+    return this.service.addComment(id, comment);
+  }
+
+
   @Roles(Role.MaintenanceManager)
   @Get('task/:taskNo')
   listByTask(@Param('taskNo', ParseIntPipe) taskNo: number) {

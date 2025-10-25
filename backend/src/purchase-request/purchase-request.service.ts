@@ -30,7 +30,7 @@ export class PurchaseRequestService {
   constructor(
     private readonly db: DbService,
     private readonly repo: PurchaseRequestRepository,
-  ) {}
+  ) { }
 
   private toItemObj(it: PRItemRow): PurchaseRequestItem {
     return {
@@ -40,65 +40,65 @@ export class PurchaseRequestService {
     };
   }
 
-private toObj(pr: PRRow & { items?: PurchaseRequestItem[]; sparePartRequest?: SparePartRequest | null }): PurchaseRequest {
-  return {
-    purchaseRequestId: pr.purchase_request_id,
-    taskNo: pr.task_no ?? null,
-    status: pr.status,
-    requestedBy: pr.requested_by,
-    consideredBy: pr.considered_by ?? null,
-    rejectedReason: pr.rejected_reason ?? null,
-    requestDate: pr.request_date,
-    parts: pr.items ?? [],
-    sparePartRequest: pr.sparePartRequest ?? ({} as any),
-  };
-}
+  private toObj(pr: PRRow & { items?: PurchaseRequestItem[]; sparePartRequest?: SparePartRequest | null }): PurchaseRequest {
+    return {
+      purchaseRequestId: pr.purchase_request_id,
+      taskNo: pr.task_no ?? null,
+      status: pr.status,
+      requestedBy: pr.requested_by,
+      consideredBy: pr.considered_by ?? null,
+      rejectedReason: pr.rejected_reason ?? null,
+      requestDate: pr.request_date,
+      parts: pr.items ?? [],
+      sparePartRequest: pr.sparePartRequest ?? ({} as any),
+    };
+  }
 
-async list(): Promise<PurchaseRequest[]> {
-  const prs = await this.repo.findAll();
-  if (!prs.length) return [];
+  async list(): Promise<PurchaseRequest[]> {
+    const prs = await this.repo.findAll();
+    if (!prs.length) return [];
 
-  const ids = prs.map((p) => p.purchase_request_id);
-  const allItems = await Promise.all(ids.map((id) => this.repo.findItemsByPRId(id)));
-  const grouped = new Map<number, PRItemRow[]>();
-  ids.forEach((id, i) => grouped.set(id, allItems[i]));
+    const ids = prs.map((p) => p.purchase_request_id);
+    const allItems = await Promise.all(ids.map((id) => this.repo.findItemsByPRId(id)));
+    const grouped = new Map<number, PRItemRow[]>();
+    ids.forEach((id, i) => grouped.set(id, allItems[i]));
 
-  return await Promise.all(
-    prs.map(async (pr) => {
-      const sprRows = await this.repo.findSPRByTaskNo(pr.task_no);
-      let spr: SparePartRequest | null = null;
-      if (sprRows.length) {
-        const s = sprRows[0];
-        const sprItems = await this.repo.findSPRItems(s.spare_part_request_id);
-        spr = {
-          sparePartRequestId: s.spare_part_request_id,
-          requestDate: s.request_date,
-          status: s.status,
-          requestedBy: s.requested_by,
-          approvedBy: s.considered_by,
-          taskNo: s.task_no,
-          repairRequestId: s.repair_request_id,
-          parts: sprItems.map((it: any) => ({
-            partId: it.part_id,
-            partName: it.part_name,
-            quantity: it.quantity,
-          })),
-        };
-      }
+    return await Promise.all(
+      prs.map(async (pr) => {
+        const sprRows = await this.repo.findSPRByTaskNo(pr.task_no);
+        let spr: SparePartRequest | null = null;
+        if (sprRows.length) {
+          const s = sprRows[0];
+          const sprItems = await this.repo.findSPRItems(s.spare_part_request_id);
+          spr = {
+            sparePartRequestId: s.spare_part_request_id,
+            requestDate: s.request_date,
+            status: s.status,
+            requestedBy: s.requested_by,
+            approvedBy: s.considered_by,
+            taskNo: s.task_no,
+            repairRequestId: s.repair_request_id,
+            parts: sprItems.map((it: any) => ({
+              partId: it.part_id,
+              partName: it.part_name,
+              quantity: it.quantity,
+            })),
+          };
+        }
 
-      return this.toObj({
-        ...pr,
-        items: (grouped.get(pr.purchase_request_id) || []).map((i) => this.toItemObj(i)),
-        sparePartRequest: spr,
-      });
-    }),
-  );
-}
+        return this.toObj({
+          ...pr,
+          items: (grouped.get(pr.purchase_request_id) || []).map((i) => this.toItemObj(i)),
+          sparePartRequest: spr,
+        });
+      }),
+    );
+  }
 
   async approve(purchaseRequestId: number, approverUserId: string): Promise<PurchaseRequest> {
     const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
-    if (pr.status !== PurchaseRequestStatus.WAITING_FOR_APPROVE)
+    if (pr.status !== PurchaseRequestStatus.WAITING_FOR_APPROVAL)
       throw new BadRequestException('PR must be WAITING_FOR_APPROVE');
 
     await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.APPROVE, approverUserId, null);
@@ -144,6 +144,15 @@ async list(): Promise<PurchaseRequest[]> {
     });
   }
 
+  async addComment(id: number, comment: string) {
+    const pr = await this.repo.findById(id);
+    if (!pr) throw new NotFoundException('PurchaseRequest not found');
+
+    await this.repo.addComment(id, comment);
+    const updated = await this.repo.findById(id);
+    return this.toObj(updated!);
+  }
+
   async listByTask(taskNo: number): Promise<PurchaseRequest[]> {
     const prs = await this.repo.findByTaskNo(taskNo);
     if (!prs.length) return [];
@@ -161,39 +170,39 @@ async list(): Promise<PurchaseRequest[]> {
     );
   }
 
-async getDetail(id: number): Promise<PurchaseRequest | null> {
-  const pr = await this.repo.findById(id);
-  if (!pr) return null;
+  async getDetail(id: number): Promise<PurchaseRequest | null> {
+    const pr = await this.repo.findById(id);
+    if (!pr) return null;
 
-  const items = await this.repo.findItemsByPRId(id);
-  const sprRows = await this.repo.findSPRByTaskNo(pr.task_no);
-  let spr: SparePartRequest | null = null;
+    const items = await this.repo.findItemsByPRId(id);
+    const sprRows = await this.repo.findSPRByTaskNo(pr.task_no);
+    let spr: SparePartRequest | null = null;
 
-  if (sprRows.length) {
-    const s = sprRows[0];
-    const sprItems = await this.repo.findSPRItems(s.spare_part_request_id);
+    if (sprRows.length) {
+      const s = sprRows[0];
+      const sprItems = await this.repo.findSPRItems(s.spare_part_request_id);
 
-    spr = {
-      sparePartRequestId: s.spare_part_request_id,
-      requestDate: s.request_date,
-      status: s.status,
-      requestedBy: s.requested_by,
-      approvedBy: s.considered_by,
-      taskNo: s.task_no,
-      repairRequestId: s.repair_request_id,
-      parts: sprItems.map((it: any) => ({
-        partId: it.part_id,
-        partName: it.part_name,
-        quantity: it.quantity,
-      })),
-    };
+      spr = {
+        sparePartRequestId: s.spare_part_request_id,
+        requestDate: s.request_date,
+        status: s.status,
+        requestedBy: s.requested_by,
+        approvedBy: s.considered_by,
+        taskNo: s.task_no,
+        repairRequestId: s.repair_request_id,
+        parts: sprItems.map((it: any) => ({
+          partId: it.part_id,
+          partName: it.part_name,
+          quantity: it.quantity,
+        })),
+      };
+    }
+
+    return this.toObj({
+      ...pr,
+      items: items.map((i) => this.toItemObj(i)),
+      sparePartRequest: spr,
+    });
   }
-
-  return this.toObj({
-    ...pr,
-    items: items.map((i) => this.toItemObj(i)),
-    sparePartRequest: spr,
-  });
-}
 
 }

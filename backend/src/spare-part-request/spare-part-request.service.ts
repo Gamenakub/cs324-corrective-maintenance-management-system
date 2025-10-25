@@ -71,7 +71,7 @@ export class SparePartRequestService {
 
     return withTx(this.db, async (conn) => {
       const sprRes = await this.repo.insertSPRTx(conn, {
-        status: SparePartRequestStatus.APPROVED,
+        status: SparePartRequestStatus.NEW,
         requestedBy: technicianUserId,
         taskNo: dto.taskNo,
         repairRequestId: dto.repairRequestId,
@@ -88,7 +88,7 @@ export class SparePartRequestService {
       if (shortages.length) {
         await this.repo.insertPurchaseRequestTx(conn, {
           requestedBy: technicianUserId,
-          status: PurchaseRequestStatus.WAITING_FOR_APPROVE,
+          status: PurchaseRequestStatus.NEW,
           taskNo: dto.taskNo,
           repairRequestId: dto.repairRequestId,
         });
