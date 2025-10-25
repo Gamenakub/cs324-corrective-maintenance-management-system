@@ -38,10 +38,10 @@ export const repairRequestStatusMap: Record<RepairRequestStatus, { label: string
 export const repairTaskStatusMap: Record<RepairTaskStatus, { label: string; color: string }> = {
   [RepairTaskStatus.NEW]: { label: "New", color: "bg-gray-100 text-gray-700" },
   [RepairTaskStatus.IN_PROGRESS]: { label: "In Progress", color: "bg-sky-100 text-sky-700" },
-  [RepairTaskStatus.WAITING_FOR_APPROVE]: { label: "Waiting for Approval", color: "bg-amber-100 text-amber-700" },
+  [RepairTaskStatus.WAITING_FOR_REQUEST]: { label: "Waiting for Request", color: "bg-amber-100 text-amber-700" },
   [RepairTaskStatus.WAITING_FOR_PART]: { label: "Waiting for Spare Part", color: "bg-amber-100 text-amber-700" },
   [RepairTaskStatus.WAITING_FOR_PURCHASE]: { label: "Waiting for Purchase", color: "bg-amber-100 text-amber-700" },
-  [RepairTaskStatus.COMPLETE]: { label: "Closed", color: "bg-emerald-100 text-emerald-700" },
+  [RepairTaskStatus.COMPLETED]: { label: "Closed", color: "bg-emerald-100 text-emerald-700" },
 };
 
 // 🔹 Machine Status

@@ -82,7 +82,7 @@ export class SparePartRequestService {
         await this.repo.insertSPRItemTx(conn, { sprId, partId: Number(it.partId), quantity: it.quantity });
       }
 
-      await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_APPROVE);
+      await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_REQUEST);
 
       let prObj: PurchaseRequest | undefined;
       if (shortages.length) {
