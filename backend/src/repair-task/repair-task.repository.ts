@@ -105,6 +105,15 @@ export class RepairTaskRepository {
     );
   }
 
+  async insertStatusLogTx(conn: any, taskNo: number, status: string) {
+    return queryRowsTx(
+      conn,
+      `INSERT INTO status_log (task_no, status, datetime)
+       VALUES (?, ?, NOW())`,
+      [taskNo, status],
+    );
+  }
+
   // ดึง task เดี่ยวแบบเต็ม
   async findTask(taskNo: number): Promise<TaskRow | null> {
     const rows = await this.db.queryRows<TaskRow>(

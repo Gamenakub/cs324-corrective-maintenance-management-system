@@ -77,9 +77,10 @@ private toObj = (t: any): RepairTaskResponseDto => {
           });
         }
     
-      await this.repo.insertStatusLog(
+      await this.repo.insertStatusLogTx(
+        conn,
           taskNo,
-          `repair-task-${RepairTaskStatus.NEW}`,
+          `repair task-${RepairTaskStatus.NEW}`,
         );
       }
 
@@ -102,7 +103,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
     await this.repo.setInProgress(taskNo);
           await this.repo.insertStatusLog(
           taskNo,
-          `repair-task-${RepairTaskStatus.IN_PROGRESS}`,
+          `repair task-${RepairTaskStatus.IN_PROGRESS}`,
         );
     const updated = await this.repo.findTask(taskNo);
     return this.toObj(updated!);
@@ -129,7 +130,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
 
       await this.repo.insertStatusLog(
           taskNo,
-          `repair-task-${RepairTaskStatus.COMPLETED}`,
+          `repair task-${RepairTaskStatus.COMPLETED}`,
         );
   const updated = await this.repo.findTask(taskNo);
   return this.toObj(updated!);

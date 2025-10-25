@@ -17,7 +17,7 @@ export class SparePartRequestService {
   constructor(
     private readonly db: DbService,
     private readonly repo: SparePartRequestRepository,
-  ) {}
+  ) { }
 
   private toItemObj = (it: any): SparePartRequestItem => ({
     partId: it.part_id ?? it.partId,
@@ -101,12 +101,22 @@ export class SparePartRequestService {
             await this.repo.insertPurchaseRequestItemTx(conn, { prId, partId: s.partId, quantity: qty });
           }
         }
+        await this.repo.insertStatusLogTx(
+          conn,
+          dto.taskNo,
+          `purchase request-${PurchaseRequestStatus.NEW}`,
+        );
         const prRow = await this.repo.selectPRTx(conn, prId);
         const prItems = await this.repo.selectPRItemsTx(conn, prId);
         prObj = this.toPRObj({ ...prRow!, items: prItems });
         await this.repo.updateTaskStatusTx(conn, dto.taskNo, RepairTaskStatus.WAITING_FOR_PURCHASE);
       }
-      
+
+      await this.repo.insertStatusLogTx(
+        conn,
+        dto.taskNo,
+        `spare part request-${SparePartRequestStatus.NEW}`,
+      );
       const spr = await this.repo.selectSPRByIdTx(conn, sprId);
       const items = await this.repo.selectSPRItemsTx(conn, sprId);
       const sprObj = this.toObj({ ...spr!, items });
@@ -133,7 +143,11 @@ export class SparePartRequestService {
       }
 
       await this.repo.setSPRPendingTx(conn, spr.spare_part_request_id, storageUserId);
-
+      await this.repo.insertStatusLogTx(
+        conn,
+        spr.task_no,
+        `spare part request-${SparePartRequestStatus.PENDING_RECEIPT}`,
+      );
       const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
       const itemsWithPart = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
       return this.toObj({
@@ -143,12 +157,12 @@ export class SparePartRequestService {
             ...it,
             part: it.p_part_id
               ? {
-                  part_id: it.p_part_id,
-                  part_name: it.p_part_name!,
-                  unit: it.p_unit!,
-                  available: it.p_avail!,
-                  quantity: it.p_qty!,
-                }
+                part_id: it.p_part_id,
+                part_name: it.p_part_name!,
+                unit: it.p_unit!,
+                available: it.p_avail!,
+                quantity: it.p_qty!,
+              }
               : undefined,
           }),
         ),
@@ -156,38 +170,51 @@ export class SparePartRequestService {
     });
   }
 
-// หัวหน้าแผนกซ่อมบำรุงอนุมัติและลด available ของอะไหล่
-async approve(sparePartRequestId: number, approverUserId: string) {
-  return withTx(this.db, async (conn) => {
-    const spr = await this.repo.selectSPRForUpdateTx(conn, sparePartRequestId);
-    if (!spr) throw new NotFoundException('SparePartRequest not found');
+  // หัวหน้าแผนกซ่อมบำรุงอนุมัติและลด available ของอะไหล่
+  async approve(sparePartRequestId: number, approverUserId: string) {
+    return withTx(this.db, async (conn) => {
+      const spr = await this.repo.selectSPRForUpdateTx(conn, sparePartRequestId);
+      if (!spr) throw new NotFoundException('SparePartRequest not found');
 
-    if (spr.status !== SparePartRequestStatus.NEW) {
-      throw new BadRequestException('Request must be NEW before approval');
-    }
+      if (spr.status !== SparePartRequestStatus.NEW) {
+        throw new BadRequestException('Request must be NEW before approval');
+      }
 
-    const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);
+      const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);
 
-    for (const it of items) {
-      const part = await this.repo.selectPartForUpdateTx(conn, it.part_id);
-      if (!part) throw new NotFoundException(`Part ${it.part_id} not found`);
-      const newAvailable = Math.max(0, part.available - it.quantity);
-      await this.repo.updatePartAvailableTx(conn, it.part_id, newAvailable);
-    }
+      for (const it of items) {
+        const part = await this.repo.selectPartForUpdateTx(conn, it.part_id);
+        if (!part) throw new NotFoundException(`Part ${it.part_id} not found`);
+        const newAvailable = Math.max(0, part.available - it.quantity);
+        await this.repo.updatePartAvailableTx(conn, it.part_id, newAvailable);
+      }
 
-    await this.repo.updateSPRStatusTx(conn, spr.spare_part_request_id, SparePartRequestStatus.APPROVED, approverUserId);
+      await this.repo.updateSPRStatusTx(conn, spr.spare_part_request_id, SparePartRequestStatus.APPROVED, approverUserId);
+      await this.repo.insertStatusLogTx(
+        conn,
+        spr.task_no,
+        `spare part request-${SparePartRequestStatus.APPROVED}`,
+      );
+      const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
+      const itemsWithPart = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
 
-    const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
-    const itemsWithPart = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
-
-    return this.toObj({ ...updated!, items: itemsWithPart });
-  });
-}
+      return this.toObj({ ...updated!, items: itemsWithPart });
+    });
+  }
 
 
   async reject(dto: DecideSparePartRequestDto, storageUserId: string) {
     await this.repo.updateSPRStatus(dto.sparePartRequestId, SparePartRequestStatus.REJECTED, storageUserId, dto.rejectReason ?? null);
     const spr = await this.repo.findSPRById(dto.sparePartRequestId);
+    if (spr?.task_no) {
+      await this.repo.insertStatusLog(
+        spr.task_no,
+        `spare part request-${SparePartRequestStatus.APPROVED}`,
+      );
+    } else {
+      throw new NotFoundException(`Spare part request id not found`);
+    }
+
     const items = await this.repo.findSPRItems(dto.sparePartRequestId);
     return this.toObj({ ...spr!, items });
   }
@@ -238,7 +265,11 @@ async approve(sparePartRequestId: number, approverUserId: string) {
 
       await this.repo.setSPRDoneTx(conn, spr.spare_part_request_id);
       await this.repo.updateTaskStatusTx(conn, spr.task_no, RepairTaskStatus.IN_PROGRESS);
-
+      await this.repo.insertStatusLogTx(
+        conn,
+        spr.task_no,
+        `spare part request-${SparePartRequestStatus.DONE}`,
+      );
       const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
       const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);
 

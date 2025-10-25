@@ -114,7 +114,16 @@ export class PurchaseRequestService {
       await this.repo.updateStatusTx(conn, pr.purchase_request_id, PurchaseRequestStatus.APPROVED, approverUserId, null);
 
       await this.repo.updateSPRStatusTx(conn, pr.spare_part_request_id, SparePartRequestStatus.APPROVED);
-
+      await this.repo.insertStatusLogTx(
+        conn,
+        pr.task_no,
+        `spare part request-${SparePartRequestStatus.APPROVED}`,
+      );
+      await this.repo.insertStatusLogTx(
+        conn,
+        pr.task_no,
+        `purchase request-${PurchaseRequestStatus.APPROVED}`,
+      );
       const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
       return this.toObj(updated!);
     });
@@ -123,8 +132,16 @@ export class PurchaseRequestService {
   async reject(purchaseRequestId: number, dto: DecidePurchaseRequestDto, approverUserId: string): Promise<PurchaseRequest> {
     const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
-
+    await this.repo.updateSPRStatus(pr.spare_part_request_id, SparePartRequestStatus.REJECTED);
     await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.REJECTED, approverUserId, dto.reason ?? null);
+    await this.repo.insertStatusLog(
+      pr.task_no,
+      `spare part request-${PurchaseRequestStatus.REJECTED}`,
+    );
+    await this.repo.insertStatusLog(
+      pr.task_no,
+      `purchase request-${PurchaseRequestStatus.REJECTED}`,
+    );
     const updated = await this.repo.findById(pr.purchase_request_id);
     return this.toObj(updated!);
   }
@@ -136,6 +153,11 @@ export class PurchaseRequestService {
       throw new BadRequestException('PR must be approved');
 
     await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.IN_PROGRESS, pr.considered_by, null);
+    await this.repo.insertStatusLog(
+      pr.task_no,
+      `purchase request-${PurchaseRequestStatus.IN_PROGRESS}`,
+    );
+
     const updated = await this.repo.findById(pr.purchase_request_id);
     return this.toObj(updated!);
   }
@@ -153,6 +175,11 @@ export class PurchaseRequestService {
       }
 
       await this.repo.updateStatusTx(conn, pr.purchase_request_id, PurchaseRequestStatus.DONE, pr.considered_by, null);
+      await this.repo.insertStatusLogTx(
+        conn,
+        pr.task_no,
+        `purchase request-${PurchaseRequestStatus.DONE}`,
+      );
       const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
       return this.toObj(updated!);
     });
@@ -163,6 +190,10 @@ export class PurchaseRequestService {
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
 
     await this.repo.addComment(id, comment);
+    await this.repo.insertStatusLog(
+      pr.task_no,
+      `purchase request-${PurchaseRequestStatus.WAITING_FOR_APPROVAL}`,
+    );
     const updated = await this.repo.findById(id);
     return this.toObj(updated!);
   }

@@ -101,6 +101,17 @@ export class PurchaseRequestRepository {
     );
   }
 
+  async updateSPRStatus(sparePartRequestId: number, status: string) {
+    return this.db.exec(
+      `
+      UPDATE spare_part_request
+      SET status = ?
+      WHERE spare_part_request_id = ?
+      `,
+      [status, sparePartRequestId],
+    );
+  }
+
   async updateSPRStatusTx(conn: any, sparePartRequestId: number, status: string) {
     return execTx(
       conn,
@@ -230,7 +241,21 @@ export class PurchaseRequestRepository {
     );
   }
 
-  async addLog() {
-    
+  // log ตอนดำเนินการ
+  async insertStatusLog(taskNo: number, status: string) {
+    return this.db.exec(
+      `INSERT INTO status_log (task_no, status, datetime)
+       VALUES (?, ?, NOW())`,
+      [taskNo, status],
+    );
+  }
+
+  async insertStatusLogTx(conn: any, taskNo: number, status: string) {
+    return queryRowsTx(
+      conn,
+      `INSERT INTO status_log (task_no, status, datetime)
+       VALUES (?, ?, NOW())`,
+      [taskNo, status],
+    );
   }
 }

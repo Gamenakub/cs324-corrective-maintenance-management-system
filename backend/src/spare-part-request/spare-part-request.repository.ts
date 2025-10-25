@@ -227,6 +227,25 @@ export class SparePartRequestRepository {
     return rows[0] ?? null;
   }
 
+  // log ตอนดำเนินการ
+  async insertStatusLog(taskNo: number, status: string) {
+    return this.db.exec(
+      `INSERT INTO status_log (task_no, status, datetime)
+       VALUES (?, ?, NOW())`,
+      [taskNo, status],
+    );
+  }
+
+  async insertStatusLogTx(conn: any, taskNo: number, status: string) {
+    return queryRowsTx(
+      conn,
+      `INSERT INTO status_log (task_no, status, datetime)
+       VALUES (?, ?, NOW())`,
+      [taskNo, status],
+    );
+  }
+
+
   async decrementPartQtyTx(conn: any, partId: number, qty: number) {
     return execTx(
       conn,
