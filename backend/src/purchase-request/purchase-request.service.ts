@@ -65,7 +65,7 @@ export class PurchaseRequestService {
 
     return await Promise.all(
       prs.map(async (pr) => {
-        const sprRows = await this.repo.findSPRByTaskNo(pr.task_no);
+        const sprRows = await this.repo.findSPRById(pr.spare_part_request_id);
         let spr: SparePartRequest | null = null;
         if (sprRows.length) {
           const s = sprRows[0];
@@ -175,7 +175,7 @@ export class PurchaseRequestService {
     if (!pr) return null;
 
     const items = await this.repo.findItemsByPRId(id);
-    const sprRows = await this.repo.findSPRByTaskNo(pr.task_no);
+    const sprRows = await this.repo.findSPRById(pr.spare_part_request_id);
     let spr: SparePartRequest | null = null;
 
     if (sprRows.length) {

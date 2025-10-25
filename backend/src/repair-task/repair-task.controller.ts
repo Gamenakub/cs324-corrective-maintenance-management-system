@@ -51,7 +51,7 @@ complete(@Param('taskNo', ParseIntPipe) taskNo: number, @Request() req) {
   // }
 
   @Roles(Role.MaintenanceManager)
-  @Get('by-request')
+  @Get('')
   listByRequest(@Query('requestId') requestId: string) {
     return this.service.listByRequest(Number(requestId));
   }

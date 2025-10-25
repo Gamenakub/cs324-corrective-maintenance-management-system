@@ -13,6 +13,7 @@ export type PRRow = {
   task_no: number;
   repair_request_id: number | null;
   remark: string | null;
+  spare_part_request_id: number;
 };
 
 export type PRItemRow = {
@@ -34,20 +35,19 @@ export type PartRow = {
 export class PurchaseRequestRepository {
   constructor(private readonly db: DbService) { }
 
-  async findAll(): Promise<PRRow[]> {
-    return this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-            considered_by, task_no, repair_request_id, remark
+async findAll(): Promise<PRRow[]> {
+  return this.db.queryRows<PRRow>(
+    `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
+            considered_by, task_no, repair_request_id, remark, spare_part_request_id
      FROM spare_part_purchase
      ORDER BY purchase_request_id DESC`
-    );
-  }
-
+  );
+}
 
   async findById(id: number): Promise<PRRow | null> {
     const rows = await this.db.queryRows<PRRow>(
       `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              considered_by, task_no, repair_request_id, remark
+              considered_by, task_no, repair_request_id, remark, spare_part_request_id
        FROM spare_part_purchase 
        WHERE purchase_request_id = ? 
        LIMIT 1`,
@@ -60,7 +60,7 @@ export class PurchaseRequestRepository {
     const rows = await queryRowsTx<PRRow>(
       conn,
       `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              considered_by, task_no, repair_request_id, remark
+              considered_by, task_no, repair_request_id, remark, spare_part_request_id
        FROM spare_part_purchase 
        WHERE purchase_request_id = ? 
        LIMIT 1`,
@@ -73,7 +73,7 @@ export class PurchaseRequestRepository {
     const rows = await queryRowsTx<PRRow>(
       conn,
       `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              considered_by, task_no, repair_request_id, remark
+              considered_by, task_no, repair_request_id, remark, spare_part_request_id
        FROM spare_part_purchase 
        WHERE purchase_request_id = ? 
        FOR UPDATE`,
@@ -118,21 +118,16 @@ async findItemsByPRId(id: number): Promise<PRItemRow[]> {
   async findItemsByPRIdTx(conn: any, id: number): Promise<PRItemRow[]> {
     return queryRowsTx<PRItemRow>(
       conn,
-      `SELECT purchase_request_id, part_id, quantity
-       FROM spare_part_purchase_list
-       WHERE purchase_request_id = ?`,
-      [id],
-    );
-  }
-
-  async findItemsByPRIds(ids: number[]): Promise<PRItemRow[]> {
-    if (!ids.length) return [];
-    const placeholders = ids.map(() => '?').join(',');
-    return this.db.queryRows<PRItemRow>(
-      `SELECT purchase_request_id, part_id, quantity
-       FROM spare_part_purchase_list
-       WHERE purchase_request_id IN (${placeholders})`,
-      ids,
+    `SELECT 
+        l.part_id,
+        (SELECT p.part_name 
+         FROM spare_part p 
+         WHERE p.part_id = l.part_id 
+         LIMIT 1) AS part_name,
+        l.quantity
+     FROM spare_part_purchase_list l
+     WHERE l.purchase_request_id = ?`,
+    [id],
     );
   }
 
@@ -149,7 +144,7 @@ async findItemsByPRId(id: number): Promise<PRItemRow[]> {
   async findByTaskNo(taskNo: number): Promise<PRRow[]> {
     return this.db.queryRows<PRRow>(
       `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              considered_by, task_no, repair_request_id, remark
+              considered_by, task_no, repair_request_id, remark, spare_part_request_id
        FROM spare_part_purchase
        WHERE task_no = ?
        ORDER BY purchase_request_id DESC`,
@@ -157,7 +152,7 @@ async findItemsByPRId(id: number): Promise<PRItemRow[]> {
     );
   }
 
-async findSPRByTaskNo(taskNo: number) {
+async findSPRById(id: number) {
   return this.db.queryRows<any>(
     `SELECT 
         r.spare_part_request_id,
@@ -168,10 +163,10 @@ async findSPRByTaskNo(taskNo: number) {
         r.task_no,
         r.repair_request_id
      FROM spare_part_request r
-     WHERE r.task_no = ?
+     WHERE r.spare_part_request_id = ?
      ORDER BY r.spare_part_request_id DESC
      LIMIT 1`,
-    [taskNo],
+    [id],
   );
 }
 

@@ -48,6 +48,7 @@ export class SparePartRequestService {
     taskNo: spr.task_no,
     repairRequestId: spr.repair_request_id,
     parts: spr.items ? spr.items.map(this.toItemObj) : undefined,
+    purchaseRequestId: spr.purchaseRequestId ?? spr.purchase_request_id,
   });
 
   // ช่างสร้างใบขออะไหล่
@@ -196,22 +197,10 @@ export class SparePartRequestService {
   async getDetail(id: number) {
     const spr = await this.repo.findSPRById(id);
     if (!spr) return null;
-
     const items = await this.repo.findSPRItems(id);
-    const prs = await this.repo.getPRsByTaskOrRR(spr.task_no, spr.repair_request_id);
-    let prItems: PRItemRow[] = [];
-    if (prs.length) {
-      prItems = await this.repo.getPRItemsByPRIds(prs.map(p => p.purchase_request_id));
-    }
-    const groupedPRItems: Record<string, PurchaseRequestItem[]> = {};
-    for (const it of prItems) {
-      (groupedPRItems[it.purchase_request_id] ||= []).push(this.toPRItemObj(it));
-    }
-
     return this.toObj({
       ...spr,
       items: items.map((it) => this.toItemObj(it)),
-      purchaseRequests: prs.map((p) => this.toPRObj({ ...p, items: groupedPRItems[p.purchase_request_id] || [] })),
     });
   }
 

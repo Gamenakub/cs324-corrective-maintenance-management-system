@@ -71,14 +71,32 @@ async findAll(): Promise<SPRRow[]> {
     );
   }
 
-  async findSPRById(id: number): Promise<SPRRow | null> {
-    const rows = await this.db.queryRows<SPRRow>(
-      `SELECT spare_part_request_id, request_date, status, requested_by, considered_by, task_no, repair_request_id
-       FROM spare_part_request WHERE spare_part_request_id = ? LIMIT 1`,
-      [id],
-    );
-    return rows[0] ?? null;
-  }
+async findSPRById(id: number): Promise<SPRRow & { purchase_request_id?: number | null } | null> {
+  const rows = await this.db.queryRows<any>(
+    `
+    SELECT 
+      r.spare_part_request_id,
+      r.request_date,
+      r.status,
+      r.requested_by,
+      r.considered_by,
+      r.task_no,
+      r.repair_request_id,
+      (
+        SELECT p.purchase_request_id 
+        FROM spare_part_purchase p
+        WHERE p.spare_part_request_id = r.spare_part_request_id
+        LIMIT 1
+      ) AS purchase_request_id
+    FROM spare_part_request r
+    WHERE r.spare_part_request_id = ?
+    LIMIT 1
+    `,
+    [id],
+  );
+
+  return rows[0] ?? null;
+}
 
 async findSPRItems(id: number): Promise<SPRItemRow[]> {
   return this.db.queryRows<SPRItemRow>(
