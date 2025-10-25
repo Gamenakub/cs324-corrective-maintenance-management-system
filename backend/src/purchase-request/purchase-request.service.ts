@@ -100,7 +100,7 @@ async approve(purchaseRequestId: number, approverUserId: string): Promise<Purcha
   return withTx(this.db, async (conn) => {
     const pr = await this.repo.findByIdForUpdateTx(conn, purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
-    
+
     await this.repo.updateStatusTx(conn, pr.purchase_request_id, PurchaseRequestStatus.APPROVED, approverUserId, null);
     await this.repo.updateSPRStatusTx(conn, pr.spare_part_request_id, SparePartRequestStatus.APPROVED);
 
@@ -122,26 +122,26 @@ async approve(purchaseRequestId: number, approverUserId: string): Promise<Purcha
     const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
     if (pr.status !== PurchaseRequestStatus.APPROVED)
-      throw new BadRequestException('PR must be APPROVE before ORDERED');
+      throw new BadRequestException('PR must be approved');
 
-    await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.ORDERED, pr.considered_by, null);
+    await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.IN_PROGRESS, pr.considered_by, null);
     const updated = await this.repo.findById(pr.purchase_request_id);
     return this.toObj(updated!);
   }
 
-  async receive(purchaseRequestId: number, dto: ReceivePurchaseRequestDto, _receiverUserId: string): Promise<PurchaseRequest> {
+  async receive(purchaseRequestId: number): Promise<PurchaseRequest> {
     return withTx(this.db, async conn => {
       const pr = await this.repo.findByIdForUpdateTx(conn, purchaseRequestId);
       if (!pr) throw new NotFoundException('PurchaseRequest not found');
-      if (pr.status !== PurchaseRequestStatus.ORDERED)
-        throw new BadRequestException('PR must be ORDERED to receive');
+      if (pr.status !== PurchaseRequestStatus.IN_PROGRESS)
+        throw new BadRequestException('PR must be ordered to receive');
 
       const items = await this.repo.findItemsByPRIdTx(conn, pr.purchase_request_id);
       for (const it of items) {
         await this.repo.incrementPartQtyTx(conn, it.part_id, it.quantity);
       }
 
-      await this.repo.updateStatusTx(conn, pr.purchase_request_id, PurchaseRequestStatus.RECEIVED, pr.considered_by, null);
+      await this.repo.updateStatusTx(conn, pr.purchase_request_id, PurchaseRequestStatus.DONE, pr.considered_by, null);
       const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
       return this.toObj(updated!);
     });

@@ -3,8 +3,7 @@ export enum PurchaseRequestStatus {
   WAITING_FOR_APPROVAL = 'waiting for approval',
   APPROVED = 'approved',
   REJECTED = 'rejected',
-  ORDERED = 'ordered',
+  IN_PROGRESS = 'in progress',
   PARTIALLY_RECEIVED = 'partially received',
-  RECEIVED = 'received',
-  CLOSED = 'closed',
+  DONE = 'done',
 }

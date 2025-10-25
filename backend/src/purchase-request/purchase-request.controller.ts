@@ -42,8 +42,8 @@ export class PurchaseRequestController {
 
   @Roles(Role.Storage)
   @Patch(':id/receive')
-  receive(@Body() dto: ReceivePurchaseRequestDto, @Param('id', ParseIntPipe) id: number, @Request() req) {
-    return this.service.receive(id, dto, req.user['id']);
+  receive(@Param('id', ParseIntPipe) id: number) {
+    return this.service.receive(id);
   }
 
   @Roles(Role.ProductionManager)
