@@ -129,6 +129,39 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@media print {
+  /* Prevent unwanted breaks inside important blocks */
+  .page-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Force manual page break before element */
+  .page-break-before {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  /* Clean look for printed page */
+  body {
+    background: white !important;
+  }
+
+  .shadow-lg {
+    box-shadow: none !important;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .print-page {
+    width: 210mm;
+    min-height: 297mm;
+    page-break-after: always;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

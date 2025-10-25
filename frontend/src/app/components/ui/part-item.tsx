@@ -13,6 +13,7 @@ import { StatusBadge } from "./status-badge";
 import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
 import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
 import { UserRole } from "@/app/enum/user-role.enum";
+import { useRouter } from "next/navigation"; // ✅ correct import
 
 type Part = { id: number; name: string; qty: number };
 
@@ -26,16 +27,9 @@ type PartItemProps = {
   purchaseRequestId?: number;
   remark?: string;
 } & (
-  | {
-      mode: "request";
-      status: SparePartRequestStatus | string;
-    }
-  | {
-      mode: "purchase";
-      status: SparePartPurchaseStatus | string;
-    }
+  | { mode: "request"; status: SparePartRequestStatus | string }
+  | { mode: "purchase"; status: SparePartPurchaseStatus | string }
 );
-
 
 export function PartItem(props: PartItemProps) {
   const {
@@ -48,39 +42,55 @@ export function PartItem(props: PartItemProps) {
     className,
     purchaseRequestId,
     remark,
-  } = props;  const [status, setStatus] = useState(props.status);
+  } = props;
 
-  const handleOpenPDF = () => {
-    const baseUrl =
-      mode === "request" ? "/form/requisition-form" : "/form/purchase-order";
-    window.open(baseUrl, "_blank");
+  const router = useRouter(); // ✅ top-level hook
+  const [status, setStatus] = useState(props.status);
+
+  // ✅ Role mapping for URL
+  const rolePathMap: Record<UserRole, string> = {
+    [UserRole.MaintenanceTech]: "maintenance-technician",
+    [UserRole.MaintenanceManager]: "maintenance-manager",
+    [UserRole.ProductionManager]: "production-manager",
+    [UserRole.Storage]: "storage",
   };
 
-  const statusInfo =
-    mode === "request"
-      ? sparePartRequestStatusMap[status as SparePartRequestStatus] || {
-          label: "Unknown",
-          color: "bg-gray-200 text-gray-600",
-        }
-      : sparePartPurchaseStatusMap[status as SparePartPurchaseStatus] || {
-          label: "Unknown",
-          color: "bg-gray-200 text-gray-600",
-        };
+  // ✅ Correct handleOpenPDF using router.push
+  const handleOpenPDF = (
+    mode: "request" | "purchase",
+    role: UserRole,
+    id: number | string
+  ) => {
+    const rolePath = rolePathMap[role];
+    if (!rolePath) {
+      console.error("Invalid role for handleOpenPDF:", role);
+      return;
+    }
+
+    const basePath =
+      mode === "request"
+        ? "part-request-detail/requisition-form"
+        : "part-purchase-detail/purchase-order";
+
+    const url = `/role-page/${rolePath}/${basePath}/${id}`;
+    router.push(url);
+  };
 
   const canPrintPDF =
     (mode === "request" && status === SparePartRequestStatus.APPROVED) ||
     (mode === "purchase" && status === SparePartPurchaseStatus.APPROVED);
 
-    const normalizeStatus = <T extends Record<string, any>>(status: string, enumType: T): T[keyof T] => {
-      if (!status) return Object.values(enumType)[0];
-      const key = status.toUpperCase().replace(/\s+/g, "_");
-      return enumType[key as keyof typeof enumType];
-    };
+  const normalizeStatus = <T extends Record<string, any>>(
+    status: string,
+    enumType: T
+  ): T[keyof T] => {
+    if (!status) return Object.values(enumType)[0];
+    const key = status.toUpperCase().replace(/\s+/g, "_");
+    return enumType[key as keyof typeof enumType];
+  };
 
   return (
-    <div
-      className={`border rounded-lg p-5 mb-5 shadow-sm bg-white ${className}`}
-    >
+    <div className={`border rounded-lg p-5 mb-5 shadow-sm bg-white ${className}`}>
       {/* Header */}
       <div className="flex justify-between items-center border-b pb-3 mb-3">
         <div>
@@ -94,15 +104,22 @@ export function PartItem(props: PartItemProps) {
             Date: {new Date(requestedDate).toLocaleString()}
           </p>
         </div>
-        <StatusBadge type={mode} status={normalizeStatus(status, mode ==="request" ? SparePartRequestStatus : SparePartPurchaseStatus)} />
+        <StatusBadge
+          type={mode}
+          status={normalizeStatus(
+            status,
+            mode === "request"
+              ? SparePartRequestStatus
+              : SparePartPurchaseStatus
+          )}
+        />
       </div>
 
-      {/* Parts Section */}
+      {/* Parts Table */}
       <div>
         <h3 className="font-semibold text-gray-700 mb-2">
           {mode === "request" ? "Parts Requested" : "Parts to Purchase"}
         </h3>
-
         {parts.length === 0 ? (
           <p className="text-sm text-gray-500 italic">
             ไม่มีรายการอะไหล่ในคำขอนี้
@@ -112,9 +129,7 @@ export function PartItem(props: PartItemProps) {
             <table className="min-w-full text-sm text-left">
               <thead className="bg-gray-50 border-b">
                 <tr>
-                  <th className="px-4 py-2 font-medium text-gray-700 w-16">
-                    #
-                  </th>
+                  <th className="px-4 py-2 font-medium text-gray-700 w-16">#</th>
                   <th className="px-4 py-2 font-medium text-gray-700">
                     Part Name
                   </th>
@@ -141,8 +156,8 @@ export function PartItem(props: PartItemProps) {
           </div>
         )}
 
-        {/* Remark (for purchase mode only) */}
-        {mode === "purchase" && remark &&(
+        {/* Remark */}
+        {mode === "purchase" && remark && (
           <div className="mt-3 p-3 bg-gray-50 border rounded">
             <h4 className="font-medium text-gray-700 mb-1">หมายเหตุ:</h4>
             <p className="text-sm text-gray-600 whitespace-pre-wrap">{remark}</p>
@@ -158,11 +173,9 @@ export function PartItem(props: PartItemProps) {
             status={status as SparePartRequestStatus}
             role={role}
             purchaseRequestId={purchaseRequestId}
-            setStatus={
-              setStatus as React.Dispatch<
-                React.SetStateAction<SparePartRequestStatus>
-              >
-            }
+            setStatus={setStatus as React.Dispatch<
+              React.SetStateAction<SparePartRequestStatus>
+            >}
           />
         )}
 
@@ -171,17 +184,15 @@ export function PartItem(props: PartItemProps) {
             purchaseRequestId={id}
             status={status as SparePartPurchaseStatus}
             role={role}
-            setStatus={
-              setStatus as React.Dispatch<
-                React.SetStateAction<SparePartPurchaseStatus>
-              >
-            }
+            setStatus={setStatus as React.Dispatch<
+              React.SetStateAction<SparePartPurchaseStatus>
+            >}
           />
         )}
 
         {canPrintPDF && (
           <Button
-            onClick={handleOpenPDF}
+            onClick={() => handleOpenPDF(mode, role, id)} // ✅ fixed
             className="bg-gray-200 hover:bg-gray-300 text-gray-700 flex items-center gap-1"
           >
             <Printer size={16} /> PDF
