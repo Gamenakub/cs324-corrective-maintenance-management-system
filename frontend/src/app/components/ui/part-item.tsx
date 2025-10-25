@@ -142,7 +142,7 @@ export function PartItem(props: PartItemProps) {
         )}
 
         {/* Remark (for purchase mode only) */}
-        {mode === "purchase" && (
+        {mode === "purchase" && remark &&(
           <div className="mt-3 p-3 bg-gray-50 border rounded">
             <h4 className="font-medium text-gray-700 mb-1">หมายเหตุ:</h4>
             <p className="text-sm text-gray-600 whitespace-pre-wrap">{remark}</p>
