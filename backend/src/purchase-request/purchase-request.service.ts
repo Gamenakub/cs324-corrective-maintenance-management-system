@@ -6,6 +6,7 @@ import { DbService } from '../db/db.service';
 import { withTx } from '../db/tx';
 import { DecidePurchaseRequestDto } from './dto/decide-purchase-request.dto';
 import { SparePartRequest } from 'src/spare-part-request/dto/spr-response.dto';
+import { SparePartRequestStatus } from 'src/spare-part-request/enums/spare-part-request-status.enum';
 
 type PurchaseRequestItem = {
   partId: number;
@@ -95,22 +96,24 @@ export class PurchaseRequestService {
     );
   }
 
-  async approve(purchaseRequestId: number, approverUserId: string): Promise<PurchaseRequest> {
-    const pr = await this.repo.findById(purchaseRequestId);
+async approve(purchaseRequestId: number, approverUserId: string): Promise<PurchaseRequest> {
+  return withTx(this.db, async (conn) => {
+    const pr = await this.repo.findByIdForUpdateTx(conn, purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
-    if (pr.status !== PurchaseRequestStatus.WAITING_FOR_APPROVAL)
-      throw new BadRequestException('PR must be WAITING_FOR_APPROVE');
+    
+    await this.repo.updateStatusTx(conn, pr.purchase_request_id, PurchaseRequestStatus.APPROVED, approverUserId, null);
+    await this.repo.updateSPRStatusTx(conn, pr.spare_part_request_id, SparePartRequestStatus.APPROVED);
 
-    await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.APPROVE, approverUserId, null);
-    const updated = await this.repo.findById(pr.purchase_request_id);
+    const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
     return this.toObj(updated!);
-  }
+  });
+}
 
   async reject(purchaseRequestId: number, dto: DecidePurchaseRequestDto, approverUserId: string): Promise<PurchaseRequest> {
     const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
 
-    await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.REJECT, approverUserId, dto.reason ?? null);
+    await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.REJECTED, approverUserId, dto.reason ?? null);
     const updated = await this.repo.findById(pr.purchase_request_id);
     return this.toObj(updated!);
   }
@@ -118,7 +121,7 @@ export class PurchaseRequestService {
   async markOrdered(purchaseRequestId: number, _buyerUserId: string): Promise<PurchaseRequest> {
     const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
-    if (pr.status !== PurchaseRequestStatus.APPROVE)
+    if (pr.status !== PurchaseRequestStatus.APPROVED)
       throw new BadRequestException('PR must be APPROVE before ORDERED');
 
     await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.ORDERED, pr.considered_by, null);

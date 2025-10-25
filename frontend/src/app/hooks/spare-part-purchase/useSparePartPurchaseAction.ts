@@ -46,13 +46,7 @@ export function useSparePartPurchaseAction() {
       }
 
       else if (action === 'receive-purchase-request') {
-        if (!payload?.items?.length) {
-          throw new Error('ต้องระบุรายการอะไหล่ที่ได้รับ');
-        }
         url = `${baseUrl}/purchase-request/${purchaseRequestId}/receive`;
-        body = JSON.stringify({
-          items: payload.items,
-        });
       }
 
       else if (action === 'comment-purchase-request') {

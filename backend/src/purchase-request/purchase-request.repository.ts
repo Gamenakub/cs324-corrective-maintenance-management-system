@@ -101,6 +101,18 @@ async findAll(): Promise<PRRow[]> {
     );
   }
 
+  async updateSPRStatusTx(conn: any, sparePartRequestId: number, status: string) {
+    return execTx(
+      conn,
+      `
+      UPDATE spare_part_request
+      SET status = ?
+      WHERE spare_part_request_id = ?
+      `,
+      [status, sparePartRequestId],
+    );
+  }
+
 async findItemsByPRId(id: number): Promise<PRItemRow[]> {
   return this.db.queryRows<PRItemRow>(
     `SELECT 
