@@ -114,13 +114,23 @@ export class RequestRepository {
     );
   }
 
-  async list() {
+async findAll(status?: string) {
+  if (status) {
     return this.db.queryRows<RRRow>(
       `SELECT repair_request_id, request_date, requested_by, request_to, status
        FROM repair_request
+       WHERE status = ?
        ORDER BY repair_request_id ASC`,
+      [status],
     );
   }
+
+  return this.db.queryRows<RRRow>(
+    `SELECT repair_request_id, request_date, requested_by, request_to, status
+     FROM repair_request
+     ORDER BY repair_request_id ASC`,
+  );
+}
 
   async updateRequestStatus(id: number, status: string) {
     return this.db.exec(

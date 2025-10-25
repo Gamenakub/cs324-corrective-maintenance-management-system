@@ -14,7 +14,7 @@ export class RequestService {
   constructor(
     private readonly db: DbService,
     private readonly repo: RequestRepository,
-  ) {}
+  ) { }
 
   private formatDate(d: Date) {
     const y = d.getFullYear();
@@ -28,8 +28,8 @@ export class RequestService {
     serialNo: r.serial_no ?? null,
     description: r.req_description ?? r.description ?? null,
     expectedDate: r.expected_date
-    ? new Date(r.expected_date).toISOString()
-    : null,
+      ? new Date(r.expected_date).toISOString()
+      : null,
     machineName: r.machine_name ?? null,
     machineStatus: r.machine_status ?? null,
     repairStatus: r.repair_status ?? null,
@@ -37,17 +37,17 @@ export class RequestService {
     machineDescription: r.machine_description ?? null,
   });
 
-private toObj = (r: any): RepairRequestResponseDto => ({
-  repairRequestId: r.repair_request_id,
-  requestedBy: r.requested_by,
-  requestTo: r.request_to,
-  requestDate:
-    r.request_date instanceof Date
-      ? this.formatDate(r.request_date)
-      : String(r.request_date),
-  status: r.status,
-  machine: Array.isArray(r.machine) ? r.machine : [],
-});
+  private toObj = (r: any): RepairRequestResponseDto => ({
+    repairRequestId: r.repair_request_id,
+    requestedBy: r.requested_by,
+    requestTo: r.request_to,
+    requestDate:
+      r.request_date instanceof Date
+        ? this.formatDate(r.request_date)
+        : String(r.request_date),
+    status: r.status,
+    machine: Array.isArray(r.machine) ? r.machine : [],
+  });
 
   async createRepairRequest(dto: CreateRepairRequestsDto): Promise<RepairRequestResponseDto[]> {
     const inserted: RRRow[] = [];
@@ -89,8 +89,8 @@ private toObj = (r: any): RepairRequestResponseDto => ({
     return inserted.map((rr) => this.toObj(rr));
   }
 
-  async list(): Promise<RepairRequestResponseDto[]> {
-    const rows = await this.repo.list();
+  async list(status?: string): Promise<RepairRequestResponseDto[]> {
+    const rows = await this.repo.findAll(status);
     return rows.map((r) => this.toObj(r));
   }
 
@@ -105,11 +105,11 @@ private toObj = (r: any): RepairRequestResponseDto => ({
       .filter(r => r.machine_id)
       .map(r => this.toMachineReqObj(r));
 
-const result = this.toObj({
-  ...base,
-  machine: machines,
-});
-return result;
+    const result = this.toObj({
+      ...base,
+      machine: machines,
+    });
+    return result;
   }
 
   async acceptRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
@@ -124,17 +124,17 @@ return result;
   }
 
   async dispatchRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
-  const req = await this.repo.findById(repairRequestId);
-  if (!req) throw new NotFoundException('Repair request not found');
+    const req = await this.repo.findById(repairRequestId);
+    if (!req) throw new NotFoundException('Repair request not found');
 
-  if (req.status !== RequestStatus.ACCEPTED) {
-    throw new BadRequestException('Only accepted requests can be dispatched');
+    if (req.status !== RequestStatus.ACCEPTED) {
+      throw new BadRequestException('Only accepted requests can be dispatched');
+    }
+
+    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.IN_PROGRESS);
+    const updated = await this.repo.findById(repairRequestId);
+    return this.toObj(updated!);
   }
-
-  await this.repo.updateRequestStatus(repairRequestId, RequestStatus.IN_PROGRESS);
-  const updated = await this.repo.findById(repairRequestId);
-  return this.toObj(updated!);
-}
 
 
   async completeRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {

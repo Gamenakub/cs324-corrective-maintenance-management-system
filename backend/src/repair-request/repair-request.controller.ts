@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Patch, ParseIntPipe, Param  } from '@nestjs/common';
+import { Body, Controller, Get, Post, Patch, ParseIntPipe, Param, Query  } from '@nestjs/common';
 import { RequestService } from './repair-request.service';
 import {
   CreateRepairRequestsDto,
@@ -26,11 +26,11 @@ export class RequestController {
 
   @Get()
   async list(
-    // @Query('status') status?: string,
+    @Query('status') status?: string,
     // @Query('machine_id') machineId?: string,
     // @Query('requested_by') requestedBy?: string,
   ): Promise<RepairRequestResponseDto[]> {
-    return this.service.list();
+    return this.service.list(status?);
   }
 
   @Roles(Role.MaintenanceManager)

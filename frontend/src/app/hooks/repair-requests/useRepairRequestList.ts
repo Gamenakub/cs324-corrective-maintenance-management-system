@@ -10,7 +10,7 @@ export type RepairRequest = {
   status: string;
 };
 
-export function useRepairRequestList() {
+export function useRepairRequestList(status?: string) {
   const [requests, setRequests] = useState<RepairRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +23,8 @@ export function useRepairRequestList() {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-request`, {
+        const query = status ? `?status=${encodeURIComponent(status)}` : '';
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-request${query}`, {
           method: 'GET',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -49,7 +50,6 @@ export function useRepairRequestList() {
     return () => {
       alive = false;
     };
-  }, []);
-
+  }, [status]);
   return { requests, loading, error };
 }
