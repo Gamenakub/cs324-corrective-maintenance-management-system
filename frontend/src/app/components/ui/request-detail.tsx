@@ -43,26 +43,26 @@ export function RequestDetail({
   const [techDialogOpen, setTechDialogOpen] = useState(false);
   const [tempTechSelection, setTempTechSelection] = useState<string | null>(null);
   const [currentMachineIndex, setCurrentMachineIndex] = useState<number | null>(null);
- const handleAction = async (
-  action:
-    | "accept-request"
-    | "dispatch"
-    | "complete"
-    | "accept-result"
-    | "reject-result",
-  nextStatus: RepairRequestStatus,
-  successMsg: string,
-  payload?: any
-) => {
-  try {
-    console.log(`Performing action "${action}" on request ID ${reqId} with payload:`, payload);
-    await performRepairAction(action, reqId, payload);
-    setStatus(nextStatus);
-    alert(successMsg);
-  } catch (err) {
-    console.error(`Action "${action}" failed:`, err);
-  }
-};
+  const handleAction = async (
+    action:
+      | "accept-request"
+      | "dispatch"
+      | "complete"
+      | "accept-result"
+      | "reject-result",
+    nextStatus: RepairRequestStatus,
+    successMsg: string,
+    payload?: any
+  ) => {
+    try {
+      console.log(`Performing action "${action}" on request ID ${reqId} with payload:`, payload);
+      await performRepairAction(action, reqId, payload);
+      setStatus(nextStatus);
+      alert(successMsg);
+    } catch (err) {
+      console.error(`Action "${action}" failed:`, err);
+    }
+  };
 
 
   // --- Technician Assign Dialog ---

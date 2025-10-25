@@ -23,7 +23,7 @@ type PartItemProps = {
   parts: Part[];
   role: UserRole;
   className?: string;
-  purchaseRequestId: number | null;
+  purchaseRequestId?: number;
 } & (
   | {
       mode: "request";

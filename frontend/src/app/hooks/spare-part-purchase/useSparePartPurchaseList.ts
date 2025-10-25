@@ -34,7 +34,7 @@ export function   useSparePartPurchaseList() {
           })),
         }));
         
-        console.log(normalized)
+        console.log("Normalized",normalized)
         if (alive) setPurchases(normalized);
       } catch (err) {
         console.error("โหลดใบสั่งซื้ออะไหล่ล้มเหลว:", err);
