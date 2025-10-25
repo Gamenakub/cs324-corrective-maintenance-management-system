@@ -70,9 +70,7 @@ export function PurchaseActions({
   /** ST → mark as received (In Progress) */
   const handleReceiveRequest = async () => {
     try {
-      await performPurchaseAction("receive-purchase-request", purchaseRequestId, {
-        items: [], // TODO: you can pass received part items if available
-      });
+      await performPurchaseAction("order-purchase-request", purchaseRequestId);
       setStatus(SparePartPurchaseStatus.IN_PROGRESS);
       alert("รับใบขอเบิกและซื้ออะไหล่เรียบร้อยแล้ว");
     } catch {}
@@ -80,8 +78,11 @@ export function PurchaseActions({
 
   /** ST → mark as done */
   const handleReceiveParts = async () => {
-    setStatus(SparePartPurchaseStatus.DONE);
-    alert("รับอะไหล่เข้าคลังเรียบร้อยแล้ว");
+    try {
+      await performPurchaseAction("receive-purchase-request", purchaseRequestId);
+      setStatus(SparePartPurchaseStatus.DONE);
+      alert("รับอะไหล่เข้าคลังเรียบร้อยแล้ว"); 
+    } catch {}
   };
 
   // --- UI rendering ---

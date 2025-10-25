@@ -6,6 +6,7 @@ export type SparePartPurchaseAction =
   | 'approve-purchase-request'
   | 'reject-purchase-request'
   | 'receive-purchase-request'
+  | 'order-purchase-request'
   | 'comment-purchase-request';
 
 export function useSparePartPurchaseAction() {
@@ -47,6 +48,10 @@ export function useSparePartPurchaseAction() {
 
       else if (action === 'receive-purchase-request') {
         url = `${baseUrl}/purchase-request/${purchaseRequestId}/receive`;
+      }
+
+      else if (action === 'order-purchase-request') {
+        url = `${baseUrl}/purchase-request/${purchaseRequestId}/mark-ordered`;
       }
 
       else if (action === 'comment-purchase-request') {
