@@ -24,7 +24,8 @@ export function TaskDetail({
   const [selectedParts, setSelectedParts] = useState<SparePart[]>([]);
   const [confirmData, setConfirmData] = useState<{ partId: number; qty: number } | null>(null);
   const [openConfirmPurchase, setOpenConfirmPurchase] = useState(false);
-
+  const [openCompleteDialog, setOpenCompleteDialog] = useState(false);
+  const [remark, setRemark] = useState("");
   const { performTaskAction, loading } = useRepairTaskAction();
 
   const taskNo = task.taskNo;
@@ -62,17 +63,6 @@ export function TaskDetail({
       alert("✅ ส่งคำขอเบิกอะไหล่เรียบร้อย");
     } catch (err) {
       console.error("❌ Request spare parts error:", err);
-    }
-  };
-
-  const handleCompleteTask = async () => {
-    if (loading) return;
-    try {
-      await performTaskAction("complete", taskNo);
-      alert("ส่งงานสำเร็จแล้ว");
-      setStatus(RepairTaskStatus.COMPLETED);
-    } catch (err) {
-      console.error(err);
     }
   };
 
@@ -213,13 +203,54 @@ export function TaskDetail({
           <Button
             disabled={loading}
             className="bg-emerald-400 hover:bg-yellow-500 text-white"
-            onClick={handleCompleteTask}
+            onClick={() => setOpenCompleteDialog(true)}
           >
             {loading ? "กำลังดำเนินการ..." : "ส่งงานย่อย"}
           </Button>
         )}
       </div>
-
+      {/* Dialog for remark */}
+      <Dialog
+        title="ยืนยันการส่งงานย่อย"
+        open={openCompleteDialog}
+        onOpenChange={setOpenCompleteDialog}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button className="bg-gray-300" onClick={() => setOpenCompleteDialog(false)}>
+              ยกเลิก
+            </Button>
+            <Button
+              className="bg-green-500 text-white"
+              disabled={!remark.trim() || loading}
+              onClick={async () => {
+                try {
+                  await performTaskAction("complete", taskNo, { remark });
+                  alert("ส่งงานสำเร็จแล้ว");
+                  setStatus(RepairTaskStatus.COMPLETED);
+                  setOpenCompleteDialog(false);
+                } catch (err) {
+                  console.error(err);
+                }
+              }}
+            >
+              ยืนยันส่งงาน
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            หมายเหตุ / รายละเอียดงานที่ดำเนินการ
+          </label>
+          <textarea
+            value={remark}
+            onChange={(e) => setRemark(e.target.value)}
+            rows={4}
+            className="w-full border rounded px-3 py-2 text-sm"
+            placeholder="อธิบายรายละเอียดการซ่อมหรือผลการดำเนินการ..."
+          />
+        </div>
+      </Dialog>
 
       {/* Dialog for part selection */}
       <Dialog

@@ -9,6 +9,8 @@ import type { MachineReqList } from "@/app/dto/machine.dto";
 import type { RepairRequest } from "@/app/dto/repair-request.dto";
 import type { User } from "@/app/dto/user.dto";
 import { useRepairRequestActions } from "@/app/hooks/repair-requests/useRepairRequestAction";
+import { useRepairTaskList } from "@/app/hooks/repair-tasks/useRepairTaskList";
+import { RepairTaskStatus } from "@/app/enum/repair-task-status.enum";
 
 type RequestDetailProps = {
   request: RepairRequest;
@@ -17,6 +19,21 @@ type RequestDetailProps = {
   })[];
   technicians: User[];
   role: "MM" | "PM" | "MT" | "ST";
+  tasks?: {
+    taskNo: number;
+    repairRequestId: number;
+    technicianId: string;
+    taskStatus: RepairTaskStatus;
+    startTime: string | null;
+    endTime: string | null;
+    machine: {
+      machineId: number;
+      serialNo: string;
+      description: string | null;
+      expectedDate: string | null;
+      machineName: string;
+    } | null;
+  }[];
 };
 
 export function RequestDetail({
@@ -38,6 +55,8 @@ export function RequestDetail({
 
   const [status, setStatus] = useState<RepairRequestStatus>(initialStatus);
   const { performRepairAction, loading } = useRepairRequestActions();
+  const { tasks, loading: taskLoading, error: taskError } = useRepairTaskList(reqId);
+
 
   // --- Technician dialog state ---
   const [techDialogOpen, setTechDialogOpen] = useState(false);
@@ -64,6 +83,15 @@ export function RequestDetail({
     }
   };
 
+  const [selectedTasks, setSelectedTasks] = useState<number[]>([]);
+
+  const toggleTask = (taskNo: number) => {
+    setSelectedTasks((prev) =>
+      prev.includes(taskNo)
+        ? prev.filter((t) => t !== taskNo)
+        : [...prev, taskNo]
+    );
+  };
 
   // --- Technician Assign Dialog ---
   const openTechDialog = (machineIdx: number) => {
@@ -100,8 +128,6 @@ export function RequestDetail({
   const machineHasTech = (m: MachineReqList & { selectedTech?: string | null }) =>
     Boolean(m.selectedTech);
 
-
-  console.log(technicians);
   return (
     <div className="max-w-4xl mx-auto bg-white shadow rounded-lg py-4 px-4 mt-4 space-y-4">
       {/* Header */}
@@ -129,44 +155,87 @@ export function RequestDetail({
         </div>
       </div>
 
-      {/* Machines */}
-      {machines.length === 0 ? (
-        <div className="text-gray-500 text-sm italic">
-          ไม่มีเครื่องจักรในคำขอนี้
+      {status === RepairRequestStatus.IN_PROGRESS ? (
+        <div>
+          <h2 className="font-semibold text-gray-800 mb-2">งานย่อย (Tasks)</h2>
+          {(!tasks || tasks.length === 0) ? (
+            <p className="text-gray-500 text-sm italic">
+              ยังไม่มีงานย่อยในคำขอนี้
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {tasks.map((task) => (
+                <div
+                  key={task.taskNo}
+                  className="flex justify-between items-center border rounded-lg p-3 hover:bg-gray-50"
+                >
+                  <div>
+                    <p className="font-medium text-gray-800">
+                      งานย่อย #{task.taskNo}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      เครื่องจักร: {task.machine?.machineName}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      ผู้รับผิดชอบ: {task.technicianId}
+                    </p>
+                  </div>
+
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={selectedTasks.includes(task.taskNo)}
+                      onChange={() => toggleTask(task.taskNo)}
+                      className="w-4 h-4"
+                    />
+                    <span>เสร็จสิ้น</span>
+                  </label>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
-        machines.map((m, index) => (
-          <div key={`${m.machineId}-${index}`} className="border-b pb-3 mt-2">
-            <p className="font-medium text-gray-700">เครื่องจักร: {m.machineName}</p>
-            <p className="text-sm">{m.description ?? "-"}</p>
-            <p className="text-sm text-gray-500">
-              Deadline: {fmtDateTime((m as any).expectedDate)}
-            </p>
+        <>{/* Machines */}
+        {machines.length === 0 ? (
+          <div className="text-gray-500 text-sm italic">
+            ไม่มีเครื่องจักรในคำขอนี้
+          </div>
+        ) : (
+          machines.map((m, index) => (
+            <div key={`${m.machineId}-${index}`} className="border-b pb-3 mt-2">
+              <p className="font-medium text-gray-700">เครื่องจักร: {m.machineName}</p>
+              <p className="text-sm">{m.description ?? "-"}</p>
+              <p className="text-sm text-gray-500">
+                Deadline: {fmtDateTime((m as any).expectedDate)}
+              </p>
 
-            {/* Technician Assignment */}
-            <div className="flex gap-2 mt-2 flex-wrap">
-              {status === RepairRequestStatus.ACCEPTED && role === "MM" && (
-                <Button
-                  className="bg-indigo-400 hover:bg-indigo-500 text-white"
-                  onClick={() => openTechDialog(index)}
-                >
-                  เลือกช่างซ่อม
-                </Button>
+              {/* Technician Assignment */}
+              <div className="flex gap-2 mt-2 flex-wrap">
+                {status === RepairRequestStatus.ACCEPTED && role === "MM" && (
+                  <Button
+                    className="bg-indigo-400 hover:bg-indigo-500 text-white"
+                    onClick={() => openTechDialog(index)}
+                  >
+                    เลือกช่างซ่อม
+                  </Button>
+                )}
+              </div>
+
+              {m.selectedTech && (
+                <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded mt-2 inline-block">
+                  ช่างซ่อมบำรุง: ({m.selectedTech}) {" - "}
+                  {
+                    technicians.find(
+                      (t) => String(t.userId) === String(m.selectedTech)
+                    )?.name
+                  }
+                </span>
               )}
             </div>
-
-            {m.selectedTech && (
-              <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded mt-2 inline-block">
-                ช่างซ่อมบำรุง: ({m.selectedTech}) {" - "}
-                {
-                  technicians.find(
-                    (t) => String(t.userId) === String(m.selectedTech)
-                  )?.name
-                }
-              </span>
-            )}
-          </div>
-        ))
+          ))
+        )}
+        </>
       )}
 
       {/* Flow Buttons */}
@@ -217,20 +286,27 @@ export function RequestDetail({
       )}
 
       {status === RepairRequestStatus.IN_PROGRESS && role === "MM" && (
-        <Button
-          className="bg-yellow-500 text-white"
-          onClick={() =>
-            handleAction(
-              "complete",
-              RepairRequestStatus.WAITING_FOR_APPROVAL,
-              "ส่งผลการซ่อมเรียบร้อยแล้ว"
-            )
-          }
-          disabled={loading}
-        >
-          {loading ? "กำลังส่งผล..." : "ส่งผลการซ่อมทั้งหมด"}
-        </Button>
-      )}
+      <Button
+        className="bg-yellow-500 text-white"
+        onClick={() => {
+          const completed = selectedTasks;
+          const notCompleted = tasks
+            ?.filter((t) => !selectedTasks.includes(t.taskNo))
+            .map((t) => t.taskNo) ?? [];
+
+          handleAction(
+            "complete",
+            RepairRequestStatus.CLOSED,
+            "ส่งผลการซ่อมเรียบร้อยแล้ว",
+            { completed, notCompleted }
+          );
+        }}
+        disabled={loading}
+      >
+        {loading ? "กำลังส่งผล..." : "ส่งผลการซ่อมทั้งหมด"}
+      </Button>
+    )}
+
 
       {status === RepairRequestStatus.WAITING_FOR_APPROVAL && role === "PM" && (
         <div className="flex gap-2">

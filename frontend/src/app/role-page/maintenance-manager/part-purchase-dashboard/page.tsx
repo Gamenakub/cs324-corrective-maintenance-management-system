@@ -9,8 +9,6 @@ import { useSparePartPurchaseList } from "@/app/hooks/spare-part-purchase/useSpa
 
 export default function PartRequestDashboard() {
   const { purchases, loading } = useSparePartPurchaseList();
-  console.log("purchase list:",purchases)
-          console.log()
 
   return (
     <div className="min-h-screen flex relative">

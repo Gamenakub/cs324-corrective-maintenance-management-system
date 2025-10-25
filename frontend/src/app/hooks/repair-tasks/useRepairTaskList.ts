@@ -19,7 +19,7 @@ export type RepairTask = {
   } | null;
 };
 
-export function useRepairTaskList() {
+export function useRepairTaskList(repairRequestId?: string | number) {
   const [tasks, setTasks] = useState<RepairTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,14 +32,18 @@ export function useRepairTaskList() {
         setLoading(true);
         setError(null);
 
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/repair-task/my-task`,
-          {
-            method: 'GET',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-          },
-        );
+        let url: URL;
+        if (repairRequestId) {
+          url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/repair-task?=${repairRequestId}`);
+        } else {
+          url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/repair-task/my-task`);
+        }
+
+        const res = await fetch(url.toString(), {
+          method: 'GET',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+        });
 
         if (!res.ok) {
           const text = await res.text().catch(() => '');
@@ -47,8 +51,8 @@ export function useRepairTaskList() {
         }
 
         const data = await res.json();
+        console.log("data:",data)
         const items = Array.isArray(data) ? data : data.items ?? [];
-        console.log(items)
 
         if (alive) setTasks(items);
       } catch (e: any) {
@@ -62,7 +66,7 @@ export function useRepairTaskList() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [repairRequestId]); // re-fetch when ID changes
 
   return { tasks, loading, error };
 }
