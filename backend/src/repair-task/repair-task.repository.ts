@@ -96,12 +96,12 @@ export class RepairTaskRepository {
     );
   }
 
-  // log ตอน COMPLETE
-  async insertStatusLog(taskNo: number, repairRequestId: number, status: string) {
+  // log ตอนดำเนินการ
+  async insertStatusLog(taskNo: number, status: string) {
     return this.db.exec(
-      `INSERT INTO status_log (task_no, repair_request_id, status, datetime)
-       VALUES (?, ?, ?, NOW())`,
-      [taskNo, repairRequestId, status],
+      `INSERT INTO status_log (task_no, status, datetime)
+       VALUES (?, ?, NOW())`,
+      [taskNo, status],
     );
   }
 
@@ -128,12 +128,28 @@ export class RepairTaskRepository {
   // รายการงานตามคำขอ
   async listByRequest(repairRequestId: number): Promise<TaskRow[]> {
     return this.db.queryRows<TaskRow>(
-      `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM repair_task
-       WHERE repair_request_id = ?
-       ORDER BY task_no ASC`,
-      [repairRequestId],
-    );
+          `SELECT 
+        rt.task_no,
+        rt.repair_request_id,
+        rt.technician_id,
+        rt.task_status,
+        rt.start_date,
+        rt.end_date,
+        mtl.machine_id,
+        mtl.description AS req_description,
+        mtl.expected_date,
+        mc.serial_no,
+        mc.machine_name
+     FROM repair_task rt
+     LEFT JOIN machine_task_list mtl 
+       ON rt.task_no = mtl.task_no 
+       AND rt.repair_request_id = mtl.repair_request_id
+     LEFT JOIN machine mc 
+       ON mtl.machine_id = mc.machine_id
+     WHERE rt.repair_request_id = ?
+     ORDER BY rt.task_no ASC`,
+    [repairRequestId],
+  );
   }
 
   // งานของช่าง (มีตัวกรองสถานะ)

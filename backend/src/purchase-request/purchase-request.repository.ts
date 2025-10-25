@@ -229,4 +229,8 @@ export class PurchaseRequestRepository {
       [comment, PurchaseRequestStatus.WAITING_FOR_APPROVAL, id],
     );
   }
+
+  async addLog() {
+    
+  }
 }
