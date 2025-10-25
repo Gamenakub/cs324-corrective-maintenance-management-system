@@ -108,6 +108,8 @@ private toObj = (t: any): RepairTaskResponseDto => {
     throw new ForbiddenException('You are not assigned to this task');
   }
 
+  console.log(task.task_status);
+
   if (task.task_status !== RepairTaskStatus.IN_PROGRESS) {
     throw new BadRequestException('Task must be IN_PROGRESS to complete');
   }

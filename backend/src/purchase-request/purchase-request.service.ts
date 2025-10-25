@@ -95,19 +95,30 @@ export class PurchaseRequestService {
       }),
     );
   }
+  async approve(purchaseRequestId: number, approverUserId: string): Promise<PurchaseRequest> {
+    return withTx(this.db, async (conn) => {
+      const pr = await this.repo.findByIdForUpdateTx(conn, purchaseRequestId);
+      if (!pr) throw new NotFoundException('PurchaseRequest not found');
+      if (pr.status !== PurchaseRequestStatus.WAITING_FOR_APPROVAL)
+        throw new BadRequestException('PR must be WAITING_FOR_APPROVAL before approval');
 
-async approve(purchaseRequestId: number, approverUserId: string): Promise<PurchaseRequest> {
-  return withTx(this.db, async (conn) => {
-    const pr = await this.repo.findByIdForUpdateTx(conn, purchaseRequestId);
-    if (!pr) throw new NotFoundException('PurchaseRequest not found');
+      const items = await this.repo.findItemsByPRIdTx(conn, pr.purchase_request_id);
 
-    await this.repo.updateStatusTx(conn, pr.purchase_request_id, PurchaseRequestStatus.APPROVED, approverUserId, null);
-    await this.repo.updateSPRStatusTx(conn, pr.spare_part_request_id, SparePartRequestStatus.APPROVED);
+      for (const it of items) {
+        const part = await this.repo.selectPartForUpdateTx(conn, it.part_id);
+        if (!part) throw new NotFoundException(`Part ${it.part_id} not found`);
+        const newAvailable = Math.max(0, part.available - it.quantity);
+        await this.repo.updatePartAvailableTx(conn, it.part_id, newAvailable);
+      }
 
-    const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
-    return this.toObj(updated!);
-  });
-}
+      await this.repo.updateStatusTx(conn, pr.purchase_request_id, PurchaseRequestStatus.APPROVED, approverUserId, null);
+
+      await this.repo.updateSPRStatusTx(conn, pr.spare_part_request_id, SparePartRequestStatus.APPROVED);
+
+      const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
+      return this.toObj(updated!);
+    });
+  }
 
   async reject(purchaseRequestId: number, dto: DecidePurchaseRequestDto, approverUserId: string): Promise<PurchaseRequest> {
     const pr = await this.repo.findById(purchaseRequestId);

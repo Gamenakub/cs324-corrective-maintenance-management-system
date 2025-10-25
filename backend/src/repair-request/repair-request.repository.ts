@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DbService } from '../db/db.service';
 import { queryRowsTx, execTx } from '../db/tx-helper';
+import { RepairTaskStatus } from 'src/repair-task/enums/repair-task-status.enum';
 
 export type RRRow = {
   repair_request_id: number;
@@ -139,10 +140,10 @@ export class RequestRepository {
   async getTaskAggregate(repairRequestId: number): Promise<{ total: number; pending: number } | null> {
     const rows = await this.db.queryRows<{ total: number; pending: number }>(
       `SELECT COUNT(*) AS total,
-              SUM(task_status <> 'COMPLETE') AS pending
+              SUM(task_status <> ?) AS pending
        FROM repair_task
        WHERE repair_request_id = ?`,
-      [repairRequestId],
+      [RepairTaskStatus.COMPLETED,repairRequestId],
     );
     return rows[0] ?? null;
   }

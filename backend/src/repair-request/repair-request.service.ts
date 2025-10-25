@@ -146,7 +146,7 @@ return result;
     if (agg.pending > 0)
       throw new BadRequestException('All subtasks must be COMPLETE before finishing the request');
 
-    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.WAITING_FOR_APPROVE);
+    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.CLOSED);
     const updated = await this.repo.findById(repairRequestId);
     return this.toObj(updated!);
   }

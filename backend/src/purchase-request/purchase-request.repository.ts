@@ -35,14 +35,14 @@ export type PartRow = {
 export class PurchaseRequestRepository {
   constructor(private readonly db: DbService) { }
 
-async findAll(): Promise<PRRow[]> {
-  return this.db.queryRows<PRRow>(
-    `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
+  async findAll(): Promise<PRRow[]> {
+    return this.db.queryRows<PRRow>(
+      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
             considered_by, task_no, repair_request_id, remark, spare_part_request_id
      FROM spare_part_purchase
      ORDER BY purchase_request_id DESC`
-  );
-}
+    );
+  }
 
   async findById(id: number): Promise<PRRow | null> {
     const rows = await this.db.queryRows<PRRow>(
@@ -113,9 +113,9 @@ async findAll(): Promise<PRRow[]> {
     );
   }
 
-async findItemsByPRId(id: number): Promise<PRItemRow[]> {
-  return this.db.queryRows<PRItemRow>(
-    `SELECT 
+  async findItemsByPRId(id: number): Promise<PRItemRow[]> {
+    return this.db.queryRows<PRItemRow>(
+      `SELECT 
         l.part_id,
         (SELECT p.part_name 
          FROM spare_part p 
@@ -124,13 +124,13 @@ async findItemsByPRId(id: number): Promise<PRItemRow[]> {
         l.quantity
      FROM spare_part_purchase_list l
      WHERE l.purchase_request_id = ?`,
-    [id],
-  );
-}
+      [id],
+    );
+  }
   async findItemsByPRIdTx(conn: any, id: number): Promise<PRItemRow[]> {
     return queryRowsTx<PRItemRow>(
       conn,
-    `SELECT 
+      `SELECT 
         l.part_id,
         (SELECT p.part_name 
          FROM spare_part p 
@@ -139,7 +139,7 @@ async findItemsByPRId(id: number): Promise<PRItemRow[]> {
         l.quantity
      FROM spare_part_purchase_list l
      WHERE l.purchase_request_id = ?`,
-    [id],
+      [id],
     );
   }
 
@@ -150,6 +150,30 @@ async findItemsByPRId(id: number): Promise<PRItemRow[]> {
          SET quantity = quantity + ?
        WHERE part_id = ?`,
       [inc, partId],
+    );
+  }
+
+  async selectPartForUpdateTx(
+    conn: any,
+    partId: number
+  ): Promise<Pick<PartRow, 'part_id' | 'quantity' | 'available'> | null> {
+    const rows = await queryRowsTx<Pick<PartRow, 'part_id' | 'quantity' | 'available'>>(
+      conn,
+      `SELECT part_id, quantity, available FROM spare_part WHERE part_id = ? FOR UPDATE`,
+      [partId],
+    );
+    return rows[0] ?? null;
+  }
+
+  async updatePartAvailableTx(conn: any, partId: number, newAvailable: number) {
+    return execTx(
+      conn,
+      `
+    UPDATE spare_part
+    SET available = ?
+    WHERE part_id = ?
+    `,
+      [newAvailable, partId],
     );
   }
 
@@ -164,9 +188,9 @@ async findItemsByPRId(id: number): Promise<PRItemRow[]> {
     );
   }
 
-async findSPRById(id: number) {
-  return this.db.queryRows<any>(
-    `SELECT 
+  async findSPRById(id: number) {
+    return this.db.queryRows<any>(
+      `SELECT 
         r.spare_part_request_id,
         r.request_date,
         r.status,
@@ -178,13 +202,13 @@ async findSPRById(id: number) {
      WHERE r.spare_part_request_id = ?
      ORDER BY r.spare_part_request_id DESC
      LIMIT 1`,
-    [id],
-  );
-}
+      [id],
+    );
+  }
 
-async findSPRItems(sprId: number) {
-  return this.db.queryRows<any>(
-    `SELECT 
+  async findSPRItems(sprId: number) {
+    return this.db.queryRows<any>(
+      `SELECT 
         l.part_id,
         (SELECT p.part_name 
          FROM spare_part p 
@@ -193,16 +217,16 @@ async findSPRItems(sprId: number) {
         l.quantity
      FROM spare_part_request_list l
      WHERE l.spare_part_request_id = ?`,
-    [sprId],
-  );
-}
+      [sprId],
+    );
+  }
 
-async addComment(id: number, comment: string) {
-  return this.db.exec(
-    `UPDATE spare_part_purchase
+  async addComment(id: number, comment: string) {
+    return this.db.exec(
+      `UPDATE spare_part_purchase
      SET remark = ?, status = ?
      WHERE purchase_request_id = ?`,
-    [comment,PurchaseRequestStatus.WAITING_FOR_APPROVAL, id],
-  );
-}
+      [comment, PurchaseRequestStatus.WAITING_FOR_APPROVAL, id],
+    );
+  }
 }

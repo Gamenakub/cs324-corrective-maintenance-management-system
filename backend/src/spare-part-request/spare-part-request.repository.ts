@@ -24,7 +24,7 @@ export type PartRow = {
   part_id: number;
   part_name: string;
   unit: string;
-  available: 0 | 1;
+  available: number
   quantity: number;
 };
 
@@ -43,7 +43,7 @@ export type PRItemRow = {
 
 @Injectable()
 export class SparePartRequestRepository {
-  constructor(private readonly db: DbService) {}
+  constructor(private readonly db: DbService) { }
 
   async findTaskLite(taskNo: number) {
     const rows = await this.db.queryRows<{ task_no: number; technician_id: string; task_status: string }>(
@@ -53,13 +53,13 @@ export class SparePartRequestRepository {
     return rows[0] ?? null;
   }
 
-async findAll(): Promise<SPRRow[]> {
-  return this.db.queryRows<SPRRow>(
-    `SELECT spare_part_request_id, request_date, status, requested_by, considered_by, task_no, repair_request_id
+  async findAll(): Promise<SPRRow[]> {
+    return this.db.queryRows<SPRRow>(
+      `SELECT spare_part_request_id, request_date, status, requested_by, considered_by, task_no, repair_request_id
      FROM spare_part_request
      ORDER BY spare_part_request_id DESC`
-  );
-}
+    );
+  }
 
 
   async findPartsByIds(partIds: number[]): Promise<PartRow[]> {
@@ -71,9 +71,9 @@ async findAll(): Promise<SPRRow[]> {
     );
   }
 
-async findSPRById(id: number): Promise<SPRRow & { purchase_request_id?: number | null } | null> {
-  const rows = await this.db.queryRows<any>(
-    `
+  async findSPRById(id: number): Promise<SPRRow & { purchase_request_id?: number | null } | null> {
+    const rows = await this.db.queryRows<any>(
+      `
     SELECT 
       r.spare_part_request_id,
       r.request_date,
@@ -92,15 +92,15 @@ async findSPRById(id: number): Promise<SPRRow & { purchase_request_id?: number |
     WHERE r.spare_part_request_id = ?
     LIMIT 1
     `,
-    [id],
-  );
+      [id],
+    );
 
-  return rows[0] ?? null;
-}
+    return rows[0] ?? null;
+  }
 
-async findSPRItems(id: number): Promise<SPRItemRow[]> {
-  return this.db.queryRows<SPRItemRow>(
-    `SELECT 
+  async findSPRItems(id: number): Promise<SPRItemRow[]> {
+    return this.db.queryRows<SPRItemRow>(
+      `SELECT 
         l.spare_part_request_id,
         l.part_id,
         (SELECT p.part_name 
@@ -110,9 +110,9 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
         l.quantity
      FROM spare_part_request_list l
      WHERE l.spare_part_request_id = ?`,
-    [id],
-  );
-}
+      [id],
+    );
+  }
 
   async listSPRByTask(taskNo: number): Promise<SPRRow[]> {
     return this.db.queryRows<SPRRow>(
@@ -130,6 +130,30 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
          SET status = ?, considered_by = ?, rejected_reason = ?
        WHERE spare_part_request_id = ?`,
       [status, by, reason ?? null, id],
+    );
+  }
+
+  async updateSPRStatusTx(conn: any, sprId: number, status: string, approvedBy?: string | null) {
+    return execTx(
+      conn,
+      `
+    UPDATE spare_part_request
+    SET status = ?, considered_by = ?
+    WHERE spare_part_request_id = ?
+    `,
+      [status, approvedBy ?? null, sprId],
+    );
+  }
+
+  async updatePartAvailableTx(conn: any, partId: number, newAvailable: number) {
+    return execTx(
+      conn,
+      `
+    UPDATE spare_part
+    SET available = ?
+    WHERE part_id = ?
+    `,
+      [newAvailable, partId],
     );
   }
 
@@ -194,10 +218,10 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
     );
   }
 
-  async selectPartForUpdateTx(conn: any, partId: number): Promise<Pick<PartRow, 'part_id'|'quantity'> | null> {
-    const rows = await queryRowsTx<Pick<PartRow, 'part_id'|'quantity'>>(
+  async selectPartForUpdateTx(conn: any, partId: number): Promise<Pick<PartRow, 'part_id' | 'quantity' | 'available'> | null> {
+    const rows = await queryRowsTx<Pick<PartRow, 'part_id' | 'quantity' | 'available'>>(
       conn,
-      `SELECT part_id, quantity FROM spare_part WHERE part_id = ? FOR UPDATE`,
+      `SELECT part_id, quantity, available FROM spare_part WHERE part_id = ? FOR UPDATE`,
       [partId],
     );
     return rows[0] ?? null;
@@ -259,14 +283,14 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
   }
 
   async insertPurchaseRequestTx(conn: any, payload: {
-    requestedBy: string; status: string; taskNo: number; repairRequestId: number;
+    requestedBy: string; status: string; taskNo: number; repairRequestId: number; sparePartRequestId: number;
   }) {
     return execTx(
       conn,
       `INSERT INTO spare_part_purchase
-         (requested_by, status, task_no, repair_request_id, remark)
-       VALUES (?, ?, ?, ?, NULL)`,
-      [payload.requestedBy, payload.status, payload.taskNo, payload.repairRequestId],
+         (requested_by, status, task_no, repair_request_id, remark, spare_part_request_id)
+       VALUES (?, ?, ?, ?, NULL, ?)`,
+      [payload.requestedBy, payload.status, payload.taskNo, payload.repairRequestId,payload.sparePartRequestId],
     );
   }
 
@@ -297,8 +321,8 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
       [prId],
     );
   }
-async getLastInsertedPurchaseIdTx(conn: any): Promise<number> {
-  const rows = await queryRowsTx<{ id: number }>(conn, `SELECT LAST_INSERT_ID() AS id`);
-  return rows[0]?.id ?? 0;
-}
+  async getLastInsertedPurchaseIdTx(conn: any): Promise<number> {
+    const rows = await queryRowsTx<{ id: number }>(conn, `SELECT LAST_INSERT_ID() AS id`);
+    return rows[0]?.id ?? 0;
+  }
 }

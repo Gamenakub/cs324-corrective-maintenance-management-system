@@ -92,6 +92,7 @@ export class SparePartRequestService {
           status: PurchaseRequestStatus.NEW,
           taskNo: dto.taskNo,
           repairRequestId: dto.repairRequestId,
+          sparePartRequestId: sprId
         });
         const prId = await this.repo.getLastInsertedPurchaseIdTx(conn);
         for (const s of shortages) {
@@ -155,13 +156,34 @@ export class SparePartRequestService {
     });
   }
 
-  // หัวหน้าแผนกซ่อมบำรุงอนุมัติหรือปฏิเสธ
-  async approve(sparePartRequestId: number, storageUserId: string) {
-    await this.repo.updateSPRStatus(sparePartRequestId, SparePartRequestStatus.APPROVED, storageUserId);
-    const spr = await this.repo.findSPRById(sparePartRequestId);
-    const items = await this.repo.findSPRItems(sparePartRequestId);
-    return this.toObj({ ...spr!, items });
-  }
+// หัวหน้าแผนกซ่อมบำรุงอนุมัติและลด available ของอะไหล่
+async approve(sparePartRequestId: number, approverUserId: string) {
+  return withTx(this.db, async (conn) => {
+    const spr = await this.repo.selectSPRForUpdateTx(conn, sparePartRequestId);
+    if (!spr) throw new NotFoundException('SparePartRequest not found');
+
+    if (spr.status !== SparePartRequestStatus.NEW) {
+      throw new BadRequestException('Request must be NEW before approval');
+    }
+
+    const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);
+
+    for (const it of items) {
+      const part = await this.repo.selectPartForUpdateTx(conn, it.part_id);
+      if (!part) throw new NotFoundException(`Part ${it.part_id} not found`);
+      const newAvailable = Math.max(0, part.available - it.quantity);
+      await this.repo.updatePartAvailableTx(conn, it.part_id, newAvailable);
+    }
+
+    await this.repo.updateSPRStatusTx(conn, spr.spare_part_request_id, SparePartRequestStatus.APPROVED, approverUserId);
+
+    const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
+    const itemsWithPart = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
+
+    return this.toObj({ ...updated!, items: itemsWithPart });
+  });
+}
+
 
   async reject(dto: DecideSparePartRequestDto, storageUserId: string) {
     await this.repo.updateSPRStatus(dto.sparePartRequestId, SparePartRequestStatus.REJECTED, storageUserId, dto.rejectReason ?? null);
