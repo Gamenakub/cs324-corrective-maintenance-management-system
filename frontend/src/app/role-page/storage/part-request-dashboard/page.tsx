@@ -41,10 +41,7 @@ export default function PartRequestDashboard() {
                   partName: item.partName,
                   quantity: item.quantity,
                 })) ?? [],
-              status:
-                (SparePartRequestStatus[
-                  r.status.toUpperCase() as keyof typeof SparePartRequestStatus
-                ] ?? SparePartRequestStatus.NEW),
+              status: r.status           
             }))}
             actionHref={(row: { id: string | number }) =>
               `/role-page/storage/part-request-detail/${row.id}`

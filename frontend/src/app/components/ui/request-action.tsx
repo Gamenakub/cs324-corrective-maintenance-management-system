@@ -57,28 +57,28 @@ export function RequestActions({
     } catch {}
   };
 
-  // ✅ Storage Receive Request (In Progress)
-  const handleReceiveRequest = async () => {
+  // ✅ Storage Dispatch Parts
+  const handleDispatch = async () => {
     try {
       await performSparePartAction(
-        "receive-spare-part-request",
+        "operate-spare-part-request",
         sparePartRequestId
       );
-      setStatus(SparePartRequestStatus.IN_PROGRESS);
-      alert("รับใบขอเบิกอะไหล่เรียบร้อยแล้ว");
+    setStatus(SparePartRequestStatus.PENDING_RECEIPT);
+    alert("ดำเนินการ/จ่ายอะไหล่เรียบร้อยแล้ว");
     } catch {}
   };
 
-  // ✅ Storage Dispatch Parts
-  const handleDispatch = () => {
-    setStatus(SparePartRequestStatus.PENDING_RECEIPT);
-    alert("ดำเนินการ/จ่ายอะไหล่เรียบร้อยแล้ว");
-  };
-
   // ✅ Maintenance Technician Receive Parts
-  const handleReceiveParts = () => {
+  const handleReceiveParts = async () => {
+    try {
+    await performSparePartAction(
+      "receive-spare-part-request",
+      sparePartRequestId
+    );
     setStatus(SparePartRequestStatus.DONE);
     alert("รับอะไหล่เรียบร้อยแล้ว");
+    } catch {}
   };
 
   // ---- UI ----
@@ -104,19 +104,8 @@ export function RequestActions({
         </>
       )}
 
-      {/* ST รับใบขอเบิกอะไหล่ */}
-      {status === SparePartRequestStatus.APPROVED && role === "ST" && (
-        <Button
-          disabled={loading}
-          className="bg-purple-500 hover:bg-purple-600 text-white"
-          onClick={handleReceiveRequest}
-        >
-          รับใบขอเบิกอะไหล่
-        </Button>
-      )}
-
       {/* ST ดำเนินการตามใบอะไหล่/จ่ายอะไหล่ */}
-      {status === SparePartRequestStatus.IN_PROGRESS && role === "ST" && (
+      {status === SparePartRequestStatus.APPROVED && role === "ST" && (
         <Button
           disabled={loading}
           className="bg-indigo-500 hover:bg-indigo-600 text-white"

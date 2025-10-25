@@ -10,7 +10,7 @@ import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enu
 
 export default function PartRequestDashboard() {
   const { requests, loading } = useSparePartRequestList();
-
+  console.log(requests)
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">
@@ -36,15 +36,12 @@ export default function PartRequestDashboard() {
             data={requests.map((r) => ({
               id: r.sparePartRequestId,
               requestedBy: r.requestedBy,
-              parts:
-                r.parts?.map((item: any) => ({
-                  partName: item.partName,
-                  quantity: item.quantity,
+               parts:
+                r.parts?.map((part: any) => ({
+                  partName: part.partName,  
+                  quantity: part.quantity,
                 })) ?? [],
-              status:
-                (SparePartRequestStatus[
-                  r.status.toUpperCase() as keyof typeof SparePartRequestStatus
-                ] ?? SparePartRequestStatus.NEW),
+              status: r.status,
             }))}
             actionHref={(row: { id: string | number }) =>
               `/role-page/maintenance-manager/part-request-detail/${row.id}`

@@ -1,6 +1,9 @@
 import { StatusBadge } from "../components/ui/status-badge";
+import { RepairRequestStatus } from "../enum/repair-request-status.enum";
+import { RepairTaskStatus } from "../enum/repair-task-status.enum";
 import { SparePartPurchaseStatus } from "../enum/spare-part-purchase-status.enum";
 import { SparePartRequestStatus } from "../enum/spare-part-request-status.enum";
+import { UserStatus } from "../enum/user-status.enum";
 
 export type Column<T> = {
   key: keyof T | string | number; // field name in data OR custom renderer
@@ -40,10 +43,11 @@ export type PartRequestRow = {
   parts: PartItem[];
 };
 
-/* 
-  ✅ Safer parts renderer — renders mini table for readability
-  Handles undefined, empty, or string data gracefully
-*/
+const normalizeStatus = <T extends Record<string, any>>(status: string, enumType: T): T[keyof T] => {
+  if (!status) return Object.values(enumType)[0];
+  const key = status.toUpperCase().replace(/\s+/g, "_");
+  return enumType[key as keyof typeof enumType];
+};
 const renderPartsList = (parts: unknown) => {
   if (!Array.isArray(parts) || parts.length === 0)
     return <span className="text-gray-400 italic">No parts</span>;
@@ -74,14 +78,14 @@ export const tableConfigs: Record<string, Column<any>[]> = {
     { key: "requestedBy", label: "Requested By" },
     { key: "requestedTo", label: "Requested To" },
     { key: "requestDate", label: "Requested By" },
-    { key: "status", label: "Status", render: (row) => <StatusBadge type="repair" status={row.status} /> },
+    { key: "status", label: "Status", render: (row) => <StatusBadge type="repair" status={normalizeStatus(row.status, RepairRequestStatus)} /> },
   ],
   task: [
     { key: "id", label: "Task ID" },
     { key: "machineName", label: "Machine" },
     { key: "description", label: "Description" },
     { key: "expectedDate", label: "DeadLine"},
-    { key: "status", label: "Status", render: (row) => <StatusBadge type="task" status={row.status} /> },
+    { key: "status", label: "Status", render: (row) => <StatusBadge type="task" status={normalizeStatus(row.status, RepairTaskStatus)} /> },
   ],
   partRequest: [
     { key: "id", label: "Request ID" },
@@ -94,7 +98,7 @@ export const tableConfigs: Record<string, Column<any>[]> = {
     {
       key: "status",
       label: "Status",
-      render: (row: PartRequestRow) => <StatusBadge type="request" status={row.status} />,
+      render: (row: PartRequestRow) => <StatusBadge type="request" status={normalizeStatus(row.status, SparePartRequestStatus)} />,
     },
   ],
 
@@ -109,7 +113,7 @@ export const tableConfigs: Record<string, Column<any>[]> = {
     {
       key: "status",
       label: "Status",
-      render: (row: PartPurchaseRow) => <StatusBadge type="purchase" status={row.status} />,
+      render: (row: PartPurchaseRow) => <StatusBadge type="purchase" status={normalizeStatus(row.status, SparePartPurchaseStatus)} />,
     },
   ],
 
@@ -136,7 +140,7 @@ machine: [
   technician: [
     { key: "id", label: "Tech ID" },
     { key: "name", label: "Name" },
-    { key: "status", label: "Status", render: (row) => <StatusBadge type="technician" status={row.status} /> },
+    { key: "status", label: "Status", render: (row) => <StatusBadge type="technician" status={normalizeStatus(row.status, UserStatus)} /> },
   ],
   parts: [
     { key: "id", label: "Part ID" },

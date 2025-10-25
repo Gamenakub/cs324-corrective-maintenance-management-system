@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DbService } from '../db/db.service';
 import { queryRowsTx, execTx } from '../db/tx-helper';
+import { RepairTaskStatus } from './enums/repair-task-status.enum';
 
 export type TaskRow = {
   task_no: number;
@@ -73,7 +74,7 @@ export class RepairTaskRepository {
        FROM repair_task 
        WHERE task_no = ?
        LIMIT 1`,
-      [1],
+      [taskNo],
     );
     return rows[0] ?? null;
   }
@@ -83,7 +84,7 @@ export class RepairTaskRepository {
     return this.db.exec(
       `UPDATE repair_task SET task_status = ?, start_date = ${now ? 'NOW()' : 'start_date'}
        WHERE task_no = ?`,
-      ['in progress', taskNo],
+      [RepairTaskStatus.IN_PROGRESS, taskNo],
     );
   }
 

@@ -44,11 +44,7 @@ export default function MaintenanceDashboard() {
               expectedDate: t.machine?.expectedDate
                 ? new Date(t.machine.expectedDate).toLocaleDateString()
                 : '-',
-              technicianId: t.technicianId,
-              startTime: t.startTime
-                ? new Date(t.startTime).toLocaleString()
-                : '-',
-              status: t.taskStatus ?? RepairTaskStatus.NEW,
+              status: t.taskStatus,
             }))}
             actionHref={(row: { id: string | number }) =>
               `/role-page/maintenance-technician/task-detail/${row.id}`

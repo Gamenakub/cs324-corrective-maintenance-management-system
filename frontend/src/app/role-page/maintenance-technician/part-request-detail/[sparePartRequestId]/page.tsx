@@ -18,7 +18,7 @@ export default function PartRequestDetailPage() {
   const parts =
     detail.parts?.map((item: any) => ({
       id: item.partId,
-      name: `Part-${item.partId}`,
+      name: item.partName,
       qty: item.quantity,
     })) ?? [];
 
@@ -31,10 +31,7 @@ export default function PartRequestDetailPage() {
           key={detail.sparePartRequestId}
           id={detail.sparePartRequestId}
           requestedBy={`User-${detail.requestedBy}`}
-          status={
-            (SparePartRequestStatus[detail.status.toUpperCase() as keyof typeof SparePartRequestStatus]) ||
-            SparePartRequestStatus.NEW
-          }
+          status={detail.status}
           requestedDate={new Date(detail.requestDate).toISOString()}
           parts={parts}
           mode="request"

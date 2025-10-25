@@ -19,12 +19,12 @@ export default function PartRequestDetailPage() {
 
   const purchaseParts = purchaseDetail.parts?.map((item: any) => ({
       id: item.partId,
-      name: `Part-${item.partId}`,
+      name: item.partName,
       qty: item.quantity,
     })) ?? [];
   const requestParts = requestDetail.parts?.map((item: any) => ({
       id: item.partId,
-      name: `Part-${item.partId}`,
+      name: item.partName,
       qty: item.quantity,
     })) ?? [];
 
@@ -40,10 +40,7 @@ export default function PartRequestDetailPage() {
                 key={requestDetail.sparePartRequestId}
                 id={requestDetail.sparePartRequestId}
                 requestedBy={`User-${requestDetail.requestedBy}`}
-                status={
-                  (SparePartRequestStatus[requestDetail.status.toUpperCase() as keyof typeof SparePartRequestStatus]) ||
-                  SparePartRequestStatus.NEW
-                }
+                status={requestDetail.status}
                 requestedDate={String(requestDetail.requestDate)}
                 parts={requestParts}
                 mode="request"
@@ -58,10 +55,7 @@ export default function PartRequestDetailPage() {
                 key={purchaseDetail.purchaseRequestId}
                 id={purchaseDetail.purchaseRequestId}
                 requestedBy={`User-${purchaseDetail.requestedBy}`}
-                status={
-                  (SparePartPurchaseStatus[purchaseDetail.status.toUpperCase() as keyof typeof SparePartPurchaseStatus]) ||
-                  SparePartPurchaseStatus.NEW
-                }
+                status={purchaseDetail.status}
                 requestedDate={String(purchaseDetail.requestDate)}
                 parts={purchaseParts}
                 mode="purchase"

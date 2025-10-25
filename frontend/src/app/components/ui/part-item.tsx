@@ -28,7 +28,7 @@ type PartItemProps =
       parts: Part[];
       mode: "request";
       role: Role;
-      status: SparePartRequestStatus;
+      status: SparePartRequestStatus | string;
       className?: string;
     }
   | {
@@ -38,7 +38,7 @@ type PartItemProps =
       parts: Part[];
       mode: "purchase";
       role: Role;
-      status: SparePartPurchaseStatus;
+      status: SparePartPurchaseStatus | string;
       className?: string;
     };
 
@@ -52,7 +52,6 @@ export function PartItem(props: PartItemProps) {
     window.open(baseUrl, "_blank");
   };
 
-  // 🔹 Pick correct status map
   const statusInfo =
     mode === "request"
       ? sparePartRequestStatusMap[status as SparePartRequestStatus] || {
@@ -67,6 +66,12 @@ export function PartItem(props: PartItemProps) {
   const canPrintPDF =
     (mode === "request" && status === SparePartRequestStatus.APPROVED) ||
     (mode === "purchase" && status === SparePartPurchaseStatus.APPROVED);
+
+  const normalizeStatus = <T extends Record<string, any>>(status: string, enumType: T): T[keyof T] => {
+    if (!status) return Object.values(enumType)[0];
+    const key = status.toUpperCase().replace(/\s+/g, "_");
+    return enumType[key as keyof typeof enumType];
+  };
 
   return (
     <div
@@ -85,7 +90,7 @@ export function PartItem(props: PartItemProps) {
             Date: {new Date(requestedDate).toLocaleString()}
           </p>
         </div>
-        <StatusBadge type={mode} status={status} />
+        <StatusBadge type={mode} status={normalizeStatus(status, mode ==="request" ? SparePartRequestStatus : SparePartPurchaseStatus)} />
       </div>
 
       {/* Parts Section */}

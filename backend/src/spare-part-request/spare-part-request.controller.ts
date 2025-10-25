@@ -40,16 +40,6 @@ export class SparePartRequestController {
     return this.service.create(dto, userId);
   }
 
-  @Roles(Role.Storage)
-  @Patch(':sparePartRequestId/operate')
-  operate(
-    @Param('sparePartRequestId', ParseIntPipe) sparePartRequestId: number,
-    @Req() req: Request,
-  ) {
-    const userId = (req.user as any).id;
-    return this.service.operate(sparePartRequestId, userId);
-  }
-
   @Roles(Role.MaintenanceManager)
   @Patch(':sparePartRequestId/approve')
   approve(
@@ -58,6 +48,16 @@ export class SparePartRequestController {
   ) {
     const userId = (req.user as any).id;
     return this.service.approve(sparePartRequestId, userId);
+  }
+
+  @Roles(Role.Storage)
+  @Patch(':sparePartRequestId/operate')
+  operate(
+    @Param('sparePartRequestId', ParseIntPipe) sparePartRequestId: number,
+    @Req() req: Request,
+  ) {
+    const userId = (req.user as any).id;
+    return this.service.operate(sparePartRequestId, userId);
   }
 
   @Roles(Role.MaintenanceManager)

@@ -21,6 +21,7 @@ export default function PartRequestDetailPage() {
       qty: item.quantity,
     })) ?? [];
 
+    console.log("in detail parts:",parts,detail.parts)
   return (
     <div className="min-h-screen bg-gray-100">
       <PageHeader />

@@ -109,7 +109,7 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
   async updateSPRStatus(id: number, status: SparePartRequestStatus, by: string, reason?: string | null) {
     return this.db.exec(
       `UPDATE spare_part_request
-         SET status = ?, considered_by = ?, reject_reason = ?
+         SET status = ?, considered_by = ?, rejected_reason = ?
        WHERE spare_part_request_id = ?`,
       [status, by, reason ?? null, id],
     );
@@ -197,7 +197,7 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
     return execTx(
       conn,
       `UPDATE spare_part_request SET status = ?, considered_by = ? WHERE spare_part_request_id = ?`,
-      ['APPROVE', by, id],
+      [SparePartRequestStatus.APPROVED, by, id],
     );
   }
 
@@ -205,7 +205,7 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
     return execTx(
       conn,
       `UPDATE spare_part_request SET status = ? WHERE spare_part_request_id = ?`,
-      [SparePartRequestStatus.COMPLETE, id],
+      [SparePartRequestStatus.DONE, id],
     );
   }
 

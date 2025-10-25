@@ -41,7 +41,7 @@ export default function MaintenanceDashboard() {
               requestedBy: r.requestedBy,
               requestedTo: r.requestTo,
               requestDate: new Date(r.requestDate).toLocaleDateString('th-TH'),
-              status: r.status ?? RepairRequestStatus.NEW,
+              status: r.status,
             }))}
             actionHref={(row: { id: string | number }) =>
               `/role-page/maintenance-manager/request-detail/${row.id}`
