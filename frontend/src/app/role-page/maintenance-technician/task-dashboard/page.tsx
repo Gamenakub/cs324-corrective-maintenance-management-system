@@ -9,7 +9,6 @@ import { useRepairTaskList } from '@/app/hooks/repair-tasks/useRepairTaskList';
 
 export default function MaintenanceDashboard() {
   const { tasks, loading, error } = useRepairTaskList();
-
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">

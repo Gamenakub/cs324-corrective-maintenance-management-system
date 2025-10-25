@@ -11,11 +11,7 @@ export default function Page() {
   const { reqId } = useParams<{ reqId: string }>();
   const { request, machines, technicians, loading, error } = useRepairRequestDetail(reqId);
   const { tasks, loading: taskLoading, error: taskError } = useRepairTaskList(reqId);
-  useEffect(() => {
-  if (tasks.length > 0) {
-    console.log("✅ tasks updated:", tasks);
-  }
-}, [tasks]);
+  
   if (loading || taskLoading) return <div className="p-6">กำลังโหลด...</div>;
   if (error || taskError)
     return <div className="p-6 text-red-600">{error || taskError}</div>;

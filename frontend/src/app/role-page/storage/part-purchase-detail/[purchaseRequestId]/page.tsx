@@ -62,6 +62,7 @@ export default function PartRequestDetailPage() {
                 parts={purchaseParts}
                 mode="purchase"
                 role={UserRole.Storage}
+                remark={purchaseDetail.remark}
               />
         </div>
       </div>

@@ -39,7 +39,7 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
             partName: it.part_name ?? it.partName,
             quantity: it.quantity,
           })),
-
+          remark: p.remark,
           sparePartRequest: {
             sparePartRequestId:
               spr.spare_part_request_id ?? spr.sparePartRequestId ?? null,
@@ -56,7 +56,6 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
             })),
           },
         };
-
         if (alive) setDetail(normalized);
       } catch (err) {
         console.error("โหลดรายละเอียดใบสั่งซื้ออะไหล่ล้มเหลว:", err);

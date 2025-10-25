@@ -17,4 +17,5 @@ export interface PurchaseRequest {
   requestDate: Date;
   parts?: PurchaseRequestItem[];
   sparePartRequest?: SparePartRequest;
+  remark?: string;
 }

@@ -10,7 +10,6 @@ export default function Page() {
   const { reqId } = useParams<{ reqId: string }>();
   const { request, machines, technicians, loading, error } = useRepairRequestDetail(reqId);
   const { tasks, loading: taskLoading, error: taskError } = useRepairTaskList(reqId);
-  console.log("tasks", tasks)
 
   if (loading) return <div className="p-6">กำลังโหลด...</div>;
   if (error) return <div className="p-6 text-red-600">{error}</div>;

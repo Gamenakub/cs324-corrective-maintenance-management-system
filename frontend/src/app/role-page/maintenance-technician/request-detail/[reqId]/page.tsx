@@ -4,10 +4,12 @@ import { useParams } from "next/navigation";
 import { PageHeader } from "@/app/components/ui/page-header";
 import { RequestDetail } from "../../../../components/ui/request-detail";
 import { useRepairRequestDetail } from "@/app/hooks/repair-requests/useRepairRequestDetail";
+import { useRepairTaskList } from "@/app/hooks/repair-tasks/useRepairTaskList";
 
 export default function Page() {
   const { reqId } = useParams<{ reqId: string }>();
   const { request, machines, technicians, loading, error } = useRepairRequestDetail(reqId);
+  const { tasks, loading: taskLoading, error: taskError } = useRepairTaskList(reqId);
   
   if (loading) return <div className="p-6">กำลังโหลด...</div>;
   if (error) return <div className="p-6 text-red-600">{error}</div>;
@@ -23,6 +25,7 @@ export default function Page() {
           machines={machines}
           technicians={technicians}
           role="MT"
+          tasks={tasks}
         />
       </div>
     </div>
