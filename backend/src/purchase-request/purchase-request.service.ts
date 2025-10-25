@@ -24,6 +24,7 @@ type PurchaseRequest = {
   requestDate: Date;
   parts?: PurchaseRequestItem[];
   sparePartRequest: SparePartRequest;
+  remark?: string | null;
 };
 
 @Injectable()
@@ -52,6 +53,7 @@ export class PurchaseRequestService {
       requestDate: pr.request_date,
       parts: pr.items ?? [],
       sparePartRequest: pr.sparePartRequest ?? ({} as any),
+      remark: pr.remark,
     };
   }
 

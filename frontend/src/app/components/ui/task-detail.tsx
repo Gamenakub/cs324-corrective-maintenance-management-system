@@ -228,6 +228,7 @@ export function TaskDetail({
                   alert("ส่งงานสำเร็จแล้ว");
                   setStatus(RepairTaskStatus.COMPLETED);
                   setOpenCompleteDialog(false);
+                  window.location.reload();
                 } catch (err) {
                   console.error(err);
                 }

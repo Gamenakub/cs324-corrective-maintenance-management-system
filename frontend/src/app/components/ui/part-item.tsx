@@ -24,6 +24,7 @@ type PartItemProps = {
   role: UserRole;
   className?: string;
   purchaseRequestId?: number;
+  remark?: string;
 } & (
   | {
       mode: "request";
@@ -46,6 +47,7 @@ export function PartItem(props: PartItemProps) {
     role,
     className,
     purchaseRequestId,
+    remark,
   } = props;  const [status, setStatus] = useState(props.status);
 
   const handleOpenPDF = () => {
@@ -136,6 +138,14 @@ export function PartItem(props: PartItemProps) {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* Remark (for purchase mode only) */}
+        {mode === "purchase" && remark &&(
+          <div className="mt-3 p-3 bg-gray-50 border rounded">
+            <h4 className="font-medium text-gray-700 mb-1">หมายเหตุ:</h4>
+            <p className="text-sm text-gray-600 whitespace-pre-wrap">{remark}</p>
           </div>
         )}
       </div>

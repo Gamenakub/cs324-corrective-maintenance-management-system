@@ -63,6 +63,7 @@ export default function PartRequestDetailPage() {
                 parts={purchaseParts}
                 mode="purchase"
                 role={UserRole.MaintenanceManager}
+                remark={purchaseDetail.remark}
               />
         </div>
       </div>

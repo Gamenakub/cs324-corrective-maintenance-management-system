@@ -181,15 +181,17 @@ export function RequestDetail({
                     </p>
                   </div>
 
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={selectedTasks.includes(task.taskNo)}
-                      onChange={() => toggleTask(task.taskNo)}
-                      className="w-4 h-4"
-                    />
-                    <span>เสร็จสิ้น</span>
-                  </label>
+                  {role === "MM" && task.taskStatus === RepairTaskStatus.COMPLETED &&(
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={selectedTasks.includes(task.taskNo)}
+                        onChange={() => toggleTask(task.taskNo)}
+                        className="w-4 h-4"
+                      />
+                      <span>เสร็จสิ้น</span>
+                    </label>
+                  )}
                 </div>
               ))}
             </div>
@@ -277,6 +279,7 @@ export function RequestDetail({
                 "แจกจ่ายงานสำเร็จ",
                 { items }
               );
+              window.location.reload();
             }}
             disabled={loading}
           >
