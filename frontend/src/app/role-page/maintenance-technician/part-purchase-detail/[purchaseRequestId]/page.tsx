@@ -46,6 +46,7 @@ export default function PartRequestDetailPage() {
                 parts={requestParts}
                 mode="request"
                 role={UserRole.MaintenanceTech}
+                purchaseRequestId={purchaseDetail.purchaseRequestId}
               />
         </div>
 

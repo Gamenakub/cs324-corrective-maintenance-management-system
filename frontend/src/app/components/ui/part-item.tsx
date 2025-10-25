@@ -16,31 +16,37 @@ import { UserRole } from "@/app/enum/user-role.enum";
 
 type Part = { id: number; name: string; qty: number };
 
-type PartItemProps =
+type PartItemProps = {
+  id: number;
+  requestedBy: string;
+  requestedDate: string;
+  parts: Part[];
+  role: UserRole;
+  className?: string;
+  purchaseRequestId: number | null;
+} & (
   | {
-      id: number;
-      requestedBy: string;
-      requestedDate: string;
-      parts: Part[];
       mode: "request";
-      role: UserRole;
       status: SparePartRequestStatus | string;
-      className?: string;
     }
   | {
-      id: number;
-      requestedBy: string;
-      requestedDate: string;
-      parts: Part[];
       mode: "purchase";
-      role: UserRole;
       status: SparePartPurchaseStatus | string;
-      className?: string;
-    };
+    }
+);
+
 
 export function PartItem(props: PartItemProps) {
-  const { id, requestedBy, requestedDate, parts, mode, role, className } = props;
-  const [status, setStatus] = useState(props.status);
+  const {
+    id,
+    requestedBy,
+    requestedDate,
+    parts,
+    mode,
+    role,
+    className,
+    purchaseRequestId,
+  } = props;  const [status, setStatus] = useState(props.status);
 
   const handleOpenPDF = () => {
     const baseUrl =
@@ -63,11 +69,11 @@ export function PartItem(props: PartItemProps) {
     (mode === "request" && status === SparePartRequestStatus.APPROVED) ||
     (mode === "purchase" && status === SparePartPurchaseStatus.APPROVED);
 
-  const normalizeStatus = <T extends Record<string, any>>(status: string, enumType: T): T[keyof T] => {
-    if (!status) return Object.values(enumType)[0];
-    const key = status.toUpperCase().replace(/\s+/g, "_");
-    return enumType[key as keyof typeof enumType];
-  };
+    const normalizeStatus = <T extends Record<string, any>>(status: string, enumType: T): T[keyof T] => {
+      if (!status) return Object.values(enumType)[0];
+      const key = status.toUpperCase().replace(/\s+/g, "_");
+      return enumType[key as keyof typeof enumType];
+    };
 
   return (
     <div
@@ -141,6 +147,7 @@ export function PartItem(props: PartItemProps) {
             sparePartRequestId={id}
             status={status as SparePartRequestStatus}
             role={role}
+            purchaseRequestId={purchaseRequestId}
             setStatus={
               setStatus as React.Dispatch<
                 React.SetStateAction<SparePartRequestStatus>

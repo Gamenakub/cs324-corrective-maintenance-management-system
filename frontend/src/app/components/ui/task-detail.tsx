@@ -65,6 +65,17 @@ export function TaskDetail({
     }
   };
 
+  const handleCompleteTask = async () => {
+    if (loading) return;
+    try {
+      await performTaskAction("complete", taskNo);
+      alert("ส่งงานสำเร็จแล้ว");
+      setStatus(RepairTaskStatus.COMPLETED);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   /** ✅ Toggle part selection */
   const togglePartSelection = (part: SparePart) => {
     setSelectedParts((prev) => {
@@ -162,38 +173,53 @@ export function TaskDetail({
       )}
 
       {/* Actions */}
-      <div className="pt-4 flex gap-2 flex-wrap">
-        {role === "MT" && status === RepairTaskStatus.NEW && (
+      <div className="pt-4 flex justify-between items-center flex-wrap gap-2">
+        {/* Left group */}
+        <div className="flex gap-2 flex-wrap">
+          {role === "MT" && status === RepairTaskStatus.NEW && (
+            <Button
+              disabled={loading}
+              className="bg-yellow-400 hover:bg-yellow-500 text-white"
+              onClick={handleAcceptTask}
+            >
+              {loading ? "กำลังดำเนินการ..." : "รับงานย่อย"}
+            </Button>
+          )}
+
+          {role === "MT" && status === RepairTaskStatus.IN_PROGRESS && (
+            <>
+              <Button
+                className="bg-blue-500 hover:bg-blue-600 text-white"
+                onClick={() => setOpenManageParts(true)}
+              >
+                จัดการอะไหล่
+              </Button>
+
+              {selectedParts.length > 0 && (
+                <Button
+                  className="bg-green-500 hover:bg-green-600 text-white"
+                  onClick={handleRequestClick}
+                  disabled={loading}
+                >
+                  {loading ? "กำลังส่งคำขอ..." : "ขอเบิกอะไหล่"}
+                </Button>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Right group */}
+        {role === "MT" && status === RepairTaskStatus.IN_PROGRESS && (
           <Button
             disabled={loading}
-            className="bg-yellow-400 hover:bg-yellow-500 text-white"
-            onClick={handleAcceptTask}
+            className="bg-emerald-400 hover:bg-yellow-500 text-white"
+            onClick={handleCompleteTask}
           >
-            {loading ? "กำลังดำเนินการ..." : "รับงานย่อย"}
+            {loading ? "กำลังดำเนินการ..." : "ส่งงานย่อย"}
           </Button>
         )}
-
-        {role === "MT" && status === RepairTaskStatus.IN_PROGRESS && (
-          <>
-            <Button
-              className="bg-blue-500 hover:bg-blue-600 text-white"
-              onClick={() => setOpenManageParts(true)}
-            >
-              จัดการอะไหล่
-            </Button>
-
-            {selectedParts.length > 0 && (
-              <Button
-                className="bg-green-500 hover:bg-green-600 text-white"
-                onClick={handleRequestClick}
-                disabled={loading}
-              >
-                {loading ? "กำลังส่งคำขอ..." : "ขอเบิกอะไหล่"}
-              </Button>
-            )}
-          </>
-        )}
       </div>
+
 
       {/* Dialog for part selection */}
       <Dialog
