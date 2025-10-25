@@ -89,7 +89,7 @@ export function RequestActions({
       {/* MM อนุมัติหรือปฏิเสธ */}
       {status === SparePartRequestStatus.NEW &&
         role === UserRole.MaintenanceManager &&
-        purchaseRequestId === null && (
+        !purchaseRequestId && (
           <>
             <Button
               disabled={loading}
