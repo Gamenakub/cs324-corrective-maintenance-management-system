@@ -12,6 +12,7 @@ type RequestActionsProps = {
   sparePartRequestId: number;
   status: SparePartRequestStatus;
   role: UserRole;
+  purchaseRequestId?: number;
   setStatus: (newStatus: SparePartRequestStatus) => void;
 };
 
@@ -19,6 +20,7 @@ export function RequestActions({
   sparePartRequestId,
   status,
   role,
+  purchaseRequestId,
   setStatus,
 }: RequestActionsProps) {
   const [rejectReason, setRejectReason] = useState("");
@@ -85,24 +87,28 @@ export function RequestActions({
   return (
     <>
       {/* MM อนุมัติหรือปฏิเสธ */}
-      {status === SparePartRequestStatus.NEW && role === UserRole.MaintenanceManager && (
-        <>
-          <Button
-            disabled={loading}
-            className="bg-green-500 hover:bg-green-600 text-white"
-            onClick={handleApprove}
-          >
-            อนุมัติ
-          </Button>
-          <Button
-            disabled={loading}
-            className="bg-red-500 hover:bg-red-600 text-white"
-            onClick={() => setOpenRejectDialog(true)}
-          >
-            ปฏิเสธ
-          </Button>
-        </>
-      )}
+      {status === SparePartRequestStatus.NEW &&
+        role === UserRole.MaintenanceManager &&
+        purchaseRequestId === null && (
+          <>
+            <Button
+              disabled={loading}
+              className="bg-green-500 hover:bg-green-600 text-white"
+              onClick={handleApprove}
+            >
+              อนุมัติ
+            </Button>
+
+            <Button
+              disabled={loading}
+              className="bg-red-500 hover:bg-red-600 text-white"
+              onClick={() => setOpenRejectDialog(true)}
+            >
+              ปฏิเสธ
+            </Button>
+          </>
+        )}
+
 
       {/* ST ดำเนินการตามใบอะไหล่/จ่ายอะไหล่ */}
       {status === SparePartRequestStatus.APPROVED && role === UserRole.Storage && (

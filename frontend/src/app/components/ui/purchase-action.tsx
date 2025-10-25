@@ -47,6 +47,7 @@ export function PurchaseActions({
       await performPurchaseAction("approve-purchase-request", purchaseRequestId);
       setStatus(SparePartPurchaseStatus.APPROVED);
       alert("อนุมัติคำขอซื้ออะไหล่เรียบร้อยแล้ว");
+      window.location.reload();
     } catch {}
   };
 

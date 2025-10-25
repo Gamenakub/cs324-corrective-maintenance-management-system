@@ -42,11 +42,12 @@ export default function PartRequestDetailPage() {
                 key={requestDetail.sparePartRequestId}
                 id={requestDetail.sparePartRequestId}
                 requestedBy={`User-${requestDetail.requestedBy}`}
-                status={purchaseDetail.status}
+                status={requestDetail.status}
                 requestedDate={String(requestDetail.requestDate)}
                 parts={requestParts}
                 mode="request"
                 role={UserRole.MaintenanceManager}
+                purchaseRequestId={purchaseDetail.purchaseRequestId}
               />
         </div>
 
