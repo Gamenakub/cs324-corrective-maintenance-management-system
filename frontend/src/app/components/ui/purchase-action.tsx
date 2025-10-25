@@ -21,7 +21,7 @@ export function PurchaseActions({
   setStatus,
 }: PurchaseActionsProps) {
   const [purchaseComment, setPurchaseComment] = useState("");
-  const [rejectReason, setRejectReason] = useState("");
+  const [rejectedReason, setRejectReason] = useState("");
   const [openRejectDialog, setOpenRejectDialog] = useState(false);
 
   const { performPurchaseAction, loading } = useSparePartPurchaseAction();
@@ -53,13 +53,13 @@ export function PurchaseActions({
 
   /** MM → reject */
   const handleRejectConfirm = async () => {
-    if (!rejectReason.trim()) {
+    if (!rejectedReason.trim()) {
       alert("กรุณากรอกเหตุผลการปฏิเสธ");
       return;
     }
     try {
       await performPurchaseAction("reject-purchase-request", purchaseRequestId, {
-        rejectReason,
+        rejectedReason,
       });
       setStatus(SparePartPurchaseStatus.REJECTED);
       setOpenRejectDialog(false);
@@ -178,7 +178,7 @@ export function PurchaseActions({
           className="w-full border rounded p-2"
           rows={4}
           placeholder="กรอกเหตุผลการปฏิเสธ..."
-          value={rejectReason}
+          value={rejectedReason}
           onChange={(e) => setRejectReason(e.target.value)}
         />
       </Dialog>

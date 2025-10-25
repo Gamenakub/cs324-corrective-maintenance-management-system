@@ -38,9 +38,9 @@ export class RepairTaskController {
 
 @Roles(Role.MaintenanceTech)
 @Patch(':taskNo/complete')
-complete(@Param('taskNo', ParseIntPipe) taskNo: number, @Request() req) {
+complete(@Body() remark: string, @Param('taskNo', ParseIntPipe) taskNo: number, @Request() req) {
   const technicianUserId = req.user['id'];
-  return this.service.completeTask(taskNo, technicianUserId);
+  return this.service.completeTask(taskNo, technicianUserId, remark);
 }
 
   // @Roles(Role.MaintenanceTech)

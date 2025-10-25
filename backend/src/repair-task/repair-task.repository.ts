@@ -96,21 +96,32 @@ export class RepairTaskRepository {
     );
   }
 
-  // log ตอนดำเนินการ
-  async insertStatusLog(taskNo: number, status: string) {
+  async completeTask(taskNo: number, remark?: string) {
+    if (remark) {
     return this.db.exec(
-      `INSERT INTO status_log (task_no, status, datetime)
-       VALUES (?, ?, NOW())`,
-      [taskNo, status],
+      `UPDATE repair_task set remark = ?, task_status = ? WHERE task_no = ?`,[remark,RepairTaskStatus.COMPLETED, taskNo]
+    );
+  }
+    return this.db.exec(
+      `UPDATE repair_task task_status = ? WHERE task_no = ?`,[RepairTaskStatus.COMPLETED, taskNo]
     );
   }
 
-  async insertStatusLogTx(conn: any, taskNo: number, status: string) {
+  // log ตอนดำเนินการ
+  async insertStatusLog(taskNo: number, repairRequestId: number, status: string) {
+    return this.db.exec(
+      `INSERT INTO status_log (task_no, repair_request_id, status, datetime)
+       VALUES (?, ?, ?, NOW())`,
+      [taskNo, repairRequestId, status],
+    );
+  }
+
+  async insertStatusLogTx(conn: any, taskNo: number, repairRequestId: number, status: string) {
     return queryRowsTx(
       conn,
-      `INSERT INTO status_log (task_no, status, datetime)
-       VALUES (?, ?, NOW())`,
-      [taskNo, status],
+      `INSERT INTO status_log (task_no, repair_request_id, status, datetime)
+       VALUES (?, ?, ?, NOW())`,
+      [taskNo, repairRequestId, status],
     );
   }
 

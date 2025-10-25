@@ -37,12 +37,12 @@ export function useSparePartPurchaseAction() {
       }
 
       else if (action === 'reject-purchase-request') {
-        if (!payload?.rejectReason?.trim()) {
+        if (!payload?.rejectedReason?.trim()) {
           throw new Error('กรุณาระบุเหตุผลในการปฏิเสธ');
         }
         url = `${baseUrl}/purchase-request/${purchaseRequestId}/reject`;
         body = JSON.stringify({
-          rejectReason: payload.rejectReason.trim(),
+          rejectedReason: payload.rejectedReason.trim(),
         });
       }
 

@@ -30,7 +30,7 @@ export class RequestController {
     // @Query('machine_id') machineId?: string,
     // @Query('requested_by') requestedBy?: string,
   ): Promise<RepairRequestResponseDto[]> {
-    return this.service.list(status?);
+    return this.service.list(status);
   }
 
   @Roles(Role.MaintenanceManager)

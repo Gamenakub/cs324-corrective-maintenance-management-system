@@ -13,6 +13,9 @@ import { SparePartModule } from './spare-part/spare-part.module';
 import { RepairTaskModule } from './repair-task/repair-task.module';
 import { SparePartRequestModule } from './spare-part-request/spare-part-request.module';
 import { PurchaseRequestModule } from './purchase-request/purchase-request.module';
+import { StatusLogController } from './status-log/status-log.controller';
+import { StatusLogService } from './status-log/status-log.service';
+import { StatusLogModule } from './status-log/status-log.module';
 
 @Module({
   imports: [
@@ -27,8 +30,9 @@ import { PurchaseRequestModule } from './purchase-request/purchase-request.modul
     RepairTaskModule,
     SparePartRequestModule,
     PurchaseRequestModule,
+    StatusLogModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, StatusLogController],
+  providers: [AppService, StatusLogService],
 })
 export class AppModule {}

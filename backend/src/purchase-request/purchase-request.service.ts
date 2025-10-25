@@ -119,11 +119,13 @@ export class PurchaseRequestService {
       await this.repo.insertStatusLogTx(
         conn,
         pr.task_no,
+        pr.repair_request_id,
         `spare part request-${SparePartRequestStatus.APPROVED}`,
       );
       await this.repo.insertStatusLogTx(
         conn,
         pr.task_no,
+        pr.repair_request_id,
         `purchase request-${PurchaseRequestStatus.APPROVED}`,
       );
       const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
@@ -135,14 +137,18 @@ export class PurchaseRequestService {
     const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
     await this.repo.updateSPRStatus(pr.spare_part_request_id, SparePartRequestStatus.REJECTED);
-    await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.REJECTED, approverUserId, dto.reason ?? null);
+    await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.REJECTED, approverUserId, dto.rejectedReason ?? null);
     await this.repo.insertStatusLog(
       pr.task_no,
+      pr.repair_request_id,
       `spare part request-${PurchaseRequestStatus.REJECTED}`,
+      dto.rejectedReason
     );
     await this.repo.insertStatusLog(
       pr.task_no,
+      pr.repair_request_id,
       `purchase request-${PurchaseRequestStatus.REJECTED}`,
+      dto.rejectedReason
     );
     const updated = await this.repo.findById(pr.purchase_request_id);
     return this.toObj(updated!);
@@ -157,6 +163,7 @@ export class PurchaseRequestService {
     await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.IN_PROGRESS, pr.considered_by, null);
     await this.repo.insertStatusLog(
       pr.task_no,
+      pr.repair_request_id,
       `purchase request-${PurchaseRequestStatus.IN_PROGRESS}`,
     );
 
@@ -180,6 +187,7 @@ export class PurchaseRequestService {
       await this.repo.insertStatusLogTx(
         conn,
         pr.task_no,
+        pr.repair_request_id,
         `purchase request-${PurchaseRequestStatus.DONE}`,
       );
       const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
@@ -194,7 +202,9 @@ export class PurchaseRequestService {
     await this.repo.addComment(id, comment);
     await this.repo.insertStatusLog(
       pr.task_no,
+      pr.repair_request_id,
       `purchase request-${PurchaseRequestStatus.WAITING_FOR_APPROVAL}`,
+      comment
     );
     const updated = await this.repo.findById(id);
     return this.toObj(updated!);

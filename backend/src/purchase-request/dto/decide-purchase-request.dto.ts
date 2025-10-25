@@ -4,5 +4,5 @@ export class DecidePurchaseRequestDto {
   @IsOptional()
   @IsString()
   @MaxLength(500)
-  reason?: string;
+  rejectedReason?: string;
 }

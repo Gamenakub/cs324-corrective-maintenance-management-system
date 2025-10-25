@@ -80,6 +80,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
       await this.repo.insertStatusLogTx(
         conn,
           taskNo,
+          dto.repairRequestId,
           `repair task-${RepairTaskStatus.NEW}`,
         );
       }
@@ -91,25 +92,26 @@ private toObj = (t: any): RepairTaskResponseDto => {
 
   // ช่างกดรับงาน
   async acceptTask(taskNo: number, technicianUserId: string) {
-    const lite = await this.repo.findTask(taskNo);
-    if (!lite) throw new NotFoundException('Task not found');
-    if (lite.technician_id !== technicianUserId) {
+    const task = await this.repo.findTask(taskNo);
+    if (!task) throw new NotFoundException('Task not found');
+    if (task.technician_id !== technicianUserId) {
       throw new ForbiddenException('You are not assigned to this task');
     }
-    if (lite.task_status !== RepairTaskStatus.NEW) {
+    if (task.task_status !== RepairTaskStatus.NEW) {
       throw new BadRequestException('Task is not in NEW state');
     }
 
     await this.repo.setInProgress(taskNo);
           await this.repo.insertStatusLog(
           taskNo,
+          task.repair_request_id,
           `repair task-${RepairTaskStatus.IN_PROGRESS}`,
         );
     const updated = await this.repo.findTask(taskNo);
     return this.toObj(updated!);
   }
 
-  async completeTask(taskNo: number, technicianUserId: string) {
+  async completeTask(taskNo: number, technicianUserId: string, remark?: string) {
   const task = await this.repo.findTask(taskNo);
   if (!task) throw new NotFoundException('Task not found');
 
@@ -122,14 +124,14 @@ private toObj = (t: any): RepairTaskResponseDto => {
     throw new BadRequestException('Task must be IN_PROGRESS to complete');
   }
 
-  await this.repo.updateStatus(
+  await this.repo.completeTask(
     taskNo,
-    ['task_status = ?', 'end_date = NOW()'],
-    [RepairTaskStatus.COMPLETED],
+    remark
   );
 
       await this.repo.insertStatusLog(
-          taskNo,
+        taskNo,
+          task.repair_request_id,
           `repair task-${RepairTaskStatus.COMPLETED}`,
         );
   const updated = await this.repo.findTask(taskNo);

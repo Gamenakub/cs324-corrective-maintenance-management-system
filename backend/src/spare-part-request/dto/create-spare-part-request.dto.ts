@@ -22,5 +22,5 @@ export class DecideSparePartRequestDto {
   @IsOptional()
   @IsString()
   @MaxLength(500)
-  rejectReason?: string;
+  rejectedReason?: string;
 }

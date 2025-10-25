@@ -11,7 +11,7 @@ export type PRRow = {
   rejected_reason: string | null;
   considered_by: string | null;
   task_no: number;
-  repair_request_id: number | null;
+  repair_request_id: number;
   remark: string | null;
   spare_part_request_id: number;
 };
@@ -242,20 +242,27 @@ export class PurchaseRequestRepository {
   }
 
   // log ตอนดำเนินการ
-  async insertStatusLog(taskNo: number, status: string) {
+  async insertStatusLog(taskNo: number, repairRequestId: number, status: string, note?: string) {
+    if(note) {
     return this.db.exec(
-      `INSERT INTO status_log (task_no, status, datetime)
-       VALUES (?, ?, NOW())`,
-      [taskNo, status],
+      `INSERT INTO status_log (task_no, repair_request_id, status, datetime, note)
+       VALUES (?, ?, ?, NOW(), ?)`,
+      [taskNo, repairRequestId, status, note],
     );
   }
+  return this.db.exec(
+          `INSERT INTO status_log (task_no, repair_request_id, status, datetime)
+       VALUES (?, ?, ?, NOW())`,
+      [taskNo, repairRequestId, status],
+  );
+  }
 
-  async insertStatusLogTx(conn: any, taskNo: number, status: string) {
+  async insertStatusLogTx(conn: any, taskNo: number, repairRequestId: number, status: string) {
     return queryRowsTx(
       conn,
-      `INSERT INTO status_log (task_no, status, datetime)
-       VALUES (?, ?, NOW())`,
-      [taskNo, status],
+      `INSERT INTO status_log (task_no, repair_request_id, status, datetime)
+       VALUES (?, ?, ?, NOW())`,
+      [taskNo, repairRequestId, status],
     );
   }
 }

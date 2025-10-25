@@ -48,7 +48,7 @@ export function useSparePartRequestAction() {
         url = `${baseUrl}/spare-part-request/reject`;
         body = JSON.stringify({
           sparePartRequestId: payload.sparePartRequestId,
-          rejectReason: payload.rejectReason.trim(),
+          rejectedReason: payload.rejectReason.trim(),
         });
       } 
       
