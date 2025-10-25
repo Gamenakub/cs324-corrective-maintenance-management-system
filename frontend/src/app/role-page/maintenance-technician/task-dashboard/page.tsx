@@ -5,7 +5,6 @@ import { PageHeader } from '@/app/components/ui/page-header';
 import { SummaryCards } from '@/app/components/ui/summary-card';
 import { DataTable } from '@/app/components/ui/data-table';
 import { repairTaskStatusMap } from '@/app/utils/status-map';
-import { RepairTaskStatus } from '@/app/enum/repair-task-status.enum';
 import { useRepairTaskList } from '@/app/hooks/repair-tasks/useRepairTaskList';
 
 export default function MaintenanceDashboard() {

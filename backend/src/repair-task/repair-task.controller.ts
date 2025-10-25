@@ -50,7 +50,7 @@ complete(@Param('taskNo', ParseIntPipe) taskNo: number, @Request() req) {
   //   return this.service.updateStatus(dto, actorUserId);
   // }
 
-  @Roles(Role.MaintenanceManager)
+  @Roles(Role.MaintenanceManager, Role.ProductionManager)
   @Get('')
   listByRequest(@Query('requestId') requestId: string) {
     return this.service.listByRequest(Number(requestId));
