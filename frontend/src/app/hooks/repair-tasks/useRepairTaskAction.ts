@@ -32,7 +32,8 @@ export function useRepairTaskAction() {
       } 
       else if (action === 'complete') {
         url = `${baseUrl}/repair-task/${taskNo}/complete`;
-      }
+        body = JSON.stringify(payload?.remark ?? '');
+      } 
       else if (action === 'request-spare-part') {
         if (!payload?.repairRequestId)
           throw new Error('repairRequestId is required');
