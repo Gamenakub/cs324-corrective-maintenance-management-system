@@ -111,7 +111,7 @@ export function TaskDetail({
       setOpenConfirmPurchase(true);
     } else {
       handleRequestParts();
-      setStatus(RepairTaskStatus.WAITING_FOR_PURCHASE);
+      setStatus(RepairTaskStatus.WAITING_FOR_REQUEST);
     }
   };
 
