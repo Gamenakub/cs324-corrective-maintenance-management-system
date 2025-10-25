@@ -36,7 +36,7 @@ export default function PartRequestDetailPage() {
           requestedDate={new Date(detail.requestDate).toISOString()}
           parts={parts}
           mode="request"
-          role={UserRole.ProductionManager}
+          role={UserRole.MaintenanceManager}
         />
       </div>
     </div>
