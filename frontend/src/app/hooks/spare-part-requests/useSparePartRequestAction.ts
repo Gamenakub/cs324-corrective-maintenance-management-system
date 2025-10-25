@@ -5,7 +5,8 @@ import { useState } from 'react';
 export type SparePartAction =
   | 'approve-spare-part-request'
   | 'reject-spare-part-request'
-  | 'receive-spare-part-request';
+  | 'receive-spare-part-request'
+  | 'operate-spare-part-request'; 
 
 export function useSparePartRequestAction() {
   const [loading, setLoading] = useState(false);
@@ -38,8 +39,8 @@ export function useSparePartRequestAction() {
 
       if (action === 'approve-spare-part-request') {
         url = `${baseUrl}/spare-part-request/${sparePartRequestId}/approve`;
-      }
-
+      } 
+      
       else if (action === 'reject-spare-part-request') {
         if (!payload?.sparePartRequestId || !payload?.rejectReason?.trim()) {
           throw new Error('กรุณาระบุรหัสคำขอและเหตุผลในการปฏิเสธ');
@@ -49,10 +50,14 @@ export function useSparePartRequestAction() {
           sparePartRequestId: payload.sparePartRequestId,
           rejectReason: payload.rejectReason.trim(),
         });
-      }
-
+      } 
+      
       else if (action === 'receive-spare-part-request') {
         url = `${baseUrl}/spare-part-request/${sparePartRequestId}/receive`;
+      }
+
+      else if (action === 'operate-spare-part-request') {
+        url = `${baseUrl}/spare-part-request/${sparePartRequestId}/operate`;
       }
 
       const res = await fetch(url, {
