@@ -86,7 +86,7 @@ type Role = 'PM' | 'MT' | 'MM' | 'ST';
 
 const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: string }[]> = {
   PM: [
-    { label: 'รายการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/production-manager/request-dashboard' },
+    { label: 'รายการคำขอซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/production-manager/request-dashboard' },
     { label: 'สร้างคำขอแจ้งซ่อม', icon: <AddCircleOutline fontSize="small" />, href: '/role-page/production-manager/create-request' },    
     { label: 'รายการเครื่องจักร', icon: <PrecisionManufacturing fontSize="small" />, href: '/role-page/production-manager/machine-dashboard' },
     { label: 'เพิ่มเครื่องจักร', icon: <BuildCircle fontSize="small" />, href: '/role-page/production-manager/manage-machine' },
@@ -103,7 +103,8 @@ const menuByRole: Record<Role, { label: string; icon: React.ReactNode; href: str
     { label: 'รายงานซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/maintenance-technician/report' },
   ],
   MM: [
-    { label: 'รายการซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/maintenance-manager/request-dashboard' },
+    { label: 'รายการคำขอซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/maintenance-manager/request-dashboard' },
+    { label: 'รายการงานซ่อมบำรุง', icon: <Assignment fontSize="small" />, href: '/role-page/maintenance-manager/task-dashboard' },
     { label: 'รายการช่างซ่อมบำรุง', icon: <Engineering fontSize="small" />, href: '/role-page/maintenance-manager/technician-dashboard' },
     { label: 'เพิ่มช่างซ่อมบำรุง', icon: <PersonAddAlt fontSize="small" />, href: '/role-page/maintenance-manager/manage-technician' },
     { label: 'รายการคำขอเบิกอะไหล่', icon: <RequestQuote fontSize="small" />, href: '/role-page/maintenance-manager/part-request-dashboard' },
