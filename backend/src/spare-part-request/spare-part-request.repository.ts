@@ -193,11 +193,11 @@ async findSPRItems(id: number): Promise<SPRItemRow[]> {
     );
   }
 
-  async setSPRApprovedTx(conn: any, id: number, by: string) {
+  async setSPRPendingTx(conn: any, id: number, by: string) {
     return execTx(
       conn,
       `UPDATE spare_part_request SET status = ?, considered_by = ? WHERE spare_part_request_id = ?`,
-      [SparePartRequestStatus.APPROVED, by, id],
+      [SparePartRequestStatus.PENDING_RECEIPT, by, id],
     );
   }
 

@@ -120,7 +120,6 @@ export class SparePartRequestService {
       if (spr.status !== SparePartRequestStatus.APPROVED) {
         throw new BadRequestException('Request must be APPROVED');
       }
-
       const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);
 
       for (const it of items) {
@@ -131,11 +130,10 @@ export class SparePartRequestService {
         await this.repo.decrementPartQtyTx(conn, it.part_id, it.quantity);
       }
 
-      await this.repo.updateSPRStatus(spr.spare_part_request_id, SparePartRequestStatus.PENDING_RECEIPT, storageUserId);
+      await this.repo.setSPRPendingTx(conn, spr.spare_part_request_id, storageUserId);
 
       const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
       const itemsWithPart = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
-
       return this.toObj({
         ...updated!,
         items: itemsWithPart.map((it) =>
