@@ -6,7 +6,7 @@ import { CreateRepairRequestsDto } from './dto/create-repair-request.dto';
 import { RepairRequestMachineDto } from './dto/repair-request-machine.dto';
 import { RepairRequestResponseDto } from './dto/repair-request-response.dto';
 import { RequestStatus } from './enum/repair-request.status';
-import { MachineRepairStatus } from 'src/machine/enums/machine-status.enum';
+import { MachineRepairStatus, MachineStatus } from 'src/machine/enums/machine-status.enum';
 import { log } from 'console';
 
 @Injectable()
@@ -81,7 +81,7 @@ export class RequestService {
         });
       }
 
-      await this.repo.updateMachinesStatusByRequestTx(conn, rrId, MachineRepairStatus.REPAIRING);
+      await this.repo.updateMachinesStatusByRequestTx(conn, rrId, MachineStatus.REPAIRING);
       const row = await this.repo.findByIdTx(conn, rrId);
       if (row) inserted.push(row);
     });
@@ -147,6 +147,7 @@ export class RequestService {
       throw new BadRequestException('All subtasks must be COMPLETE before finishing the request');
 
     await this.repo.updateRequestStatus(repairRequestId, RequestStatus.CLOSED);
+    await this.repo.updateMachinesStatusByRequest(repairRequestId, MachineStatus.ACTIVE)
     const updated = await this.repo.findById(repairRequestId);
     return this.toObj(updated!);
   }
@@ -157,7 +158,7 @@ export class RequestService {
       if (!req) throw new NotFoundException('Repair request not found');
 
       await this.repo.updateRequestStatusTx(conn, repairRequestId, RequestStatus.CLOSED);
-      await this.repo.updateMachinesStatusByRequestTx(conn, repairRequestId, MachineRepairStatus.AVAILABLE);
+      await this.repo.updateMachinesStatusByRequestTx(conn, repairRequestId, MachineStatus.ACTIVE);
 
       const updated = await this.repo.findByIdTx(conn, repairRequestId);
       return this.toObj(updated!);

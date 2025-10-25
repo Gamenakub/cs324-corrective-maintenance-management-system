@@ -103,14 +103,34 @@ export class RequestRepository {
     );
   }
 
-  async updateMachinesStatusByRequestTx(conn: any, rrId: number, newStatus: string) {
+  async updateMachinesStatusByRequest(repairRequestId: number, status: string) {
+    return this.db.exec(
+  `
+  UPDATE machine
+  SET repair_status = ?
+  WHERE machine_id IN (
+    SELECT machine_id
+    FROM machine_req_list
+    WHERE repair_request_id = ?
+  )
+  `,
+  [status, repairRequestId],
+    );
+  }
+
+  async updateMachinesStatusByRequestTx(conn: any, repairRequestId: number, status: string) {
     return execTx(
       conn,
-      `UPDATE machine m
-         JOIN machine_req_list l ON l.machine_id = m.machine_id
-       SET m.repair_status = ?
-       WHERE l.repair_request_id = ?`,
-      [newStatus, rrId],
+  `
+  UPDATE machine
+  SET repair_status = ?
+  WHERE machine_id IN (
+    SELECT machine_id
+    FROM machine_req_list
+    WHERE repair_request_id = ?
+  )
+  `,
+  [status, repairRequestId],
     );
   }
 
