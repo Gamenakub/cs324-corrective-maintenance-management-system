@@ -31,7 +31,6 @@ export function TaskDetail({
   const taskNo = task.taskNo;
   const repairRequestId = task.repairRequestId;
 
-  /** ✅ Accept task */
   const handleAcceptTask = async () => {
     if (loading) return;
     try {
@@ -130,6 +129,14 @@ export function TaskDetail({
             <p className="text-m text-gray-600">Start Time: {task.startTime}</p>
             <p className="text-m text-gray-600">End Time: {task.endTime ?? "Not Done Yet"}</p>
           </div>
+          {!task.remark && ( //remove ! after implement Backend
+            <div className="mt-3 p-3 bg-gray-50 border rounded">
+              <p className="font-semibold text-gray-700">หมายเหตุ:</p>
+              <p className="text-sm text-gray-600 whitespace-pre-wrap">
+                {task.remark}
+              </p>
+            </div>
+          )}
         </div>
       ) : (
         <p className="text-m text-gray-500 italic">No machine information.</p>

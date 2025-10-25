@@ -7,5 +7,6 @@ export interface RepairTask {
   technicianId: number;
   taskStatus: RepairTaskStatus
   startDate?: Date;
-  endDate?: Date | null;   // TIMESTAMP
+  endDate?: Date | null;
+  remark?: string;
 }

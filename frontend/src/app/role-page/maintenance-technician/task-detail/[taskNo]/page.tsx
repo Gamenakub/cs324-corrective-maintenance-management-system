@@ -4,8 +4,6 @@ import { useParams } from "next/navigation";
 import { PageHeader } from "@/app/components/ui/page-header";
 import { TaskDetail } from "@/app/components/ui/task-detail";
 import { useRepairTaskDetail } from "@/app/hooks/repair-tasks/useRepairTaskDetail";
-import { RepairTaskStatus } from "@/app/enum/repair-task-status.enum";
-import type { SparePart } from "@/app/dto/spare-part.dto";
 import { useSparePartList } from "@/app/hooks/spare-parts/useSparePartList";
 
 export default function Page() {
