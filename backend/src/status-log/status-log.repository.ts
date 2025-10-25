@@ -15,7 +15,7 @@ export class StatusLogRepository {
 
   async findAll(): Promise<StatusLogRow[]> {
     return this.db.queryRows<StatusLogRow>(
-      `SELECT log_no, task_no, status, datetime, note
+      `SELECT log_no, task_no, repair_request_id, status, datetime, note
        FROM status_log
        ORDER BY datetime DESC`
     );
@@ -23,11 +23,21 @@ export class StatusLogRepository {
 
   async findByTask(taskNo: number): Promise<StatusLogRow[]> {
     return this.db.queryRows<StatusLogRow>(
-      `SELECT log_no, task_no, status, datetime, note
+      `SELECT log_no, task_no, repair_request_id, status, datetime, note
        FROM status_log
        WHERE task_no = ?
        ORDER BY datetime DESC`,
       [taskNo],
+    );
+  }
+
+  async findByRequestId(requestId: number): Promise<StatusLogRow[]> {
+    return this.db.queryRows<StatusLogRow>(
+      `SELECT log_no, task_no, repair_request_id, status, datetime, note
+       FROM status_log
+       WHERE repair_request_id = ?
+       ORDER BY datetime DESC`,
+      [requestId],
     );
   }
 }

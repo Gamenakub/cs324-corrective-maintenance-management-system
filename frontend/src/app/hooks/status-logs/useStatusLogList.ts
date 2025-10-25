@@ -10,7 +10,7 @@ export type StatusLog = {
   note?: string | null;
 };
 
-export function useStatusLogList(taskNo?: number) {
+export function useStatusLogList(taskNo?: number, requestId?: number) {
   const [logs, setLogs] = useState<StatusLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,9 +26,11 @@ export function useStatusLogList(taskNo?: number) {
         const baseUrl = process.env.NEXT_PUBLIC_API_URL;
         if (!baseUrl) throw new Error('API URL is not defined in environment');
 
-        const url = taskNo
-          ? `${baseUrl}/status-log/task/${taskNo}`
-          : `${baseUrl}/status-log`;
+        const params = new URLSearchParams();
+        if (taskNo) params.append('taskNo', String(taskNo));
+        if (requestId) params.append('requestId', String(requestId));
+
+        const url = `${baseUrl}/status-log${params.size ? `?${params}` : ''}`;
 
         const res = await fetch(url, {
           method: 'GET',
@@ -43,7 +45,6 @@ export function useStatusLogList(taskNo?: number) {
 
         const data = await res.json();
         const items = Array.isArray(data) ? data : [];
-
         if (alive) setLogs(items);
       } catch (err: any) {
         if (alive) setError(err.message ?? 'เกิดข้อผิดพลาดในการโหลดข้อมูลสถานะ');
@@ -56,7 +57,7 @@ export function useStatusLogList(taskNo?: number) {
     return () => {
       alive = false;
     };
-  }, [taskNo]);
+  }, [taskNo, requestId]);
 
   return { logs, loading, error };
 }

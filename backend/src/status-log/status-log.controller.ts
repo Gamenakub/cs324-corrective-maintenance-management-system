@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { StatusLogService } from './status-log.service';
 
 @Controller('status-log')
@@ -10,8 +10,13 @@ export class StatusLogController {
     return this.service.list();
   }
 
-  @Get('task/:taskNo')
-  getByTask(@Param('taskNo', ParseIntPipe) taskNo: number) {
+  @Get('')
+  getByTask(@Query('taskNo', ParseIntPipe) taskNo: number) {
     return this.service.listByTask(taskNo);
+  }
+
+  @Get('')
+  getByRequestId(@Query('requestId', ParseIntPipe) requestId: number) {
+    return this.service.listByRequestId(requestId);
   }
 }

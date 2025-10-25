@@ -25,4 +25,9 @@ export class StatusLogService {
     const items = await this.repo.findByTask(taskNo);
     return items.map((r) => this.toResponse(r));
   }
+
+  async listByRequestId(requestId: number): Promise<StatusLogResponseDto[]> {
+    const items = await this.repo.findByRequestId(requestId);
+    return items.map((r) => this.toResponse(r));
+  }
 }
