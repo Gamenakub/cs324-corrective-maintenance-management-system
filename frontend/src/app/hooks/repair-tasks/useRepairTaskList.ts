@@ -34,7 +34,7 @@ export function useRepairTaskList(repairRequestId?: string | number) {
 
         let url: URL;
         if (repairRequestId) {
-          url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/repair-task?=${repairRequestId}`);
+          url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/repair-task?requestId=${repairRequestId}`);
         } else {
           url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/repair-task/my-task`);
         }
