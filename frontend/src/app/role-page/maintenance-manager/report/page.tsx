@@ -44,7 +44,7 @@ export default function MaintenanceDashboard() {
               status: r.status,
             }))}
             actionHref={(row: { id: string | number }) =>
-              `/form/maintenance-report/${row.id}`
+              `/role-page/maintenance-manager/report-detail/${row.id}`
             }
           />
         )}

@@ -41,7 +41,7 @@ export default function Sidebar() {
   if (!role || !menuByRole[role]) return null;
 
   return (
-    <aside className="w-[220px] h-screen bg-white shadow-sm flex flex-col justify-between py-4 sticky top-0">
+    <aside className="w-[220px] h-screen bg-white shadow-sm flex flex-col justify-between py-4 sticky top-0 print:hidden">
       {/* Logo + Menu */}
       <div>
         <div className="flex items-center px-6 pb-6">

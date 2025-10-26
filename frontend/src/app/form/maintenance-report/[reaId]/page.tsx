@@ -9,10 +9,10 @@ import { useStatusLogList } from '@/app/hooks/status-logs/useStatusLogList';
 
 export default function Page() {
   const { reqId } = useParams<{ reqId: string }>();
-  const { request: requestDetail, loading: detailLoading } = useRepairRequestDetail(reqId);
+  const { request: requestDetail, machines, loading: detailLoading } = useRepairRequestDetail(reqId);
   const { tasks: taskList, loading: taskLoading } = useRepairTaskList(reqId);
   const [logsByTask, setLogsByTask] = useState<Record<number, any[]>>({});
-
+  console.log("Request:",requestDetail, "Tasks:", taskList, "Logs:", logsByTask)
   useEffect(() => {
     if (!taskList.length) return;
     Promise.all(
@@ -28,7 +28,6 @@ export default function Page() {
   }, [taskList]);
   console.log("Request:",requestDetail, "Tasks:", taskList, "Logs:", logsByTask)
   if (detailLoading || taskLoading) return <div>Loading...</div>;
-  console.log("Request:",requestDetail, "Tasks:", taskList, "Logs:", logsByTask)
   const reportData = {
     id: requestDetail?.repairRequestId,
     requester: requestDetail?.requestedBy,

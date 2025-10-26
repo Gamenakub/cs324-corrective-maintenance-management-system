@@ -47,7 +47,7 @@ export function PageHeader() {
   const pageLabel = pageMap[pageKey] || "";
 
   return (
-    <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
+    <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm print:hidden">
       <h1 className="text-4xl font-bold">
         {roleLabel}
         {pageLabel && (
