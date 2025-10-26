@@ -46,8 +46,8 @@ export class PurchaseRequestRepository {
       rejected_reason, 
       task_no, 
       repair_request_id, 
-      remark, s
-      pare_part_request_id
+      remark,
+      spare_part_request_id
      FROM spare_part_purchase r
      ORDER BY purchase_request_id DESC`
     );
@@ -241,7 +241,7 @@ export class PurchaseRequestRepository {
         r.request_date,
         r.status,
        (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
-       (SELECT u.name FROM user u WHERE u.user_id = r.request_to) AS request_to,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS request_to,
         r.task_no,
         r.repair_request_id
      FROM spare_part_request r

@@ -30,7 +30,7 @@ export default function PartRequestDetailPage() {
         <PartItem
           key={detail.sparePartRequestId}
           id={detail.sparePartRequestId}
-          requestedBy={`User-${detail.requestedBy}`}
+          requestedBy={`${detail.requestedBy}`}
           status={detail.status}
           requestedDate={new Date(detail.requestDate).toISOString()}
           parts={parts}

@@ -22,7 +22,6 @@ export function TaskDetail({
   const [status, setStatus] = useState(task.taskStatus);
   const [openManageParts, setOpenManageParts] = useState(false);
   const [selectedParts, setSelectedParts] = useState<SparePart[]>([]);
-  const [confirmData, setConfirmData] = useState<{ partId: number; qty: number } | null>(null);
   const [openConfirmPurchase, setOpenConfirmPurchase] = useState(false);
   const [openCompleteDialog, setOpenCompleteDialog] = useState(false);
   const [remark, setRemark] = useState("");
@@ -110,7 +109,6 @@ export function TaskDetail({
       <div className="flex justify-between items-center border-b pb-3">
         <div>
           <h1 className="text-xl font-bold text-gray-700">TASK-{taskNo}</h1>
-          <p className="text-lg">Technician ID: {task.technicianId}</p>
         </div>
         <StatusBadge type="task" status={status} />
       </div>
@@ -119,17 +117,17 @@ export function TaskDetail({
       {task.machine ? (
         <div>
           <div className="space-y-1">
-            <p className="text-m font-semibold">Machine Info</p>
+            <p className="text-m font-semibold">ข้อมูลเครื่องจักร</p>
             <p className="text-m">Serial No: {task.machine.serialNo}</p>
-            <p className="text-m">Name: {task.machine.machineName}</p>
-            <p className="text-m">Description: {task.machine.description}</p>
+            <p className="text-m">ชื่อ: {task.machine.machineName}</p>
+            <p className="text-m">คำอธิบาย: {task.machine.description}</p>
           </div>
           <div className="mt-4 space-y-1">
-            <p className="text-m font-semibold">Time Info</p>
-            <p className="text-m text-gray-600">Start Time: {task.startTime}</p>
-            <p className="text-m text-gray-600">End Time: {task.endTime ?? "Not Done Yet"}</p>
+            <p className="text-m font-semibold">ข้อมูลเวลา</p>
+            <p className="text-m text-gray-600">เวลาเริ่มต้น: {task.startTime}</p>
+            <p className="text-m text-gray-600">เวลาสิ้นสุด: {task.endTime ?? "ยังไม่เสร็จ"}</p>
           </div>
-          {!task.remark && ( //remove ! after implement Backend
+          {task.remark && (
             <div className="mt-3 p-3 bg-gray-50 border rounded">
               <p className="font-semibold text-gray-700">หมายเหตุ:</p>
               <p className="text-sm text-gray-600 whitespace-pre-wrap">
@@ -139,20 +137,20 @@ export function TaskDetail({
           )}
         </div>
       ) : (
-        <p className="text-m text-gray-500 italic">No machine information.</p>
+        <p className="text-m text-gray-500 italic">ไม่มีข้อมูลเครื่องจักร</p>
       )}
 
       {/* Selected parts */}
       {selectedParts.length > 0 && (
         <div className="mt-2">
-          <p className="font-medium text-gray-600 mb-1">Selected Parts:</p>
+          <p className="font-medium text-gray-600 mb-1">อะไหล่ที่เลือก:</p>
           <div className="overflow-x-auto">
             <table className="min-w-full border border-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-4 py-2 text-left text-sm font-medium border-b">Part Name</th>
-                  <th className="px-4 py-2 text-left text-sm font-medium border-b">Qty</th>
-                  <th className="px-4 py-2 text-left text-sm font-medium border-b">Available</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium border-b">ชื่ออะไหล่</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium border-b">จำนวน</th>
+                  <th className="px-4 py-2 text-left text-sm font-medium border-b">พร้อมใช้</th>
                 </tr>
               </thead>
               <tbody>
@@ -289,7 +287,7 @@ export function TaskDetail({
               >
                 <div>
                   <p className="font-medium">{part.partName}</p>
-                  <p className="text-xs text-gray-500">Available: {part.available}</p>
+                  <p className="text-xs text-gray-500">พร้อมใช้: {part.available}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <input

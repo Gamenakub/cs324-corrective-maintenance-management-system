@@ -37,11 +37,11 @@ export default function PartRequestDetailPage() {
       <div className="flex gap-8 max-w-7xl mx-auto p-4">
         {/* Left: Requests */}
         <div className="flex-1 space-y-4">
-          <h2 className="font-bold text-lg mb-2">Spare Part Requests</h2>
+          <h2 className="font-bold text-lg mb-2">ใบขอเบิกอะไหล่</h2>
               <PartItem
                 key={requestDetail.sparePartRequestId}
                 id={requestDetail.sparePartRequestId}
-                requestedBy={`User-${requestDetail.requestedBy}`}
+                requestedBy={`${requestDetail.requestedBy}`}
                 status={requestDetail.status}
                 requestedDate={String(requestDetail.requestDate)}
                 parts={requestParts}
@@ -53,11 +53,11 @@ export default function PartRequestDetailPage() {
 
         {/* Right: Purchases */}
         <div className="flex-1 space-y-4">
-          <h2 className="font-bold text-lg mb-2">Spare Part Purchases</h2>
+          <h2 className="font-bold text-lg mb-2">ใบขอซื้ออะไหล่</h2>
                <PartItem
                 key={purchaseDetail.purchaseRequestId}
                 id={purchaseDetail.purchaseRequestId}
-                requestedBy={`User-${purchaseDetail.requestedBy}`}
+                requestedBy={`${purchaseDetail.requestedBy}`}
                 status={purchaseDetail.status}
                 requestedDate={String(purchaseDetail.requestDate)}
                 parts={purchaseParts}

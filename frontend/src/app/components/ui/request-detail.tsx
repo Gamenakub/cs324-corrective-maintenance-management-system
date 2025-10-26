@@ -155,7 +155,7 @@ export function RequestDetail({
         </div>
       </div>
 
-      {status === RepairRequestStatus.IN_PROGRESS ? (
+      {status === RepairRequestStatus.IN_PROGRESS || status === RepairRequestStatus.CLOSED ? (
         <div>
           <h2 className="font-semibold text-gray-800 mb-2">งานย่อย (Tasks)</h2>
           {(!tasks || tasks.length === 0) ? (

@@ -18,7 +18,6 @@ export default function PurchaseOrderPage() {
       <PageHeader />
       <div className="min-h-screen bg-gray-200 flex justify-center items-start py-10">
         <div className="w-full max-w-3xl">
-          {/* ✅ Pass the full PurchaseRequest object as 'request' */}
           <PurchaseOrder request={sparePartPurchase} />
         </div>
       </div>
