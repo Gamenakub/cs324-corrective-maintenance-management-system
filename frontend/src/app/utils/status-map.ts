@@ -12,6 +12,7 @@ export const sparePartPurchaseStatusMap: Record<SparePartPurchaseStatus, { label
   [SparePartPurchaseStatus.APPROVED]: { label: "Approved", color: "bg-green-100 text-green-700" },
   [SparePartPurchaseStatus.REJECTED]: { label: "Rejected", color: "bg-red-100 text-red-700" },
   [SparePartPurchaseStatus.IN_PROGRESS]: { label: "In Progress", color: "bg-amber-100 text-amber-700" },
+  [SparePartPurchaseStatus.PARTIALLY_RECEIVED]: { label: "Part Received", color:"bg-sky-100 text-sky-700"},
   [SparePartPurchaseStatus.DONE]: { label: "Done", color: "bg-emerald-100 text-emerald-700" },
 };
 
@@ -29,8 +30,6 @@ export const repairRequestStatusMap: Record<RepairRequestStatus, { label: string
   [RepairRequestStatus.NEW]: { label: "New", color: "bg-gray-100 text-gray-700" },
   [RepairRequestStatus.ACCEPTED]: { label: "Accepted", color: "bg-green-100 text-green-700" },
   [RepairRequestStatus.IN_PROGRESS]: { label: "In Progress", color: "bg-amber-100 text-amber-700" },
-  [RepairRequestStatus.WAITING_FOR_APPROVAL]: { label: "Waiting for Approve", color: "bg-purple-100 text-purple-700" },
-  [RepairRequestStatus.REWORK]: { label: "Rework", color: "bg-rose-100 text-rose-700" },
   [RepairRequestStatus.CLOSED]: { label: "Closed", color: "bg-emerald-100 text-emerald-700" },
 };
 
@@ -47,6 +46,7 @@ export const repairTaskStatusMap: Record<RepairTaskStatus, { label: string; colo
 // 🔹 Machine Status
 export const machineStatusMap: Record<MachineStatus, { label: string; color: string }> = {
   [MachineStatus.ACTIVE]: { label: "Active", color: "bg-green-100 text-green-700" },
+  [MachineStatus.REPAIRING]: {label: "Repairing", color: "bg-amber-100 text amber-700"},
   [MachineStatus.INACTIVE]: { label: "Inactive", color: "bg-gray-100 text-gray-700" },
 };
 

@@ -310,62 +310,6 @@ export function RequestDetail({
       </Button>
     )}
 
-
-      {status === RepairRequestStatus.WAITING_FOR_APPROVAL && role === "PM" && (
-        <div className="flex gap-2">
-          <Button
-            className="bg-green-500 text-white"
-            onClick={() =>
-              handleAction(
-                "accept-result",
-                RepairRequestStatus.CLOSED,
-                "อนุมัติผลการซ่อมสำเร็จ"
-              )
-            }
-            disabled={loading}
-          >
-            {loading ? "กำลังอนุมัติ..." : "อนุมัติ"}
-          </Button>
-          <Button
-            className="bg-red-500 text-white"
-            onClick={() =>
-              handleAction(
-                "reject-result",
-                RepairRequestStatus.REWORK,
-                "ปฏิเสธผลการซ่อมสำเร็จ"
-              )
-            }
-            disabled={loading}
-          >
-            {loading ? "กำลังปฏิเสธ..." : "ปฏิเสธ"}
-          </Button>
-        </div>
-      )}
-
-      {status === RepairRequestStatus.REWORK && role === "MM" && (
-        <Button
-          className="bg-indigo-500 text-white"
-          onClick={async () => {
-            const items = machines.map((m) => ({
-              userId: String(m.selectedTech),
-              description: m.description ?? "",
-              startTime: new Date().toISOString(),
-            }));
-
-            await handleAction(
-              "dispatch", // ✅ must match controller
-              RepairRequestStatus.IN_PROGRESS,
-              "รับเรื่องแก้ไขสำเร็จ",
-              items
-            );
-          }}
-          disabled={loading}
-        >
-          {loading ? "กำลังรับเรื่อง..." : "รับเรื่องแก้ไข"}
-        </Button>
-      )}
-
-
       {/* Technician Select Dialog */}
       <Dialog
         title="เลือกช่างซ่อมบำรุง"
