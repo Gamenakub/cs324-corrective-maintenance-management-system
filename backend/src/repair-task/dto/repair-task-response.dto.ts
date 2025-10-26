@@ -9,4 +9,5 @@ export type RepairTaskResponseDto = {
       startTime: Date | null;
       endTime: Date | null;
       machine: RepairTaskMachineDto | null;
+      remark: string | null;
 }

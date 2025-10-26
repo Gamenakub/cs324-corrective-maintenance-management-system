@@ -35,6 +35,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
     startTime: t.start_date,
     endTime: t.end_date,
     machine,
+    remark: t.remark
   };
 };
 
