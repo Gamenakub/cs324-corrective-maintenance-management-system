@@ -12,7 +12,6 @@ export const sparePartPurchaseStatusMap: Record<SparePartPurchaseStatus, { label
   [SparePartPurchaseStatus.APPROVED]: { label: "Approved", color: "bg-green-100 text-green-700" },
   [SparePartPurchaseStatus.REJECTED]: { label: "Rejected", color: "bg-red-100 text-red-700" },
   [SparePartPurchaseStatus.IN_PROGRESS]: { label: "In Progress", color: "bg-amber-100 text-amber-700" },
-  [SparePartPurchaseStatus.PARTIALLY_RECEIVED]: { label: "Part Received", color:"bg-sky-100 text-sky-700"},
   [SparePartPurchaseStatus.DONE]: { label: "Done", color: "bg-emerald-100 text-emerald-700" },
 };
 

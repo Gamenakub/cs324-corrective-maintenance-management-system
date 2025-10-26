@@ -177,31 +177,31 @@ export default function NewRequestPage() {
           </div>
         </div>
 
-        {/* Right: Preview */}
-        <div className="w-1/2 max-h-[80vh] overflow-y-auto p-4 bg-gray-50 border rounded shadow-sm">
-          <h2 className="text-xl font-semibold mb-4">Preview คำขอ</h2>
-          {requests.map((req, i) => (
-            <div
-              key={i}
-              className="border border-gray-200 p-3 rounded bg-white mb-4"
-            >
-              <p>
-                <strong>เครื่องจักร:</strong>{" "}
-                {machines.find((m) => m.serialNo === req.serialNo)?.machineName ||
-                  "-"}
-              </p>
-              <p>
-                <strong>รายละเอียด:</strong> {req.description || "-"}
-              </p>
-              <p>
-                <strong>กำหนดเสร็จ:</strong>{" "}
-                {req.deadline
-                  ? new Date(req.deadline).toLocaleString()
-                  : "-"}
-              </p>
-            </div>
-          ))}
-        </div>
+          {/* Right: Preview */}
+          <div className="w-1/2 max-h-[80vh] overflow-y-auto p-4 bg-gray-50 border rounded shadow-sm">
+            <h2 className="text-xl font-semibold mb-4">Preview คำขอ</h2>
+            {requests.map((req, i) => (
+              <div
+                key={i}
+                className="border border-gray-200 p-3 rounded bg-white mb-4"
+              >
+                <p>
+                  <strong>เครื่องจักร:</strong>{" "}
+                  {machines.find((m) => m.serialNo === req.serialNo)?.machineName ||
+                    "-"}
+                </p>
+                <p>
+                  <strong>รายละเอียด:</strong> {req.description || "-"}
+                </p>
+                <p>
+                  <strong>กำหนดเสร็จ:</strong>{" "}
+                  {req.deadline
+                    ? new Date(req.deadline).toLocaleString()
+                    : "-"}
+                </p>
+              </div>
+            ))}
+          </div>
       </div>
     </div>
   );

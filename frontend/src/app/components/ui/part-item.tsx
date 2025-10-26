@@ -95,7 +95,7 @@ export function PartItem(props: PartItemProps) {
       <div className="flex justify-between items-center border-b pb-3 mb-3">
         <div>
           <h2 className="text-xl font-bold text-gray-800">
-            {mode === "request" ? `REQ-${id}` : `PUR-${id}`}
+            {mode === "request" ? `คำขอเบิก REQ-${id}` : `คำขอซื้อ PUR-${id}`}
           </h2>
           <p className="text-sm text-gray-600">
             ร้องขอโดย: <span className="font-medium">{requestedBy}</span>

@@ -108,7 +108,7 @@ export function TaskDetail({
       {/* Header */}
       <div className="flex justify-between items-center border-b pb-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-700">TASK-{taskNo}</h1>
+          <h1 className="text-xl font-bold text-gray-700">งานซ่อมบำรุง TASK-{taskNo}</h1>
         </div>
         <StatusBadge type="task" status={status} />
       </div>
@@ -117,7 +117,7 @@ export function TaskDetail({
       {task.machine ? (
         <div>
           <div className="space-y-1">
-            <p className="text-m font-semibold">ข้อมูลเครื่องจักร</p>
+            <p className="text-m font-semibold">รายละเอียดเครื่องจักร</p>
             <p className="text-m">Serial No: {task.machine.serialNo}</p>
             <p className="text-m">ชื่อ: {task.machine.machineName}</p>
             <p className="text-m">คำอธิบาย: {task.machine.description}</p>

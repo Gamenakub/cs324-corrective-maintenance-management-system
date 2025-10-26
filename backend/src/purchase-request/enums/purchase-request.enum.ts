@@ -4,6 +4,5 @@ export enum PurchaseRequestStatus {
   APPROVED = 'approved',
   REJECTED = 'rejected',
   IN_PROGRESS = 'in progress',
-  PARTIALLY_RECEIVED = 'partially received',
   DONE = 'done',
 }
