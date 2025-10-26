@@ -20,12 +20,13 @@ export class MachineController {
   constructor(private readonly service: MachineService) {}
 
   @Get()
-  async list(
-    @Query('q') q?: string,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page?: number,
-    @Query('pageSize', new DefaultValuePipe(20), ParseIntPipe) pageSize?: number,
+  async getAllMachine(
+    @Query('status') status?: string,
+    // @Query('q') q?: string,
+    // @Query('page', new DefaultValuePipe(1), ParseIntPipe) page?: number,
+    // @Query('pageSize', new DefaultValuePipe(20), ParseIntPipe) pageSize?: number,
   ): Promise<MachineResponseDto[]> {
-    return this.service.list();
+    return this.service.getAllMachine(status);
   }
 
   @Get(':machineId')

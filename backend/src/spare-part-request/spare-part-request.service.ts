@@ -53,7 +53,7 @@ export class SparePartRequestService {
 
   // ช่างสร้างใบขออะไหล่
   async create(dto: CreateSparePartRequestDto, technicianUserId: string) {
-    const task = await this.repo.findTaskLite(dto.taskNo);
+    const task = await this.repo.findTaskByTaskNo(dto.taskNo);
     if (!task) throw new NotFoundException('Repair task not found');
     if (task.technician_id !== technicianUserId) throw new ForbiddenException('You do not have permission for this task');
     if (task.task_status !== RepairTaskStatus.IN_PROGRESS) throw new BadRequestException('You can not request spare part for this task now');

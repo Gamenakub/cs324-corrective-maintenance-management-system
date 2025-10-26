@@ -19,28 +19,8 @@ type MachineRow = {
 export class MachineRepository {
   constructor(private readonly db: DbService) {}
 
-  async findMany(
-  query: string | undefined,
-  page: number,
-  pageSize: number,
-): Promise<MachineRow[]> {
-  const offset = (page - 1) * pageSize;
-  const whereParts: string[] = ['m.machine_status = ?'];
-  const params: any[] = ['active'];
-
-  if (query) {
-    whereParts.push(`
-      (m.serial_no LIKE ?
-       OR m.machine_name LIKE ?
-       OR CAST(m.machine_type_id AS CHAR) LIKE ?
-       OR mt.machine_type LIKE ?)
-    `);
-    const kw = `%${query}%`;
-    params.push(kw, kw, kw, kw);
-  }
-
-  const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
-
+async findAllMachine(status?: string): Promise<MachineRow[]> {
+  if(status) {
   return this.db.queryRows<MachineRow>(
     `
     SELECT
@@ -48,6 +28,24 @@ export class MachineRepository {
       m.serial_no,
       m.machine_name,
       m.machine_type_id,
+      mt.machine_type,
+      m.description,
+      m.machine_status,
+      m.repair_status
+    FROM machine m
+    LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
+    WHERE m.machine_status = ?
+    ORDER BY m.machine_id DESC
+    `,
+    [status],
+  );
+}
+  return this.db.queryRows<MachineRow>(
+    `
+    SELECT
+      m.machine_id,
+      m.serial_no,
+      m.machine_name,
       m.machine_type_id,
       mt.machine_type,
       m.description,
@@ -55,11 +53,8 @@ export class MachineRepository {
       m.repair_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
-    ${whereSql}
-    ORDER BY m.machine_id ASC
-    LIMIT ? OFFSET ?
-    `,
-    [...params, pageSize, offset],
+    ORDER BY m.machine_id DESC
+    `
   );
 }
 

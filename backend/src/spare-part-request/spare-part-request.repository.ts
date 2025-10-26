@@ -45,9 +45,14 @@ export type PRItemRow = {
 export class SparePartRequestRepository {
   constructor(private readonly db: DbService) { }
 
-  async findTaskLite(taskNo: number) {
+  async findTaskByTaskNo(taskNo: number) {
     const rows = await this.db.queryRows<{ task_no: number; technician_id: string; task_status: string }>(
-      `SELECT task_no, technician_id, task_status FROM repair_task WHERE task_no = ? LIMIT 1`,
+      `SELECT task_no, 
+      technician_id, 
+      task_status 
+      FROM repair_task 
+      WHERE 
+      task_no = ? LIMIT 1`,
       [taskNo],
     );
     return rows[0] ?? null;
@@ -55,8 +60,15 @@ export class SparePartRequestRepository {
 
   async findAll(): Promise<SPRRow[]> {
     return this.db.queryRows<SPRRow>(
-      `SELECT spare_part_request_id, request_date, status, requested_by, considered_by, task_no, repair_request_id
-     FROM spare_part_request
+      `SELECT 
+      spare_part_request_id, 
+      request_date, 
+      status, 
+      (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+      (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
+      task_no, 
+      repair_request_id
+     FROM spare_part_request r
      ORDER BY spare_part_request_id DESC`
     );
   }
@@ -66,7 +78,13 @@ export class SparePartRequestRepository {
     if (!partIds.length) return [];
     const ph = partIds.map(() => '?').join(',');
     return this.db.queryRows<PartRow>(
-      `SELECT part_id, part_name, unit, available, quantity FROM spare_part WHERE part_id IN (${ph})`,
+      `SELECT part_id, 
+      part_name, 
+      unit, 
+      available, 
+      quantity 
+      FROM spare_part 
+      WHERE part_id IN (${ph})`,
       partIds,
     );
   }
@@ -78,8 +96,8 @@ export class SparePartRequestRepository {
       r.spare_part_request_id,
       r.request_date,
       r.status,
-      r.requested_by,
-      r.considered_by,
+      (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+      (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
       r.task_no,
       r.repair_request_id,
       (
@@ -116,8 +134,14 @@ export class SparePartRequestRepository {
 
   async listSPRByTask(taskNo: number): Promise<SPRRow[]> {
     return this.db.queryRows<SPRRow>(
-      `SELECT spare_part_request_id, request_date, status, requested_by, considered_by, task_no, repair_request_id
-       FROM spare_part_request
+      `SELECT spare_part_request_id,
+       request_date, 
+       status,
+       (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
+       task_no,
+       repair_request_id
+       FROM spare_part_request r
        WHERE task_no = ?
        ORDER BY spare_part_request_id DESC`,
       [taskNo],

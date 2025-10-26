@@ -59,24 +59,17 @@ export class RepairTaskRepository {
   async findTasksByRequestTx(conn: any, id: number): Promise<TaskRow[]> {
     return queryRowsTx<TaskRow>(
       conn,
-      `SELECT task_no, repair_request_id, technician_id, task_status, start_date, end_date
-       FROM repair_task
+      `SELECT task_no, 
+      repair_request_id, 
+      (SELECT u.name FROM user u WHERE u.user_id = r.technician_id) AS technician,
+      task_status, 
+      start_date, 
+      end_date
+       FROM repair_task r
        WHERE repair_request_id = ?
        ORDER BY task_no ASC`,
       [id],
     );
-  }
-
-  // ดึง task เดี่ยว
-  async findTaskLite(taskNo: number): Promise<Pick<TaskRow, 'task_no' | 'technician_id' | 'task_status'> | null> {
-    const rows = await this.db.queryRows<Pick<TaskRow, 'task_no' | 'technician_id' | 'task_status'>>(
-      `SELECT task_no, technician_id, task_status
-       FROM repair_task 
-       WHERE task_no = ?
-       LIMIT 1`,
-      [taskNo],
-    );
-    return rows[0] ?? null;
   }
 
   // อัปเดตสถานะ/เวลาเริ่ม
@@ -138,7 +131,6 @@ export class RepairTaskRepository {
         end_date
       FROM repair_task
       WHERE task_no = ?
-      LIMIT 1
       `,
       [taskNo],
     );
@@ -151,7 +143,7 @@ export class RepairTaskRepository {
           `SELECT 
         rt.task_no,
         rt.repair_request_id,
-        rt.technician_id,
+(SELECT u.name FROM user u WHERE u.user_id = rt.technician_id) AS technician,
         rt.task_status,
         rt.start_date,
         rt.end_date,
@@ -183,7 +175,7 @@ async myTasks(technicianUserId: string, status?: string): Promise<any[]> {
     `SELECT 
         rt.task_no,
         rt.repair_request_id,
-        rt.technician_id,
+(SELECT u.name FROM user u WHERE u.user_id = rt.technician_id) AS technician,
         rt.task_status,
         rt.start_date,
         rt.end_date,
@@ -209,7 +201,7 @@ async findTaskByTaskNo(taskNo: number): Promise<any[]> {
     `SELECT 
         rt.task_no,
         rt.repair_request_id,
-        rt.technician_id,
+(SELECT u.name FROM user u WHERE u.user_id = rt.technician_id) AS technician,
         rt.task_status,
         rt.start_date,
         rt.end_date,

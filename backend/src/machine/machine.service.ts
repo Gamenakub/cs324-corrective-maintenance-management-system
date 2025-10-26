@@ -22,8 +22,8 @@ export class MachineService {
     };
   }
 
-  async list(query?: string, page = 1, pageSize = 20): Promise<MachineResponseDto[]> {
-    const items = await this.repo.findMany(query, page, pageSize);
+  async getAllMachine(status?: string): Promise<MachineResponseDto[]> {
+    const items = await this.repo.findAllMachine(status);
     return items.map((r) => this.toResponse(r));
   }
 

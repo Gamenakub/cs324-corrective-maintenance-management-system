@@ -37,18 +37,35 @@ export class PurchaseRequestRepository {
 
   async findAll(): Promise<PRRow[]> {
     return this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-            considered_by, task_no, repair_request_id, remark, spare_part_request_id
-     FROM spare_part_purchase
+      `SELECT 
+      purchase_request_id, 
+       (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS request_to,
+      request_date, 
+      status, 
+      rejected_reason, 
+      task_no, 
+      repair_request_id, 
+      remark, s
+      pare_part_request_id
+     FROM spare_part_purchase r
      ORDER BY purchase_request_id DESC`
     );
   }
 
   async findById(id: number): Promise<PRRow | null> {
     const rows = await this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              considered_by, task_no, repair_request_id, remark, spare_part_request_id
-       FROM spare_part_purchase 
+      `SELECT purchase_request_id, 
+       (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS request_to,
+      request_date, 
+      status, 
+      rejected_reason, 
+      task_no, 
+      repair_request_id, 
+      remark, 
+      spare_part_request_id
+       FROM spare_part_purchase r
        WHERE purchase_request_id = ? 
        LIMIT 1`,
       [id],
@@ -59,9 +76,18 @@ export class PurchaseRequestRepository {
   async findByIdTx(conn: any, id: number): Promise<PRRow | null> {
     const rows = await queryRowsTx<PRRow>(
       conn,
-      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              considered_by, task_no, repair_request_id, remark, spare_part_request_id
-       FROM spare_part_purchase 
+      `SELECT 
+      purchase_request_id, 
+       (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS request_to,
+      request_date, 
+      status, 
+      rejected_reason, 
+      task_no, 
+      repair_request_id, 
+      remark, 
+      spare_part_request_id
+       FROM spare_part_purchase r
        WHERE purchase_request_id = ? 
        LIMIT 1`,
       [id],
@@ -190,9 +216,18 @@ export class PurchaseRequestRepository {
 
   async findByTaskNo(taskNo: number): Promise<PRRow[]> {
     return this.db.queryRows<PRRow>(
-      `SELECT purchase_request_id, requested_by, request_date, status, rejected_reason, 
-              considered_by, task_no, repair_request_id, remark, spare_part_request_id
-       FROM spare_part_purchase
+      `SELECT 
+      purchase_request_id, 
+       (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
+       request_date, 
+      status, 
+      rejected_reason, 
+      task_no, 
+      repair_request_id,
+      remark, 
+      spare_part_request_id
+       FROM spare_part_purchase r
        WHERE task_no = ?
        ORDER BY purchase_request_id DESC`,
       [taskNo],
@@ -205,8 +240,8 @@ export class PurchaseRequestRepository {
         r.spare_part_request_id,
         r.request_date,
         r.status,
-        r.requested_by,
-        r.considered_by,
+       (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+       (SELECT u.name FROM user u WHERE u.user_id = r.request_to) AS request_to,
         r.task_no,
         r.repair_request_id
      FROM spare_part_request r
