@@ -8,7 +8,6 @@ import {
   repairTaskStatusMap,
   userStatusMap,
   machineStatusMap,
-  machineRepairStatusMap,
 } from "../../utils/status-map";
 
 type MapType =
@@ -17,7 +16,6 @@ type MapType =
   | "repair"
   | "task"
   | "machine"
-  | "machine_rep"
   | "technician";
 
 const mapByType = {
@@ -26,7 +24,6 @@ const mapByType = {
   repair: repairRequestStatusMap,
   task: repairTaskStatusMap,
   machine: machineStatusMap,
-  machine_rep: machineRepairStatusMap,
   technician: userStatusMap,
 };
 

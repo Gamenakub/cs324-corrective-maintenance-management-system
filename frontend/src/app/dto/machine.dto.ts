@@ -1,5 +1,4 @@
-import { MachineStatus } from "../enum/machine-status.enum";
-import { MachineRepairStatus } from "../enum/machine-status.enum";
+import { MachineStatus, MachineRepairStatus } from "../enum/machine-status.enum";
 import { Comment } from "./comment.dto";
 
 export interface Machine {

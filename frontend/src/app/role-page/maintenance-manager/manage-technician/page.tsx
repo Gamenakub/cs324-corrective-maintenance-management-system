@@ -53,8 +53,7 @@ export default function CreateTechnicianPage() {
       <div className= "max-w-4xl mx-auto py-6 px-4">
       <div className="max-w-3xl mx-auto mt-8 bg-white rounded-xl shadow-md mx-4 p-6">
         <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
-          สมัครผู้ใช้ช่างซ่อมบำรุง
-        </h1>
+          เพิ่มช่างซ่อมบำรุง        </h1>
 
         <div className="space-y-5">
           {/* User ID */}
@@ -160,7 +159,7 @@ export default function CreateTechnicianPage() {
                 : 'bg-blue-500 hover:bg-blue-600 text-white'
             }`}
           >
-            {loading ? 'กำลังสมัคร...' : 'สร้างผู้ใช้'}
+            {loading ? 'กำลังบันทึก...' : 'บันทึก'}
           </Button>
         </div>
       </div>

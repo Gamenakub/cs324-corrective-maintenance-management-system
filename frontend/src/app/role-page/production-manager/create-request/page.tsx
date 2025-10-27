@@ -68,7 +68,6 @@ export default function NewRequestPage() {
       <div className="max-w-7xl mx-auto py-6 px-4 flex gap-6">
         {/* Left: Form */}
         <div className="flex-1 space-y-6">
-          <h1 className="text-3xl font-bold">สร้างคำขอซ่อมบำรุง</h1>
 
           {requests.map((req, index) => (
             <div

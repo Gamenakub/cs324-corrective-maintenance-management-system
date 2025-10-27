@@ -6,18 +6,14 @@ import { SummaryCards } from '@/app/components/ui/summary-card';
 import { userStatusMap } from '@/app/utils/status-map';
 import { useUserList } from '@/app/hooks/users/useUserList';
 import type { User } from '@/app/dto/user.dto';
+import { PageHeader } from '@/app/components/ui/page-header';
 
 export default function UserDashboard() {
   const { users, loading, error } = useUserList('MT');
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">
-        <div className="sticky top-0 z-10 pb-4 pt-4 bg-white pr-4 pl-4 shadow-sm">
-          <h1 className="text-4xl font-bold">
-            หัวหน้าฝ่ายซ่อมบำรุง
-            <span className="pt-1 ml-2 text-4xl font-normal">/ รายชื่อช่างซ่อมบำรุง</span>
-          </h1>
-        </div>
+        <PageHeader />
 
         <div className="px-4 pt-4">
           {loading && (

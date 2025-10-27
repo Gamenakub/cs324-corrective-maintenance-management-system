@@ -77,7 +77,7 @@ export const tableConfigs: Record<string, Column<any>[]> = {
     { key: "id", label: "Repair ID" },
     { key: "requestedBy", label: "Requested By" },
     { key: "requestedTo", label: "Requested To" },
-    { key: "requestDate", label: "Requested By" },
+    { key: "requestDate", label: "Requested Date" },
     { key: "status", label: "Status", render: (row) => <StatusBadge type="repair" status={normalizeStatus(row.status, RepairRequestStatus)} /> },
   ],
   task: [
@@ -124,10 +124,10 @@ machine: [
   { key: "machineType", label: "Type" },
   { key: "description", label: "Description" },
   {
-    key: "repairStatus",
+    key: "machineStatus",
     label: "Status",
     render: (row) => (
-      <StatusBadge type="machine_rep" status={row.repairStatus} />
+      <StatusBadge type="machine" status={row.machineStatus} />
     ),
   },
 ],

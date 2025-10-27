@@ -6,14 +6,14 @@ const roleMap: Record<string, string> = {
   "production-manager": "หัวหน้าฝ่ายผลิต",
   "maintenance-technician": "ช่างซ่อมบำรุง",
   "maintenance-manager": "หัวหน้าฝ่ายซ่อมบำรุง",
-  "storage": "ฝ่ายคลังอะไหล่",
+  "storage": "พนักงานฝ่ายคลัง",
 };
 
 const pageMap: Record<string, string> = {
   "request-dashboard": "รายการซ่อมบำรุง",
   "request-detail": "รายละเอียดคำขอซ่อมบำรุง",
-
   "create-request": "สร้างคำขอแจ้งซ่อม",
+
   "machine-dashboard": "รายการเครื่องจักร",
   "manage-machine": "จัดการเครื่องจักร",
 
@@ -27,6 +27,7 @@ const pageMap: Record<string, string> = {
   "part-request-detail": "รายละเอียดคำขอเบิกอะไหล่",
 
   "technician-dashboard": "รายการช่างซ่อมบำรุง",
+  "manage-technician":"จัดการช่างซ่อมบำรุง",
 
   "task-dashboard": "งานซ่อมบำรุง",
   "task-detail": "รายละเอียดงานซ่อมบำรุง",
