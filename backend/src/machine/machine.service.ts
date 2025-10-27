@@ -38,18 +38,20 @@ export class MachineService {
     return this.toResponse(m);
   }
 
-  async create(dto: CreateMachineDto): Promise<MachineResponseDto> {
-    try {
-      const result = await this.repo.insert(dto);
-      const insertedId = (result as any).insertId;
-      return this.get(insertedId);
-    } catch (e: any) {
-      if (e?.errno === 1062) {
-        throw new ConflictException('Machine with this serialNo already exists');
-      }
-      throw e;
+async create(dto: CreateMachineDto): Promise<MachineResponseDto> {
+  try {
+    (dto as any).machineStatus = MachineStatus.REPAIRING;
+
+    const result = await this.repo.insert(dto);
+    const insertedId = (result as any).insertId;
+    return this.get(insertedId);
+  } catch (e: any) {
+    if (e?.errno === 1062) {
+      throw new ConflictException('Machine with this serialNo already exists');
     }
+    throw e;
   }
+}
 
   async update(machineId: number, dto: UpdateMachineDto): Promise<MachineResponseDto> {
     const exists = await this.repo.existsById(machineId);

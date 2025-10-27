@@ -107,7 +107,7 @@ async findById(machineId: number): Promise<MachineRow | null> {
       m.machine_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
-    WHERE m.machine_id = ? AND m.machine_status = 'active'
+    WHERE m.machine_id = ? AND m.machine_status != 'inactivate'
     LIMIT 1
     `,
     [machineId],
@@ -124,20 +124,20 @@ async findById(machineId: number): Promise<MachineRow | null> {
     return !!rows[0];
   }
 
-  async insert(dto: CreateMachineDto) {
-    return this.db.exec(
-      `INSERT INTO machine (serial_no, machine_name, machine_type_id, description, machine_status)
-       VALUES (?, ?, ?, ?, COALESCE(?, 'active'), COALESCE(?))`,
-      [
-        dto.serialNo,
-        dto.machineName,
-        dto.machineTypeId,
-        dto.description ?? null,
-        (dto as any).machineStatus ?? null,
-        (dto as any).repairStatus ?? null,
-      ],
-    );
-  }
+async insert(dto: CreateMachineDto) {
+  return this.db.exec(
+    `INSERT INTO machine (serial_no, machine_name, machine_type_id, description, machine_status)
+     VALUES (?, ?, ?, ?, ?)`,
+    [
+      dto.serialNo,
+      dto.machineName,
+      dto.machineTypeId,
+      dto.description ?? null,
+      (dto as any).machineStatus ?? MachineStatus.ACTIVE,
+    ],
+  );
+}
+
 
   async updateFields(machineId: number, fields: Partial<UpdateMachineDto & { machineStatus?: string; repairStatus?: string; machineName?: string }>) {
     const sets: string[] = [];
