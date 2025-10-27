@@ -45,7 +45,7 @@ export const repairTaskStatusMap: Record<RepairTaskStatus, { label: string; colo
 // 🔹 Machine Status
 export const machineStatusMap: Record<MachineStatus, { label: string; color: string }> = {
   [MachineStatus.ACTIVE]: { label: "Active", color: "bg-green-100 text-green-700" },
-  [MachineStatus.REPAIRING]: {label: "Repairing", color: "bg-amber-100 text amber-700"},
+  [MachineStatus.REPAIRING]: {label: "Repairing", color: "bg-amber-100 text-  amber-700"},
   [MachineStatus.INACTIVE]: { label: "Inactive", color: "bg-gray-100 text-gray-700" },
 };
 
