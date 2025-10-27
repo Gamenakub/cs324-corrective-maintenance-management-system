@@ -3,7 +3,7 @@ import { MachineRepository, MachineRow } from './machine.repository';
 import { CreateMachineDto } from './dto/create-machine.dto';
 import { UpdateMachineDto } from './dto/update-machine.dto';
 import { MachineResponseDto } from './dto/machine-response.dto';
-import { MachineRepairStatus } from './enums/machine-status.enum';
+import { MachineStatus } from './enums/machine-status.enum';
 
 @Injectable()
 export class MachineService {
@@ -18,7 +18,6 @@ export class MachineService {
       machineType: m.machine_type,
       description: m.description,
       machineStatus: m.machine_status,
-      repairStatus: m.repair_status,
     };
   }
 
@@ -71,7 +70,7 @@ export class MachineService {
     if (!machine) { 
       throw new NotFoundException('Machine not found');
     }
-  if (machine.repair_status === MachineRepairStatus.REPAIRING) {
+  if (machine.machine_status === MachineStatus.REPAIRING) {
     throw new BadRequestException('ไม่สามารถปิดการใช้งานเครื่องจักรที่กำลังซ่อมอยู่ได้');
   }
     await this.repo.softDelete(machineId);

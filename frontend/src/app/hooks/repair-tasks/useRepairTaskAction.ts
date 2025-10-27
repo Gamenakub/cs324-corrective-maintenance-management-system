@@ -32,7 +32,9 @@ export function useRepairTaskAction() {
       } 
       else if (action === 'complete') {
         url = `${baseUrl}/repair-task/${taskNo}/complete`;
-        body = JSON.stringify(payload?.remark ?? '');
+        body = JSON.stringify({
+          remark: payload.remark.trim(),
+        });
       } 
       else if (action === 'request-spare-part') {
         if (!payload?.repairRequestId)

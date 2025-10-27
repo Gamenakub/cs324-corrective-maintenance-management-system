@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { Machine } from "@/app/dto/machine.dto";
+import { MachineStatus } from "@/app/enum/machine-status.enum";
 
 type MachinesListResponse =
   | Machine[]
@@ -20,7 +21,9 @@ export function useAvailableMachineList() {
     async function fetchMachines() {
       try {
         setLoading(true);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/machine`, {
+
+        const url = `${process.env.NEXT_PUBLIC_API_URL}/machine?status=${MachineStatus.ACTIVE}`;
+        const res = await fetch(url, {
           method: "GET",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -31,7 +34,6 @@ export function useAvailableMachineList() {
         const data: MachinesListResponse = await res.json();
         const items = Array.isArray(data) ? data : data.items ?? [];
 
-        // Normalize fields
         const normalized: Machine[] = items.map((m: any) => ({
           machineId: m.machine_id ?? m.machineId,
           serialNo: m.serial_no ?? m.serialNo,
@@ -42,13 +44,7 @@ export function useAvailableMachineList() {
           description: m.description ?? null,
         }));
 
-        const filtered = normalized.filter(
-          (m) =>
-            m.machineStatus?.toLowerCase() === "active" &&
-            m.repairStatus?.toLowerCase().includes("available")
-        );
-
-        if (alive) setMachines(filtered);
+        if (alive) setMachines(normalized);
       } catch (err) {
         console.error("Load machines failed:", err);
       } finally {

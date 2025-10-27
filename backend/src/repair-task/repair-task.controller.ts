@@ -17,6 +17,7 @@ import { Role } from '../auth/enums/roles.enum';
 import { RepairTaskStatus } from './enums/repair-task-status.enum';
 import { SubmitTaskDto } from './dto/submit-task.dto';
 import { RepairTaskResponseDto } from './dto/repair-task-response.dto';
+import { CompleteTaskDto } from './dto/repair-task-complete.dto';
 
 @Controller('repair-task')
 export class RepairTaskController {
@@ -38,9 +39,10 @@ export class RepairTaskController {
 
 @Roles(Role.MaintenanceTech)
 @Patch(':taskNo/complete')
-complete(@Body() remark: string, @Param('taskNo', ParseIntPipe) taskNo: number, @Request() req) {
+complete(@Body() dto: CompleteTaskDto, @Param('taskNo', ParseIntPipe) taskNo: number, @Request() req) {
   const technicianUserId = req.user['id'];
-  return this.service.completeTask(taskNo, technicianUserId, remark);
+  console.log(dto.remark)
+  return this.service.completeTask(taskNo, technicianUserId, dto.remark);
 }
 
   // @Roles(Role.MaintenanceTech)

@@ -6,5 +6,4 @@ export type MachineResponseDto = {
   machineType: string;
   description: string | null;
   machineStatus: string;
-  repairStatus: string;
 };

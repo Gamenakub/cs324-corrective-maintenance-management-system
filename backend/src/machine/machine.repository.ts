@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DbService } from '../db/db.service';
 import { CreateMachineDto } from './dto/create-machine.dto';
 import { UpdateMachineDto } from './dto/update-machine.dto';
+import { MachineStatus } from './enums/machine-status.enum';
 
 type MachineRow = {
   machine_id: number;
@@ -11,7 +12,6 @@ type MachineRow = {
   machine_type: string;
   description: string | null;
   machine_status: string;
-  repair_status: string;
 };
 
 
@@ -31,7 +31,6 @@ async findAllMachine(status?: string): Promise<MachineRow[]> {
       mt.machine_type,
       m.description,
       m.machine_status,
-      m.repair_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
     WHERE m.machine_status = ?
@@ -50,11 +49,11 @@ async findAllMachine(status?: string): Promise<MachineRow[]> {
       mt.machine_type,
       m.description,
       m.machine_status,
-      m.repair_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
+    WHERE m.machine_status != ?
     ORDER BY m.machine_id DESC
-    `
+    `,[MachineStatus.INACTIVE]
   );
 }
 
@@ -85,7 +84,6 @@ async findById(machineId: number): Promise<MachineRow | null> {
       mt.machine_type,
       m.description,
       m.machine_status,
-      m.repair_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
     WHERE m.machine_id = ?
@@ -107,7 +105,6 @@ async findById(machineId: number): Promise<MachineRow | null> {
       mt.machine_type,
       m.description,
       m.machine_status,
-      m.repair_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
     WHERE m.machine_id = ? AND m.machine_status = 'active'
@@ -129,8 +126,8 @@ async findById(machineId: number): Promise<MachineRow | null> {
 
   async insert(dto: CreateMachineDto) {
     return this.db.exec(
-      `INSERT INTO machine (serial_no, machine_name, machine_type_id, description, machine_status, repair_status)
-       VALUES (?, ?, ?, ?, COALESCE(?, 'active'), COALESCE(?, 'available'))`,
+      `INSERT INTO machine (serial_no, machine_name, machine_type_id, description, machine_status)
+       VALUES (?, ?, ?, ?, COALESCE(?, 'active'), COALESCE(?))`,
       [
         dto.serialNo,
         dto.machineName,
@@ -160,10 +157,6 @@ async findById(machineId: number): Promise<MachineRow | null> {
     if ((fields as any).machineStatus !== undefined) {
       sets.push('machine_status = ?');
       params.push((fields as any).machineStatus);
-    }
-    if ((fields as any).repairStatus !== undefined) {
-      sets.push('repair_status = ?');
-      params.push((fields as any).repairStatus);
     }
     if (!sets.length) return;
     return this.db.exec(
