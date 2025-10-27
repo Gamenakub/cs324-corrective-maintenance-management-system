@@ -1,4 +1,4 @@
-import { MachineRepairStatus, MachineStatus } from "src/machine/enums/machine-status.enum";
+import { MachineStatus } from "src/machine/enums/machine-status.enum";
 
 export type RepairRequestMachineDto = {
   machineId: number;
@@ -7,7 +7,6 @@ export type RepairRequestMachineDto = {
   expectedDate: string | null;
   machineName: string,
   machineStatus: MachineStatus,
-  repairStatus: MachineRepairStatus,
   machineType: string,
   machineDescription: string
 };

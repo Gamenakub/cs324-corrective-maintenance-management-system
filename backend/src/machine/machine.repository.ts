@@ -30,11 +30,11 @@ async findAllMachine(status?: string): Promise<MachineRow[]> {
       m.machine_type_id,
       mt.machine_type,
       m.description,
-      m.machine_status,
+      m.machine_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
     WHERE m.machine_status = ?
-    ORDER BY m.machine_id DESC
+    ORDER BY m.machine_id ASC
     `,
     [status],
   );
@@ -48,11 +48,11 @@ async findAllMachine(status?: string): Promise<MachineRow[]> {
       m.machine_type_id,
       mt.machine_type,
       m.description,
-      m.machine_status,
+      m.machine_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
     WHERE m.machine_status != ?
-    ORDER BY m.machine_id DESC
+    ORDER BY m.machine_id ASC
     `,[MachineStatus.INACTIVE]
   );
 }
@@ -83,7 +83,7 @@ async findById(machineId: number): Promise<MachineRow | null> {
       m.machine_type_id,
       mt.machine_type,
       m.description,
-      m.machine_status,
+      m.machine_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
     WHERE m.machine_id = ?
@@ -104,7 +104,7 @@ async findById(machineId: number): Promise<MachineRow | null> {
       m.machine_name,
       mt.machine_type,
       m.description,
-      m.machine_status,
+      m.machine_status
     FROM machine m
     LEFT JOIN machine_type mt ON m.machine_type_id = mt.machine_type_id
     WHERE m.machine_id = ? AND m.machine_status = 'active'

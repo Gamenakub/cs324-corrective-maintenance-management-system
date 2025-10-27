@@ -1,4 +1,4 @@
-import { MachineStatus, MachineRepairStatus } from "../enum/machine-status.enum";
+import { MachineStatus } from "../enum/machine-status.enum";
 import { Comment } from "./comment.dto";
 
 export interface Machine {
@@ -6,7 +6,6 @@ export interface Machine {
   serialNo: string;
   machineName: string;
   machineStatus: MachineStatus;
-  repairStatus: MachineRepairStatus;
   machineTypeId: number;
   description?: string | null;
 }

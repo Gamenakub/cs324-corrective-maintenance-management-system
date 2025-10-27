@@ -6,8 +6,7 @@ import { CreateRepairRequestsDto } from './dto/create-repair-request.dto';
 import { RepairRequestMachineDto } from './dto/repair-request-machine.dto';
 import { RepairRequestResponseDto } from './dto/repair-request-response.dto';
 import { RequestStatus } from './enum/repair-request.status';
-import { MachineRepairStatus, MachineStatus } from 'src/machine/enums/machine-status.enum';
-import { log } from 'console';
+import { MachineStatus } from 'src/machine/enums/machine-status.enum';
 
 @Injectable()
 export class RequestService {
@@ -32,7 +31,6 @@ export class RequestService {
       : null,
     machineName: r.machine_name ?? null,
     machineStatus: r.machine_status ?? null,
-    repairStatus: r.repair_status ?? null,
     machineType: r.machine_type ?? null,
     machineDescription: r.machine_description ?? null,
   });
