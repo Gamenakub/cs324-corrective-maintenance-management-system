@@ -21,7 +21,7 @@ export class SparePartController {
 
   @Get()
   async list(
-    @Query('machine_type_id') machineTypeId?: number
+    @Query('machineTypeId') machineTypeId?: number
   ): Promise<SparePartResponseDto[]> {
     return this.service.list(machineTypeId);
   }
@@ -29,13 +29,6 @@ export class SparePartController {
   @Get(':part_id')
   async get(@Param('part_id', ParseIntPipe) partId: number): Promise<SparePartResponseDto> {
     return this.service.get(partId);
-  }
-
-  @Get('')
-  async getSpareParts(
-    @Query('machine_type_id', ParseIntPipe) machineTypeId: number,
-  ): Promise<SparePartResponseDto[]> {
-    return this.service.getSparePartsByMachineType(machineTypeId);
   }
 
   @Post()
