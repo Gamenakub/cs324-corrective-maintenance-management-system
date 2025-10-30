@@ -151,9 +151,9 @@ export class RepairTaskRepository {
         rt.end_date,
         rt.remark,
         mtl.machine_id,
-        mtl.machine_type_id,
         mtl.description AS req_description,
         mtl.expected_date,
+        mc.machine_type_id,
         mc.serial_no,
         mc.machine_name
      FROM repair_task rt
@@ -185,9 +185,9 @@ async myTasks(technicianUserId: string, status?: string): Promise<any[]> {
         rt.end_date,
         rt.remark,
         mtl.machine_id,
-        mtl.machine_type_id,
         mtl.description AS req_description,
         mtl.expected_date,
+        mc.machine_type_id,
         mc.serial_no,
         mc.machine_name
      FROM repair_task rt
@@ -213,9 +213,9 @@ async findTaskByTaskNo(taskNo: number): Promise<any[]> {
         rt.end_date,
         rt.remark,
         mtl.machine_id,
-        mtl.machine_type_id,
         mtl.description AS req_description,
         mtl.expected_date,
+        mc.machine_type_id,
         mc.serial_no,
         mc.machine_name
      FROM repair_task rt
