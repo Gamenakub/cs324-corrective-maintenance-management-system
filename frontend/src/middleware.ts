@@ -4,22 +4,22 @@ const roleConfigs: Record<string, { role: string; root: string; default: string 
   'maintenance-manager': {
     role: 'MM',
     root: '/role-page/maintenance-manager',
-    default: '/role-page/maintenance-manager/request-dashboard',
+    default: '/role-page/maintenance-manager/repair-request',
   },
   'maintenance-technician': {
     role: 'MT',
     root: '/role-page/maintenance-technician',
-    default: '/role-page/maintenance-technician/task-dashboard',
+    default: '/role-page/maintenance-technician/task',
   },
   'production-manager': {
     role: 'PM',
     root: '/role-page/production-manager',
-    default: '/role-page/production-manager/request-dashboard',
+    default: '/role-page/production-manager/repair-request',
   },
   'storage': {
     role: 'ST',
     root: '/role-page/storage',
-    default: '/role-page/storage/part-dashboard',
+    default: '/role-page/storage/spare-part',
   },
 };
 

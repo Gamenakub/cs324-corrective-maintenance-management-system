@@ -44,7 +44,7 @@ export default function MaintenanceDashboard() {
               status: r.status,
             }))}
             actionHref={(row: { id: string | number }) =>
-              `/role-page/production-manager/report-detail/${row.id}`
+              `/role-page/production-manager/report/detail/${row.id}`
             }
           />
         )}

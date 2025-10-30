@@ -44,7 +44,7 @@ export default function MaintenanceDashboard() {
               status: r.status,
             }))}
             actionHref={(row: { id: string | number }) =>
-              `/role-page/storage/report-detail/${row.id}`
+              `/role-page/storage/report/detail/${row.id}`
             }
           />
         )}

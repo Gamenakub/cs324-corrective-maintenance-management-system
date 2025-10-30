@@ -76,8 +76,8 @@ export default function MaintenanceReport({ repairRequest, tasks }: MaintenanceR
         <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
           <div>
             <p><b>รหัสใบแจ้งซ่อม:</b> {repairRequest.repairRequestId}</p>
-            <p><b>รหัสผู้แจ้ง:</b> {repairRequest.requestedBy}</p>
-            <p><b>รหัสผู้รับผิดชอบ:</b> {repairRequest.requestTo}</p>
+            <p><b>ผู้แจ้ง:</b> {repairRequest.requestedBy}</p>
+            <p><b>ผู้รับผิดชอบ:</b> {repairRequest.requestTo}</p>
           </div>
           <div>
             <p><b>วันที่แจ้ง:</b> {new Date(repairRequest.requestDate).toLocaleDateString()}</p>

@@ -52,7 +52,6 @@ complete(@Body() dto: CompleteTaskDto, @Param('taskNo', ParseIntPipe) taskNo: nu
   //   return this.service.updateStatus(dto, actorUserId);
   // }
 
-  @Roles(Role.MaintenanceManager, Role.ProductionManager)
   @Get('')
   listByRequest(@Query('requestId') requestId: string) {
     return this.service.listByRequest(Number(requestId));

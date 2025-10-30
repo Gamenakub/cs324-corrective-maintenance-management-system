@@ -69,8 +69,8 @@ export function PartItem(props: PartItemProps) {
 
     const basePath =
       mode === "request"
-        ? "part-request-detail/requisition-form"
-        : "part-purchase-detail/purchase-order";
+        ? "spare-part-request/detail/requisition-form"
+        : "spare-part-purchase/detail/purchase-order";
 
     const url = `/role-page/${rolePath}/${basePath}/${id}`;
     router.push(url);
