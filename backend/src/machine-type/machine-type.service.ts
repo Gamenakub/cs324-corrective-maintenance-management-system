@@ -56,7 +56,7 @@ async getDetail(machineTypeId: number): Promise<MachineTypeResponseDto> {
     machineTypeId: base.machine_type_id,
     machineType: base.machine_type,
     description: base.description ?? base.machine_type_desc ?? null,
-    parts, // ✅ already in correct shape
+    parts,
   };
 }
 
@@ -67,7 +67,6 @@ async getDetail(machineTypeId: number): Promise<MachineTypeResponseDto> {
         const result = await this.repo.insertMachineTypeTx(conn, dto);
         insertedId = result.insertId;
 
-        // ✅ ใช้ machineTypeId (primary key) ในการเชื่อม part list
         if (dto.partIds?.length) {
           await this.repo.insertMachinePartsByIdTx(conn, insertedId!, dto.partIds);
         }
@@ -89,7 +88,6 @@ async getDetail(machineTypeId: number): Promise<MachineTypeResponseDto> {
     await withTx(this.db, async (conn) => {
       await this.repo.updateMachineTypeTx(conn, machineTypeId, dto);
 
-      // ✅ ถ้ามี partIds ใหม่ → ลบของเก่าแล้วเพิ่มใหม่ด้วย machineTypeId
       if (dto.partIds) {
         await this.repo.deleteMachinePartsByIdTx(conn, machineTypeId);
         await this.repo.insertMachinePartsByIdTx(conn, machineTypeId, dto.partIds);

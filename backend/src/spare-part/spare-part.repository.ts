@@ -13,24 +13,25 @@ export type SparePartRow = {
 export class SparePartRepository {
   constructor(private readonly db: DbService) {}
 
-  async findMany(query: string | undefined, page: number, pageSize: number): Promise<SparePartRow[]> {
-    const offset = (page - 1) * pageSize;
-    const whereParts: string[] = [];
-    const params: any[] = [];
-    if (query) {
-      whereParts.push('part_name LIKE ?');
-      params.push(`%${query}%`);
-    }
-    const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
+async findMany(machineTypeId?: number): Promise<SparePartRow[]> {
+  if (machineTypeId) {
     return this.db.queryRows<SparePartRow>(
       `SELECT part_id, part_name, unit, quantity, available
        FROM spare_part
-       ${whereSql}
-       ORDER BY part_id ASC
-       LIMIT ? OFFSET ?`,
-      [...params, pageSize, offset],
+       WHERE part_id IN (
+         SELECT part_id FROM machine_part_list WHERE machine_type_id = ?
+       )
+       ORDER BY part_id ASC`,
+      [machineTypeId],
     );
   }
+
+  return this.db.queryRows<SparePartRow>(
+    `SELECT part_id, part_name, unit, quantity, available
+     FROM spare_part
+     ORDER BY part_id ASC`,
+  );
+}
 
   async count(query: string | undefined): Promise<number> {
     const whereParts: string[] = [];
@@ -83,6 +84,18 @@ export class SparePartRepository {
 
   async deleteById(partId: number) {
     return this.db.exec(`DELETE FROM spare_part WHERE part_id = ?`, [partId]);
+  }
+
+  async findSparePartsByMachineType(machineTypeId: number): Promise<SparePartRow[]> {
+    return this.db.queryRows<SparePartRow>(
+      `SELECT part_id, part_name, unit, quantity, available
+       FROM spare_part
+       WHERE part_id IN (
+         SELECT part_id FROM machine_part_list WHERE machine_type_id = ?
+       )
+       ORDER BY part_id ASC`,
+      [machineTypeId],
+    );
   }
 }
 

@@ -19,6 +19,7 @@ export class RepairTaskService {
 private toObj = (t: any): RepairTaskResponseDto => {
   const machine = t.machine_id ? {
     machineId: t.machine_id,
+    machineTypeId: t.machine_type_id,
     serialNo: t.serial_no ?? null,
     description: t.req_description ?? t.description ?? null,
     expectedDate: t.expected_date

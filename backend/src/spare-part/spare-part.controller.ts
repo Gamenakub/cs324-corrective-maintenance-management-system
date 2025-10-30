@@ -21,16 +21,21 @@ export class SparePartController {
 
   @Get()
   async list(
-    @Query('q') query?: string,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page?: number,
-    @Query('pageSize', new DefaultValuePipe(20), ParseIntPipe) pageSize?: number,
+    @Query('machine_type_id') machineTypeId?: number
   ): Promise<SparePartResponseDto[]> {
-    return this.service.list(query, page!, pageSize!);
+    return this.service.list(machineTypeId);
   }
 
   @Get(':part_id')
   async get(@Param('part_id', ParseIntPipe) partId: number): Promise<SparePartResponseDto> {
     return this.service.get(partId);
+  }
+
+  @Get('')
+  async getSpareParts(
+    @Query('machine_type_id', ParseIntPipe) machineTypeId: number,
+  ): Promise<SparePartResponseDto[]> {
+    return this.service.getSparePartsByMachineType(machineTypeId);
   }
 
   @Post()

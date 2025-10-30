@@ -10,7 +10,7 @@ export type SparePart = {
   available: number;
 };
 
-export function useSparePartList() {
+export function useSparePartList(machineTypeId?: number) {
   const [availableParts, setAvailableParts] = useState<SparePart[]>([]);
   const [loadingParts, setLoadingParts] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +23,11 @@ export function useSparePartList() {
         setLoadingParts(true);
         setError(null);
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/spare-part`, {
+        const url = machineTypeId
+          ? `${process.env.NEXT_PUBLIC_API_URL}/spare-part?machineTypeId=${machineTypeId}`
+          : `${process.env.NEXT_PUBLIC_API_URL}/spare-part`;
+
+        const res = await fetch(url, {
           method: 'GET',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -49,7 +53,7 @@ export function useSparePartList() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [machineTypeId]);
 
   return { availableParts, loadingParts, error };
 }

@@ -18,8 +18,8 @@ export class SparePartService {
     };
   }
 
-  async list(query?: string, page = 1, pageSize = 20): Promise<SparePartResponseDto[]> {
-    const items = await this.repo.findMany(query, page, pageSize);
+  async list(machineTypeId?: number): Promise<SparePartResponseDto[]> {
+    const items = await this.repo.findMany(machineTypeId);
     return items.map((r) => this.toResponse(r));
   }
 
@@ -29,16 +29,13 @@ export class SparePartService {
     return this.toResponse(row);
   }
 
-  async create(dto: CreateSparePartDto): Promise<SparePartResponseDto> {
+  async create(dto: CreateSparePartDto) {
     await this.repo.insert({
       part_name: dto.partName,
       unit: dto.unit,
       quantity: dto.quantity,
       available: dto.available,
     });
-    // หา record ล่าสุด (ถ้าอยากได้ id ที่เพิ่งสร้าง return จาก insert.exec.insertId ก็ได้)
-    const items = await this.repo.findMany(undefined, 1, 1);
-    return this.toResponse(items[0]);
   }
 
   async update(partId: number, dto: UpdateSparePartDto): Promise<SparePartResponseDto> {
@@ -60,5 +57,10 @@ export class SparePartService {
 
     await this.repo.deleteById(partId);
     return this.toResponse(prev);
+  }
+
+  async getSparePartsByMachineType(machineTypeId: number): Promise<SparePartResponseDto[]> {
+    const rows = await this.repo.findSparePartsByMachineType(machineTypeId);
+    return rows.map((r) => this.toResponse(r));
   }
 }
