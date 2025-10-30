@@ -21,6 +21,7 @@ export default function Page() {
   // ✅ Fetch all logs for this requestId
   const { logs: allLogs, loading: logLoading, error: logError } = useStatusLogList(undefined, Number(reqId));
 
+  console.log("TaskList:", taskList);
   // ✅ Group logs by taskNo
   const logsByTask = useMemo(() => {
     const map: Record<number, any[]> = {};

@@ -97,7 +97,7 @@ export default function MaintenanceReport({ repairRequest, tasks }: MaintenanceR
                 <h3 className="font-bold text-base mb-2">
                   {idx + 1}. งานเลขที่ {task.taskNo}
                 </h3>
-                <p className="text-sm mb-1"><b>รหัสช่างผู้ซ่อม:</b> {task.technicianId}</p>
+                <p className="text-sm mb-1"><b>ช่างผู้ซ่อม:</b> {task.technicianId}</p>
                 <p className="text-sm mb-1"><b>สถานะงาน:</b> {task.taskStatus}</p>
                 <p className="text-sm mb-1"><b>เวลาเริ่ม:</b> {task.startTime || "-"}</p>
                 <p className="text-sm mb-3"><b>เวลาสิ้นสุด:</b> {task.endTime || "-"}</p>

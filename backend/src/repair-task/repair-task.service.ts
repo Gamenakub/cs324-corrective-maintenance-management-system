@@ -30,7 +30,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
   return {
     taskNo: t.task_no,
     repairRequestId: t.repair_request_id,
-    technicianId: t.technician_id,
+    technicianId: t.technician,
     taskStatus: t.task_status as RepairTaskStatus,
     startTime: t.start_date,
     endTime: t.end_date,
