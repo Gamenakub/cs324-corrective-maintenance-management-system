@@ -135,7 +135,7 @@ export class RequestService {
   }
 
 
-  async completeRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
+  async completeRequest(repairRequestId: number, body: { completed: number[]; notCompleted: number[] },): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
 
@@ -144,23 +144,37 @@ export class RequestService {
     if (agg.pending > 0)
       throw new BadRequestException('All subtasks must be COMPLETE before finishing the request');
 
-    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.CLOSED);
+    const { completed = [], notCompleted = [] } = body;
+
+    await withTx(this.db, async (conn) => {
+      const newStatus =
+        notCompleted.length > 0
+          ? RequestStatus.UNCOMPLETED
+          : RequestStatus.COMPLETED;
+
+      await this.repo.completeRepairRequestTx(
+        conn,
+        repairRequestId,
+        completed,
+        notCompleted,
+        newStatus,
+      );
+
+      const newMachineStatus =
+        notCompleted.length > 0
+          ? MachineStatus.REPAIRING
+          : MachineStatus.ACTIVE;
+
+      await this.repo.updateMachinesStatusByRequestTx(
+        conn,
+        repairRequestId,
+        newMachineStatus,
+      );
+    });
+
     await this.repo.updateMachinesStatusByRequest(repairRequestId, MachineStatus.ACTIVE)
     const updated = await this.repo.findById(repairRequestId);
     return this.toObj(updated!);
-  }
-
-  async acceptResult(repairRequestId: number): Promise<RepairRequestResponseDto> {
-    return withTx(this.db, async (conn) => {
-      const req = await this.repo.findByIdTx(conn, repairRequestId);
-      if (!req) throw new NotFoundException('Repair request not found');
-
-      await this.repo.updateRequestStatusTx(conn, repairRequestId, RequestStatus.CLOSED);
-      await this.repo.updateMachinesStatusByRequestTx(conn, repairRequestId, MachineStatus.ACTIVE);
-
-      const updated = await this.repo.findByIdTx(conn, repairRequestId);
-      return this.toObj(updated!);
-    });
   }
 
   async rejectResult(repairRequestId: number): Promise<RepairRequestResponseDto> {

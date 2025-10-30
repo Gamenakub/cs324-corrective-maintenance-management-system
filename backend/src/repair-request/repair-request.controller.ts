@@ -33,11 +33,14 @@ export class RequestController {
     return this.service.list(status);
   }
 
-  @Roles(Role.MaintenanceManager)
-  @Patch('complete/:repairRequestId')
-  async complete(@Param('repairRequestId') id: string) {
-    return this.service.completeRequest(Number(id));
-  }
+@Roles(Role.MaintenanceManager)
+@Patch('complete/:repairRequestId')
+async complete(
+  @Param('repairRequestId') id: string,
+  @Body() body: { completed: number[]; notCompleted: number[] },
+) {
+  return this.service.completeRequest(Number(id), body);
+}
 
   @Roles(Role.MaintenanceManager)
   @Patch('accept-request/:repairRequestId')
@@ -49,12 +52,6 @@ export class RequestController {
   @Patch('dispatch/:repairRequestId')
   async dispatchRequest(@Param('repairRequestId') id: string) {
     return this.service.dispatchRequest(Number(id));
-  }
-
-  @Roles(Role.ProductionManager)
-  @Patch('accept-result/:repairRequestId')
-  async acceptResult(@Param('repairRequestId') id: string) {
-    return this.service.acceptResult(Number(id));
   }
 
   @Roles(Role.ProductionManager)

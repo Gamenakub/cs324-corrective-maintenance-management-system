@@ -187,4 +187,53 @@ async findAll(status?: string) {
     );
     return rows[0] ?? null;
   }
+
+  async updateTaskStatusByTaskNosTx(
+    conn: any,
+    repairRequestId: number,
+    taskNos: number[],
+    status: string,
+  ) {
+    if (!taskNos?.length) return;
+
+    const placeholders = taskNos.map(() => '?').join(',');
+    return execTx(
+      conn,
+      `
+      UPDATE repair_task
+      SET task_status = ?
+      WHERE task_no IN (${placeholders})
+        AND repair_request_id = ?
+      `,
+      [status, ...taskNos, repairRequestId],
+    );
+  }
+
+  async completeRepairRequestTx(
+    conn: any,
+    repairRequestId: number,
+    completed: number[],
+    notCompleted: number[],
+    newStatus: string,
+  ) {
+    if (completed?.length)
+      await this.updateTaskStatusByTaskNosTx(
+        conn,
+        repairRequestId,
+        completed,
+        RepairTaskStatus.COMPLETED,
+      );
+
+    if (notCompleted?.length)
+      await this.updateTaskStatusByTaskNosTx(
+        conn,
+        repairRequestId,
+        notCompleted,
+        RepairTaskStatus.UNCOMPLETED,
+      );
+
+    await this.updateRequestStatusTx(conn, repairRequestId, newStatus);
+  }
+
 }
+
