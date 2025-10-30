@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import type { User } from "@/app/dto/user.dto";
 import { UserStatus } from "@/app/enum/user-status.enum";
+import { RepairTask } from "@/app/dto/repair-task.dto";
 
 export function useRepairTaskDetail(taskNo?: string) {
-  const [task, setTask] = useState<any>(null); // raw backend response
+  const [task, setTask] = useState<RepairTask | null>(null);  
   const [technicians, setTechnicians] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +20,6 @@ export function useRepairTaskDetail(taskNo?: string) {
         setLoading(true);
         setError(null);
 
-        // Fetch both task and technicians
         const [taskRes, techRes] = await Promise.all([
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/repair-task/${taskNo}`, {
             credentials: "include",

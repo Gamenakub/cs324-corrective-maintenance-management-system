@@ -1,23 +1,7 @@
 'use client';
 
-import { RepairTaskStatus } from '@/app/enum/repair-task-status.enum';
+import { RepairTask } from '@/app/dto/repair-task.dto';
 import { useEffect, useState } from 'react';
-
-export type RepairTask = {
-  taskNo: number;
-  repairRequestId: number;
-  technicianId: string;
-  taskStatus: RepairTaskStatus;
-  startTime: string | null;
-  endTime: string | null;
-  machine: {
-    machineId: number;
-    serialNo: string;
-    description: string | null;
-    expectedDate: string | null;
-    machineName: string;
-  } | null;
-};
 
 export function useRepairTaskList(repairRequestId?: string | number) {
   const [tasks, setTasks] = useState<RepairTask[]>([]);

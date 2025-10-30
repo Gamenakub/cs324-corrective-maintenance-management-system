@@ -17,7 +17,7 @@ export function useSparePartList(machineTypeId?: number) {
 
   useEffect(() => {
     let alive = true;
-
+    console.log("Fetching parts for machineTypeId:", machineTypeId);
     async function fetchParts() {
       try {
         setLoadingParts(true);
