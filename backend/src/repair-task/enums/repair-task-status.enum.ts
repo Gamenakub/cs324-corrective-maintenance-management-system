@@ -4,6 +4,7 @@ export enum RepairTaskStatus {
   WAITING_FOR_PURCHASE = 'waiting for purchase',
   WAITING_FOR_REQUEST = 'waiting for request',
   WAITING_FOR_PART = 'waiting for parts',
+  DONE = 'done',
   COMPLETED = 'completed',
-  UNCOMPLETED = "uncompleted"
+  INCOMPLETED = "incompleted"
 }

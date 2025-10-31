@@ -39,7 +39,9 @@ export const repairTaskStatusMap: Record<RepairTaskStatus, { label: string; colo
   [RepairTaskStatus.WAITING_FOR_REQUEST]: { label: "Waiting for Request", color: "bg-amber-100 text-amber-700" },
   [RepairTaskStatus.WAITING_FOR_PART]: { label: "Waiting for Spare Part", color: "bg-amber-100 text-amber-700" },
   [RepairTaskStatus.WAITING_FOR_PURCHASE]: { label: "Waiting for Purchase", color: "bg-amber-100 text-amber-700" },
+  [RepairTaskStatus.DONE]: { label: "Done", color: "bg-green-100 text-green-700" },
   [RepairTaskStatus.COMPLETED]: { label: "Complete", color: "bg-emerald-100 text-emerald-700" },
+  [RepairTaskStatus.INCOMPLETED]: { label: "Incomplete", color: "bg-red-100 text-red-700" },
 };
 
 // 🔹 Machine Status

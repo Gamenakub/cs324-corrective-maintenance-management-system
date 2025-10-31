@@ -134,7 +134,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
       await this.repo.insertStatusLog(
         taskNo,
           task.repair_request_id,
-          `repair task-${RepairTaskStatus.COMPLETED}`,
+          `repair task-${RepairTaskStatus.DONE}`,
         );
   const updated = await this.repo.findTask(taskNo);
   return this.toObj(updated!);

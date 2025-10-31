@@ -183,7 +183,7 @@ async findAll(status?: string) {
               SUM(task_status <> ?) AS pending
        FROM repair_task
        WHERE repair_request_id = ?`,
-      [RepairTaskStatus.COMPLETED,repairRequestId],
+      [RepairTaskStatus.DONE,repairRequestId],
     );
     return rows[0] ?? null;
   }
@@ -229,7 +229,7 @@ async findAll(status?: string) {
         conn,
         repairRequestId,
         notCompleted,
-        RepairTaskStatus.UNCOMPLETED,
+        RepairTaskStatus.INCOMPLETED,
       );
 
     await this.updateRequestStatusTx(conn, repairRequestId, newStatus);

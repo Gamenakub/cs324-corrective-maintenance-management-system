@@ -93,12 +93,12 @@ export class RepairTaskRepository {
     if (remark) {
     return this.db.exec(
       `UPDATE repair_task SET remark = ?, task_status = ? WHERE task_no = ?`,
-      [remark, RepairTaskStatus.COMPLETED, taskNo]
+      [remark, RepairTaskStatus.DONE, taskNo]
     );
   }
     return this.db.exec(
       `UPDATE repair_task SET task_status = ? WHERE task_no = ?`,
-      [RepairTaskStatus.COMPLETED, taskNo]
+      [RepairTaskStatus.DONE, taskNo]
     );
   }
 

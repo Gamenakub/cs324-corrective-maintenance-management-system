@@ -54,11 +54,6 @@ async complete(
     return this.service.dispatchRequest(Number(id));
   }
 
-  @Roles(Role.ProductionManager)
-  @Patch('reject-result/:repairRequestId')
-  async rejectResult(@Param('repairRequestId') id: string) {
-    return this.service.rejectResult(Number(id));
-  }
 
   @Roles(Role.MaintenanceManager)
   @Get('machine-request')

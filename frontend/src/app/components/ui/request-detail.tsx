@@ -26,6 +26,7 @@ type RequestDetailProps = {
     taskStatus: RepairTaskStatus;
     startTime: string | null;
     endTime: string | null;
+    remark: string | null;
     machine: {
       machineId: number;
       serialNo: string;
@@ -56,7 +57,6 @@ export function RequestDetail({
   const [status, setStatus] = useState<RepairRequestStatus>(initialStatus);
   const { performRepairAction, loading } = useRepairRequestActions();
   const { tasks, loading: taskLoading, error: taskError } = useRepairTaskList(reqId);
-
 
   // --- Technician dialog state ---
   const [techDialogOpen, setTechDialogOpen] = useState(false);
@@ -91,6 +91,7 @@ export function RequestDetail({
         ? prev.filter((t) => t !== taskNo)
         : [...prev, taskNo]
     );
+
   };
 
   // --- Technician Assign Dialog ---
@@ -179,9 +180,12 @@ export function RequestDetail({
                     <p className="text-sm text-gray-600">
                       ผู้รับผิดชอบ: {task.technicianId}
                     </p>
+                    <p className="text-sm text-gray-600">
+                      หมายเหตุ: {task.remark}  
+                    </p>
                   </div>
 
-                  {role === "MM" && task.taskStatus === RepairTaskStatus.COMPLETED &&(
+                  {role === "MM" && task.taskStatus === RepairTaskStatus.DONE &&(
                     <label className="flex items-center gap-2 text-sm">
                       <input
                         type="checkbox"
@@ -296,7 +300,7 @@ export function RequestDetail({
           const notCompleted = tasks
             ?.filter((t) => !selectedTasks.includes(t.taskNo))
             .map((t) => t.taskNo) ?? [];
-
+            console.log("Sending payload:", { completed, notCompleted });
           handleAction(
             "complete",
             RepairRequestStatus.CLOSED,

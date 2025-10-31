@@ -113,7 +113,7 @@ export class RequestService {
   async acceptRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
     if (!req) throw new NotFoundException('Repair request not found');
-    if (![RequestStatus.NEW, RequestStatus.REWORK].includes(req.status as RequestStatus))
+    if (![RequestStatus.NEW].includes(req.status as RequestStatus))
       throw new BadRequestException('Only pending requests can be accepted');
 
     await this.repo.updateRequestStatus(repairRequestId, RequestStatus.ACCEPTED);
@@ -147,10 +147,7 @@ export class RequestService {
     const { completed = [], notCompleted = [] } = body;
 
     await withTx(this.db, async (conn) => {
-      const newStatus =
-        notCompleted.length > 0
-          ? RequestStatus.UNCOMPLETED
-          : RequestStatus.COMPLETED;
+      const newStatus = RequestStatus.CLOSED;
 
       await this.repo.completeRepairRequestTx(
         conn,
@@ -173,15 +170,6 @@ export class RequestService {
     });
 
     await this.repo.updateMachinesStatusByRequest(repairRequestId, MachineStatus.ACTIVE)
-    const updated = await this.repo.findById(repairRequestId);
-    return this.toObj(updated!);
-  }
-
-  async rejectResult(repairRequestId: number): Promise<RepairRequestResponseDto> {
-    const req = await this.repo.findById(repairRequestId);
-    if (!req) throw new NotFoundException('Repair request not found');
-
-    await this.repo.updateRequestStatus(repairRequestId, RequestStatus.REWORK);
     const updated = await this.repo.findById(repairRequestId);
     return this.toObj(updated!);
   }

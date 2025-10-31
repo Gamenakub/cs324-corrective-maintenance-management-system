@@ -46,6 +46,7 @@ export function useRepairRequestActions() {
         method: 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
+        body: payload ? JSON.stringify(payload) : undefined,
       });
 
       if (!res.ok) {
