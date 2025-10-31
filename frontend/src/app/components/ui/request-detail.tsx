@@ -15,7 +15,7 @@ import { RepairTaskStatus } from "@/app/enum/repair-task-status.enum";
 type RequestDetailProps = {
   request: RepairRequest;
   machines: (MachineReqList & {
-    selectedTech?: string | null;
+    selectedTech?: string[];
   })[];
   technicians: User[];
   role: "MM" | "PM" | "MT" | "ST";
@@ -45,7 +45,6 @@ export function RequestDetail({
 }: RequestDetailProps) {
   const reqId = request.repairRequestId;
 
-  // Initialize status safely
   const initialStatus = useMemo<RepairRequestStatus>(() => {
     const s =
       (request as any).status ??
@@ -56,12 +55,15 @@ export function RequestDetail({
 
   const [status, setStatus] = useState<RepairRequestStatus>(initialStatus);
   const { performRepairAction, loading } = useRepairRequestActions();
-  const { tasks, loading: taskLoading, error: taskError } = useRepairTaskList(reqId);
+  const { tasks, loading: taskLoading } = useRepairTaskList(reqId);
 
-  // --- Technician dialog state ---
+  // Dialog states
   const [techDialogOpen, setTechDialogOpen] = useState(false);
-  const [tempTechSelection, setTempTechSelection] = useState<string | null>(null);
-  const [currentMachineIndex, setCurrentMachineIndex] = useState<number | null>(null);
+  const [tempTechSelection, setTempTechSelection] = useState<string[]>([]);
+  const [currentMachineIndex, setCurrentMachineIndex] = useState<number | null>(
+    null
+  );
+
   const handleAction = async (
     action:
       | "accept-request"
@@ -74,7 +76,6 @@ export function RequestDetail({
     payload?: any
   ) => {
     try {
-      console.log(`Performing action "${action}" on request ID ${reqId} with payload:`, payload);
       await performRepairAction(action, reqId, payload);
       setStatus(nextStatus);
       alert(successMsg);
@@ -84,32 +85,30 @@ export function RequestDetail({
   };
 
   const [selectedTasks, setSelectedTasks] = useState<number[]>([]);
-
   const toggleTask = (taskNo: number) => {
     setSelectedTasks((prev) =>
       prev.includes(taskNo)
         ? prev.filter((t) => t !== taskNo)
         : [...prev, taskNo]
     );
-
   };
 
-  // --- Technician Assign Dialog ---
+  // === Technician Dialog ===
   const openTechDialog = (machineIdx: number) => {
     setCurrentMachineIndex(machineIdx);
-    setTempTechSelection(machines[machineIdx].selectedTech || null);
+    setTempTechSelection(machines[machineIdx].selectedTech ?? []);
     setTechDialogOpen(true);
   };
 
   const handleAssignTech = () => {
-    if (!tempTechSelection) {
-      alert("กรุณาเลือกช่างซ่อมบำรุง");
+    if (!tempTechSelection || tempTechSelection.length === 0) {
+      alert("กรุณาเลือกช่างซ่อมบำรุงอย่างน้อย 1 คน");
       return;
     }
     if (currentMachineIndex !== null) {
       machines[currentMachineIndex].selectedTech = tempTechSelection;
       console.log(
-        "✅ Assigned technician:",
+        "✅ Assigned technicians:",
         tempTechSelection,
         "to machine",
         machines[currentMachineIndex].machineId
@@ -118,16 +117,15 @@ export function RequestDetail({
     setTechDialogOpen(false);
   };
 
-
-  // --- Helper Functions ---
   const fmtDateTime = (v?: string | Date | null) => {
     if (!v) return "-";
     const d = v instanceof Date ? v : new Date(v);
     return Number.isNaN(+d) ? "-" : d.toLocaleString();
   };
 
-  const machineHasTech = (m: MachineReqList & { selectedTech?: string | null }) =>
-    Boolean(m.selectedTech);
+  const machineHasTech = (
+    m: MachineReqList & { selectedTech?: string[] }
+  ) => Boolean(m.selectedTech && m.selectedTech.length > 0);
 
   return (
     <div className="max-w-4xl mx-auto bg-white shadow rounded-lg py-4 px-4 mt-4 space-y-4">
@@ -156,7 +154,10 @@ export function RequestDetail({
         </div>
       </div>
 
-      {((status === RepairRequestStatus.IN_PROGRESS || status === RepairRequestStatus.CLOSED) && role != "MT") ? (
+      {/* Tasks / Machines */}
+      {((status === RepairRequestStatus.IN_PROGRESS ||
+        status === RepairRequestStatus.CLOSED) &&
+      role !== "MT") ? (
         <div>
           <h2 className="font-semibold text-gray-800 mb-2">งานย่อย (Tasks)</h2>
           {(!tasks || tasks.length === 0) ? (
@@ -174,6 +175,9 @@ export function RequestDetail({
                     <p className="font-medium text-gray-800">
                       งานย่อย #{task.taskNo}
                     </p>
+                    <p className="font-medium text-gray-800">
+                      สถานะ: {task.taskStatus}
+                    </p>
                     <p className="text-sm text-gray-600">
                       เครื่องจักร: {task.machine?.machineName}
                     </p>
@@ -181,11 +185,11 @@ export function RequestDetail({
                       ผู้รับผิดชอบ: {task.technicianId}
                     </p>
                     <p className="text-sm text-gray-600">
-                      หมายเหตุ: {task.remark}  
+                      หมายเหตุ: {task.remark}
                     </p>
                   </div>
 
-                  {role === "MM" && task.taskStatus === RepairTaskStatus.DONE &&(
+                  {role === "MM" && task.taskStatus === RepairTaskStatus.DONE && (
                     <label className="flex items-center gap-2 text-sm">
                       <input
                         type="checkbox"
@@ -202,45 +206,56 @@ export function RequestDetail({
           )}
         </div>
       ) : (
-        <>{/* Machines */}
-        {machines.length === 0 ? (
-          <div className="text-gray-500 text-sm italic">
-            ไม่มีเครื่องจักรในคำขอนี้
-          </div>
-        ) : (
-          machines.map((m, index) => (
-            <div key={`${m.machineId}-${index}`} className="border-b pb-3 mt-2">
-              <p className="font-medium text-gray-700">เครื่องจักร: {m.machineName}</p>
-              <p className="text-sm">{m.description ?? "-"}</p>
-              <p className="text-sm text-gray-500">
-                Deadline: {fmtDateTime((m as any).expectedDate)}
-              </p>
+        <>
+          {/* Machines */}
+          {machines.length === 0 ? (
+            <div className="text-gray-500 text-sm italic">
+              ไม่มีเครื่องจักรในคำขอนี้
+            </div>
+          ) : (
+            machines.map((m, index) => (
+              <div key={`${m.machineId}-${index}`} className="border-b pb-3 mt-2">
+                <p className="font-medium text-gray-700">
+                  เครื่องจักร: {m.machineName}
+                </p>
+                <p className="text-sm">{m.description ?? "-"}</p>
+                <p className="text-sm text-gray-500">
+                  Deadline: {fmtDateTime((m as any).expectedDate)}
+                </p>
 
-              {/* Technician Assignment */}
-              <div className="flex gap-2 mt-2 flex-wrap">
-                {status === RepairRequestStatus.ACCEPTED && role === "MM" && (
-                  <Button
-                    className="bg-indigo-400 hover:bg-indigo-500 text-white"
-                    onClick={() => openTechDialog(index)}
-                  >
-                    เลือกช่างซ่อม
-                  </Button>
+                {/* Technician Assignment */}
+                <div className="flex gap-2 mt-2 flex-wrap">
+                  {status === RepairRequestStatus.ACCEPTED && role === "MM" && (
+                    <Button
+                      className="bg-indigo-400 hover:bg-indigo-500 text-white"
+                      onClick={() => openTechDialog(index)}
+                    >
+                      เลือกช่างซ่อม
+                    </Button>
+                  )}
+                </div>
+
+                {/* Selected Technicians */}
+                {Array.isArray(m.selectedTech) && m.selectedTech.length > 0 && (
+                  <div className="mt-2 space-y-1">
+                    {m.selectedTech.map((techId) => {
+                      const tech = technicians.find(
+                        (t) => String(t.userId) === String(techId)
+                      );
+                      return (
+                        <span
+                          key={techId}
+                          className="block px-2 py-1 bg-gray-100 text-gray-700 rounded"
+                        >
+                          ช่างซ่อมบำรุง: ({techId}) - {tech?.name ?? "ไม่ทราบชื่อ"}
+                        </span>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
-
-              {m.selectedTech && (
-                <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded mt-2 inline-block">
-                  ช่างซ่อมบำรุง: ({m.selectedTech}) {" - "}
-                  {
-                    technicians.find(
-                      (t) => String(t.userId) === String(m.selectedTech)
-                    )?.name
-                  }
-                </span>
-              )}
-            </div>
-          ))
-        )}
+            ))
+          )}
         </>
       )}
 
@@ -262,57 +277,60 @@ export function RequestDetail({
       )}
 
       {status === RepairRequestStatus.ACCEPTED &&
-      role === "MM" &&
-      machines.every((m) => machineHasTech(m)) && (
-        <div className="pt-4">
-          <Button
-            className="bg-indigo-500 hover:bg-indigo-600 text-white"
-            onClick={async () => {
-              const items = machines.map((m) => ({
-                userId: String(m.selectedTech),
-                description: m.description ?? "",
-                startTime: new Date().toISOString(),
-                machineId: m.machineId,
-                expectedDate: m.expectedDate ? new Date(m.expectedDate).toISOString() : null,
-              }));
-              
+        role === "MM" &&
+        machines.every((m) => machineHasTech(m)) && (
+          <div className="pt-4">
+            <Button
+              className="bg-indigo-500 hover:bg-indigo-600 text-white"
+              onClick={async () => {
+                const items = machines.flatMap((m) =>
+                  (m.selectedTech ?? []).map((techId) => ({
+                    userId: String(techId),
+                    description: m.description ?? "",
+                    startTime: new Date().toISOString(),
+                    machineId: m.machineId,
+                    expectedDate: m.expectedDate
+                      ? new Date(m.expectedDate).toISOString()
+                      : null,
+                  }))
+                );
 
-              await handleAction(
-                "dispatch", 
-                RepairRequestStatus.IN_PROGRESS,
-                "แจกจ่ายงานสำเร็จ",
-                { items }
-              );
-              window.location.reload();
-            }}
-            disabled={loading}
-          >
-            {loading ? "กำลังแจกจ่าย..." : "แจกจ่ายงานย่อย"}
-          </Button>
-        </div>
-      )}
+                await handleAction(
+                  "dispatch",
+                  RepairRequestStatus.IN_PROGRESS,
+                  "แจกจ่ายงานสำเร็จ",
+                  { items }
+                );
+                window.location.reload();
+              }}
+              disabled={loading}
+            >
+              {loading ? "กำลังแจกจ่าย..." : "แจกจ่ายงานย่อย"}
+            </Button>
+          </div>
+        )}
 
       {status === RepairRequestStatus.IN_PROGRESS && role === "MM" && (
-      <Button
-        className="bg-yellow-500 text-white"
-        onClick={() => {
-          const completed = selectedTasks;
-          const notCompleted = tasks
-            ?.filter((t) => !selectedTasks.includes(t.taskNo))
-            .map((t) => t.taskNo) ?? [];
-            console.log("Sending payload:", { completed, notCompleted });
-          handleAction(
-            "complete",
-            RepairRequestStatus.CLOSED,
-            "ส่งผลการซ่อมเรียบร้อยแล้ว",
-            { completed, notCompleted }
-          );
-        }}
-        disabled={loading}
-      >
-        {loading ? "กำลังส่งผล..." : "ส่งผลการซ่อมทั้งหมด"}
-      </Button>
-    )}
+        <Button
+          className="bg-yellow-500 text-white"
+          onClick={() => {
+            const completed = selectedTasks;
+            const notCompleted =
+              tasks
+                ?.filter((t) => !selectedTasks.includes(t.taskNo))
+                .map((t) => t.taskNo) ?? [];
+            handleAction(
+              "complete",
+              RepairRequestStatus.CLOSED,
+              "ส่งผลการซ่อมเรียบร้อยแล้ว",
+              { completed, notCompleted }
+            );
+          }}
+          disabled={loading}
+        >
+          {loading ? "กำลังส่งผล..." : "ส่งผลการซ่อมทั้งหมด"}
+        </Button>
+      )}
 
       {/* Technician Select Dialog */}
       <Dialog
@@ -332,11 +350,17 @@ export function RequestDetail({
               className="flex items-center gap-2 cursor-pointer"
             >
               <input
-                type="radio"
-                name="technician"
-                value={t.userId} // ✅ ensures value is a number/string, not "on"
-                checked={tempTechSelection === String(t.userId)} // ✅ correct equality check
-                onChange={(e) => setTempTechSelection(e.target.value)} // ✅ updates properly
+                type="checkbox"
+                value={t.userId}
+                checked={tempTechSelection.includes(String(t.userId))}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setTempTechSelection((prev) =>
+                    checked
+                      ? [...prev, String(t.userId)]
+                      : prev.filter((id) => id !== String(t.userId))
+                  );
+                }}
                 className="cursor-pointer"
               />
               <span>{t.name}</span>
@@ -344,7 +368,6 @@ export function RequestDetail({
           ))}
         </div>
       </Dialog>
-
     </div>
   );
 }
