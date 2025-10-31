@@ -143,11 +143,11 @@ export default function MaintenanceReport({ repairRequest, tasks }: MaintenanceR
         {/* Signatures */}
         <div className="grid grid-cols-2 gap-20 mt-12">
           <div className="text-center">
-            <p>........................................</p>
+            <p>{repairRequest.requestTo}</p>
             <p className="text-sm">หัวหน้าแผนกซ่อมบำรุง</p>
           </div>
           <div className="text-center">
-            <p>........................................</p>
+            <p>{repairRequest.requestedBy}</p>
             <p className="text-sm">หัวหน้าแผนกผลิต</p>
           </div>
         </div>

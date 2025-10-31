@@ -6,7 +6,7 @@ export interface SparePartRequest {
   requestDate: Date;
   status: SparePartRequestStatus | string;
   requestedBy: string;
-  approvedBy: string | null;
+  consideredBy: string | null;
   taskNo: number;
   repairRequestId: number;
   parts?: SparePartItem[];

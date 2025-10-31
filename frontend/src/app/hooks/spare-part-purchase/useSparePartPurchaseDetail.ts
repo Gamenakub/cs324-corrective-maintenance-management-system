@@ -25,6 +25,7 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
           throw new Error(`โหลดรายละเอียดใบสั่งซื้ออะไหล่ล้มเหลว (${res.status})`);
 
         const p: any = await res.json();
+        console.log("Fetched spare part purchase data:", p);
         const spr = p.sparePartRequest ?? {};
         const normalized: PurchaseRequest = {
           purchaseRequestId: p.purchase_request_id ?? p.purchaseRequestId,
@@ -46,7 +47,7 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
             requestDate: spr.request_date ?? spr.requestDate ?? null,
             status: spr.status ?? null,
             requestedBy: spr.requested_by ?? spr.requestedBy ?? null,
-            approvedBy: spr.considered_by ?? spr.approvedBy ?? null,
+            consideredBy: spr.considered_by ?? spr.consideredBy ?? null,
             taskNo: spr.task_no ?? spr.taskNo ?? null,
             repairRequestId: spr.repair_request_id ?? spr.repairRequestId ?? null,
             parts: (spr.items ?? spr.parts ?? []).map((i: any) => ({

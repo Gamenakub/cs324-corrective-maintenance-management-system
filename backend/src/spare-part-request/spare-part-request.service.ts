@@ -44,7 +44,7 @@ export class SparePartRequestService {
     requestDate: spr.request_date,
     status: spr.status,
     requestedBy: spr.requested_by,
-    approvedBy: spr.approved_by ?? null,
+    consideredBy: spr.considered_by ?? null,
     taskNo: spr.task_no,
     repairRequestId: spr.repair_request_id,
     parts: spr.items ? spr.items.map(this.toItemObj) : undefined,

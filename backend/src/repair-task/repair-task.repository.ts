@@ -92,12 +92,12 @@ export class RepairTaskRepository {
   async completeTask(taskNo: number, remark?: string) {
     if (remark) {
     return this.db.exec(
-      `UPDATE repair_task SET remark = ?, task_status = ? WHERE task_no = ?`,
+      `UPDATE repair_task SET remark = ?, task_status = ?, end_date = NOW() WHERE task_no = ?`,
       [remark, RepairTaskStatus.DONE, taskNo]
     );
   }
     return this.db.exec(
-      `UPDATE repair_task SET task_status = ? WHERE task_no = ?`,
+      `UPDATE repair_task SET task_status = ?, end_date = NOW() WHERE task_no = ?`,
       [RepairTaskStatus.DONE, taskNo]
     );
   }

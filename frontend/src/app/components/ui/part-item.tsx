@@ -77,7 +77,7 @@ export function PartItem(props: PartItemProps) {
   };
 
   const canPrintPDF =
-    (mode === "request" && status !== SparePartRequestStatus.NEW && status !== SparePartRequestStatus.REJECTED) ||
+    (mode === "request" && status !== SparePartRequestStatus.NEW && status !== SparePartRequestStatus.REJECTED && role != "PM") ||
     (mode === "purchase" && status !== SparePartPurchaseStatus.NEW && status !== SparePartPurchaseStatus.REJECTED);
 
   const normalizeStatus = <T extends Record<string, any>>(
