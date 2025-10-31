@@ -44,7 +44,7 @@ export default function PartRequestDashboard() {
               status: p.status
             }))}
             actionHref={(row: { id: string | number }) =>
-              `/role-page/production-manager/part-purchase-detail/${row.id}`
+              `/role-page/production-manager/spare-part-purchase/detail/${row.id}`
             }
           />
         )}

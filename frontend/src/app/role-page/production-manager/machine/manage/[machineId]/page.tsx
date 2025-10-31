@@ -74,7 +74,7 @@ export default function EditMachinePage() {
     const ok = await deactivateMachine(Number(machineId));
     if (ok) {
       alert('ปิดการใช้งานเครื่องจักรเรียบร้อยแล้ว');
-      router.push('/role-page/production-manager/machine-dashboard');
+      router.push('/role-page/production-manager/machine');
     }
   };
 

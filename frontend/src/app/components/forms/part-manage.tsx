@@ -48,6 +48,7 @@ export default function PartManageForm({
           value={form.partName}
           onChange={(e) => onChange('partName', e.target.value)}
           className="w-full border border-gray-300 rounded px-3 py-2"
+          placeholder="เช่น Bearing, Bolt, Motor"
         />
       </div>
 
@@ -79,18 +80,19 @@ export default function PartManageForm({
       {/* Unit */}
       <div>
         <label className="block text-sm font-medium mb-1">หน่วย</label>
-        <select
+        <input
+          list="unit-options"
+          type="text"
           value={form.unit}
           onChange={(e) => onChange('unit', e.target.value)}
+          placeholder="เช่น pcs, L, m, kg"
           className="w-full border border-gray-300 rounded px-3 py-2"
-        >
-          <option value="">-- เลือกหน่วย --</option>
+        />
+        <datalist id="unit-options">
           {units.map((u) => (
-            <option key={u} value={u}>
-              {u}
-            </option>
+            <option key={u} value={u} />
           ))}
-        </select>
+        </datalist>
       </div>
 
       {/* Submit */}

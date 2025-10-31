@@ -77,6 +77,16 @@ export class SparePartRequestController {
     return this.service.getDetail(sparePartRequestId);
   }
 
+  @Roles(Role.Storage)
+  @Patch(':sparePartRequestId/marked')
+  async markReady(
+    @Param('sparePartRequestId', ParseIntPipe) sparePartRequestId: number,
+    @Req() req: Request,
+  ) {
+    const userId = (req.user as any).id;
+    return this.service.markInProgress(sparePartRequestId, userId);
+  }
+
   @Roles(Role.MaintenanceTech)
   @Patch(':sparePartRequestId/receive')
   receive(

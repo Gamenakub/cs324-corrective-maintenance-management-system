@@ -15,7 +15,6 @@ export class UserService {
       password: m.password,
       role: m.role as UserRole,
       status: m.status as UserStatus,
-      signPath: m.sign_path,
     };
   }
 

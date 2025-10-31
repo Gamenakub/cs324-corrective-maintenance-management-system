@@ -59,6 +59,18 @@ export function RequestActions({
     } catch {}
   };
 
+  // ✅ Storage mark request as in-progress (อยู่ระหว่างดำเนินการ)
+  const handleMarked = async () => {
+    try {
+      await performSparePartAction(
+        "marked-spare-part-request",
+        sparePartRequestId
+      );
+      setStatus(SparePartRequestStatus.IN_PROGRESS);
+      alert("เปลี่ยนสถานะคำขอเป็นอยู่ระหว่างดำเนินการแล้ว");
+    } catch {}
+  };
+
   // ✅ Storage Dispatch Parts
   const handleDispatch = async () => {
     try {
@@ -66,7 +78,7 @@ export function RequestActions({
         "operate-spare-part-request",
         sparePartRequestId
       );
-    setStatus(SparePartRequestStatus.PENDING_RECEIPT);
+    setStatus(SparePartRequestStatus.READY);
     alert("ดำเนินการ/จ่ายอะไหล่เรียบร้อยแล้ว");
     } catch {}
   };
@@ -111,18 +123,28 @@ export function RequestActions({
 
 
       {/* ST ดำเนินการตามใบอะไหล่/จ่ายอะไหล่ */}
-      {status === SparePartRequestStatus.APPROVED && role === UserRole.Storage && (
+      {status === SparePartRequestStatus.APPROVED && role === UserRole.Storage && !purchaseRequestId &&(
+        <Button
+          disabled={loading}
+          className="bg-indigo-500 hover:bg-indigo-600 text-white"
+          onClick={handleMarked}
+        >
+          รับใบขอเบิก
+        </Button>
+      )}
+
+      {status === SparePartRequestStatus.IN_PROGRESS && role === UserRole.Storage &&(
         <Button
           disabled={loading}
           className="bg-indigo-500 hover:bg-indigo-600 text-white"
           onClick={handleDispatch}
         >
-          ดำเนินการ/จ่ายอะไหล่
+          ดำเนินการ
         </Button>
       )}
 
       {/* ผู้ขอหรือผู้รับ รับอะไหล่ */}
-      {status === SparePartRequestStatus.PENDING_RECEIPT && role === UserRole.MaintenanceTech && (
+      {status === SparePartRequestStatus.READY && role === UserRole.MaintenanceTech && (
         <Button
           disabled={loading}
           className="bg-green-500 hover:bg-green-600 text-white"

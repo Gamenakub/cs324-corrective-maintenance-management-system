@@ -39,7 +39,6 @@ export class RequestRepository {
           mrl.expected_date,
           mc.machine_name,
           mc.machine_status,
-          mc.repair_status,
           mt.machine_type,
           mt.description AS machine_description
        FROM repair_request rr
@@ -107,7 +106,7 @@ export class RequestRepository {
     return this.db.exec(
   `
   UPDATE machine
-  SET repair_status = ?
+  SET machine_status = ?
   WHERE machine_id IN (
     SELECT machine_id
     FROM machine_req_list
@@ -123,7 +122,7 @@ export class RequestRepository {
       conn,
   `
   UPDATE machine
-  SET repair_status = ?
+  SET machine_status = ?
   WHERE machine_id IN (
     SELECT machine_id
     FROM machine_req_list
@@ -183,7 +182,7 @@ async findAll(status?: string) {
               SUM(task_status <> ?) AS pending
        FROM repair_task
        WHERE repair_request_id = ?`,
-      [RepairTaskStatus.COMPLETED,repairRequestId],
+      [RepairTaskStatus.DONE,repairRequestId],
     );
     return rows[0] ?? null;
   }
@@ -229,7 +228,7 @@ async findAll(status?: string) {
         conn,
         repairRequestId,
         notCompleted,
-        RepairTaskStatus.UNCOMPLETED,
+        RepairTaskStatus.INCOMPLETED,
       );
 
     await this.updateRequestStatusTx(conn, repairRequestId, newStatus);

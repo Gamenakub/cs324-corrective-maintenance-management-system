@@ -6,6 +6,5 @@ export interface User {
   password: string;
   name: string;
   role: UserRole;
-  sign_path?: string | null;
   status: UserStatus ;
 }

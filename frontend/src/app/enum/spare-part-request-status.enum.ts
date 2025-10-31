@@ -2,6 +2,7 @@ export enum SparePartRequestStatus {
   NEW = "new",
   APPROVED = "approved",
   REJECTED = "rejected",
-  PENDING_RECEIPT = "pending receipt",
+  IN_PROGRESS = "in progress",
+  READY = "ready",
   DONE = "done",
 }

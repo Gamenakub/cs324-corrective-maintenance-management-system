@@ -40,7 +40,7 @@ export class MachineService {
 
 async create(dto: CreateMachineDto): Promise<MachineResponseDto> {
   try {
-    (dto as any).machineStatus = MachineStatus.REPAIRING;
+    (dto as any).machineStatus = MachineStatus.ACTIVE;
 
     const result = await this.repo.insert(dto);
     const insertedId = (result as any).insertId;

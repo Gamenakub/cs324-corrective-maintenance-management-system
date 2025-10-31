@@ -7,6 +7,7 @@ import { RepairTaskStatus } from "../enum/repair-task-status.enum";
     taskStatus: RepairTaskStatus;
     startTime: string | null;
     endTime: string | null;
+    remark: string | null;
     machine: {
       machineId: number;
       serialNo: string;

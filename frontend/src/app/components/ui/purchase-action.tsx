@@ -73,6 +73,7 @@ export function PurchaseActions({
       await performPurchaseAction("order-purchase-request", purchaseRequestId);
       setStatus(SparePartPurchaseStatus.IN_PROGRESS);
       alert("รับใบขอเบิกและซื้ออะไหล่เรียบร้อยแล้ว");
+      window.location.reload();
     } catch {}
   };
 

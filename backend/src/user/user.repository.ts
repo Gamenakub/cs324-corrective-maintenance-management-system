@@ -9,7 +9,6 @@ export type UserRow = {
   name: string;
   role: string;
   status: string;
-  sign_path: string | null;
 };
 
 @Injectable()
@@ -18,7 +17,7 @@ export class UserRepository {
 
   async findAllActive(): Promise<UserRow[]> {
     return this.db.queryRows<UserRow>(
-      `SELECT user_id, name, role, status, sign_path
+      `SELECT user_id, name, role, status
        FROM user
        WHERE status != ?
        ORDER BY user_id ASC
@@ -48,7 +47,7 @@ export class UserRepository {
 
   async findById(userId: string): Promise<UserRow | null> {
     const rows = await this.db.queryRows<UserRow>(
-      `SELECT user_id, name, role, status, sign_path
+      `SELECT user_id, name, role, status
        FROM user
        WHERE user_id = ?
        LIMIT 1`,
@@ -75,11 +74,6 @@ export class UserRepository {
     if (data.role !== undefined) {
       sets.push('role = ?');
       params.push(data.role);
-    }
-
-    if (data.sign_path !== undefined) {
-      sets.push('sign_path = ?');
-      params.push(data.sign_path);
     }
 
     if (!sets.length) return;

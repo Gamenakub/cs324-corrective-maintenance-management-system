@@ -3,11 +3,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-import ReCAPTCHA from 'react-google-recaptcha';
 
 export default function LoginPage() {
   const router = useRouter();
-  const recaptchaRef = useRef<ReCAPTCHA>(null);
 
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
@@ -52,7 +50,6 @@ export default function LoginPage() {
 
       if (!res.ok) {
         setError(data?.message || 'Login failed');
-        recaptchaRef.current?.reset();
         setCaptchaToken(null);
         return;
       }
@@ -62,7 +59,6 @@ export default function LoginPage() {
     } catch (err) {
       setError('Network error');
       setLoading(false);
-      recaptchaRef.current?.reset();
       setCaptchaToken(null);
     }
   };
@@ -142,14 +138,6 @@ export default function LoginPage() {
               {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
             </button>
           </div>
-        </div>
-
-        <div className="mb-4 flex justify-center">
-          <ReCAPTCHA
-            ref={recaptchaRef}
-            sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!}
-            onChange={handleCaptchaChange}
-          />
         </div>
 
         {error && <p className="mb-4 text-red-600">{error}</p>}

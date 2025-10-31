@@ -39,7 +39,6 @@ export function useAvailableMachineList() {
           serialNo: m.serial_no ?? m.serialNo,
           machineName: m.machine_name ?? m.machineName,
           machineStatus: m.machine_status ?? m.machineStatus,
-          repairStatus: m.repair_status ?? m.repairStatus,
           machineTypeId: m.machine_type_id ?? m.machineTypeId,
           description: m.description ?? null,
         }));

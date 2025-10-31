@@ -29,14 +29,23 @@ export class SparePartService {
     return this.toResponse(row);
   }
 
-  async create(dto: CreateSparePartDto) {
-    await this.repo.insert({
-      part_name: dto.partName,
-      unit: dto.unit,
-      quantity: dto.quantity,
-      available: dto.available,
-    });
-  }
+async create(dto: CreateSparePartDto) {
+  const result = await this.repo.insert({
+    part_name: dto.partName,
+    unit: dto.unit,
+    quantity: dto.quantity,
+    available: dto.available,
+  });
+
+  return {
+    partId: result.insertId,
+    partName: dto.partName,
+    unit: dto.unit,
+    quantity: dto.quantity,
+    available: dto.available,
+  };
+}
+
 
   async update(partId: number, dto: UpdateSparePartDto): Promise<SparePartResponseDto> {
     const exists = await this.repo.findById(partId);

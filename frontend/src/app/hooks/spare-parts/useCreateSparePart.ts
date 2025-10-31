@@ -3,7 +3,6 @@
 import { useState } from 'react';
 
 export interface CreateSparePartPayload {
-  partId: string;
   partName: string;
   unit: string;
   quantity: number;
