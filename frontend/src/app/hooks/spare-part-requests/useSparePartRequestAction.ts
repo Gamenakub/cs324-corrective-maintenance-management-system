@@ -6,7 +6,8 @@ export type SparePartAction =
   | 'approve-spare-part-request'
   | 'reject-spare-part-request'
   | 'receive-spare-part-request'
-  | 'operate-spare-part-request'; 
+  | 'operate-spare-part-request'
+  | 'marked-spare-part-request'; // ✅ เพิ่ม action ใหม่
 
 export function useSparePartRequestAction() {
   const [loading, setLoading] = useState(false);
@@ -18,6 +19,7 @@ export function useSparePartRequestAction() {
     sparePartRequestId?: number,
     payload?: any
   ) {
+    // ✅ ตรวจสอบข้อมูลที่จำเป็น
     if (
       (action !== 'reject-spare-part-request' && !sparePartRequestId) ||
       (action === 'reject-spare-part-request' && !payload)
@@ -37,27 +39,36 @@ export function useSparePartRequestAction() {
       let method: 'PATCH' = 'PATCH';
       let body: any = null;
 
-      if (action === 'approve-spare-part-request') {
-        url = `${baseUrl}/spare-part-request/${sparePartRequestId}/approve`;
-      } 
-      
-      else if (action === 'reject-spare-part-request') {
-        if (!payload?.sparePartRequestId || !payload?.rejectReason?.trim()) {
-          throw new Error('กรุณาระบุรหัสคำขอและเหตุผลในการปฏิเสธ');
-        }
-        url = `${baseUrl}/spare-part-request/reject`;
-        body = JSON.stringify({
-          sparePartRequestId: payload.sparePartRequestId,
-          rejectedReason: payload.rejectReason.trim(),
-        });
-      } 
-      
-      else if (action === 'receive-spare-part-request') {
-        url = `${baseUrl}/spare-part-request/${sparePartRequestId}/receive`;
-      }
+      switch (action) {
+        case 'approve-spare-part-request':
+          url = `${baseUrl}/spare-part-request/${sparePartRequestId}/approve`;
+          break;
 
-      else if (action === 'operate-spare-part-request') {
-        url = `${baseUrl}/spare-part-request/${sparePartRequestId}/operate`;
+        case 'reject-spare-part-request':
+          if (!payload?.sparePartRequestId || !payload?.rejectReason?.trim()) {
+            throw new Error('กรุณาระบุรหัสคำขอและเหตุผลในการปฏิเสธ');
+          }
+          url = `${baseUrl}/spare-part-request/reject`;
+          body = JSON.stringify({
+            sparePartRequestId: payload.sparePartRequestId,
+            rejectedReason: payload.rejectReason.trim(),
+          });
+          break;
+
+        case 'receive-spare-part-request':
+          url = `${baseUrl}/spare-part-request/${sparePartRequestId}/receive`;
+          break;
+
+        case 'operate-spare-part-request':
+          url = `${baseUrl}/spare-part-request/${sparePartRequestId}/operate`;
+          break;
+
+        case 'marked-spare-part-request': // ✅ กรณีใหม่
+          url = `${baseUrl}/spare-part-request/${sparePartRequestId}/marked`;
+          break;
+
+        default:
+          throw new Error(`ไม่รู้จักประเภท action: ${action}`);
       }
 
       const res = await fetch(url, {

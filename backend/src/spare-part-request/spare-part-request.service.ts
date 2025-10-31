@@ -108,7 +108,7 @@ export class SparePartRequestService {
             conn,
             dto.taskNo,
             prRow.repair_request_id,
-            `purchase request-${PurchaseRequestStatus.NEW}`,
+            `สถานะคำขอเบิกอะไหล่: คำขอใหม่`,
           );
         const prItems = await this.repo.selectPRItemsTx(conn, prId);
         prObj = this.toPRObj({ ...prRow!, items: prItems });
@@ -121,7 +121,7 @@ export class SparePartRequestService {
           conn,
           dto.taskNo,
           spr.repair_request_id,
-          `spare part request-${SparePartRequestStatus.NEW}`,
+          `สถานะคำขออะไหล่: คำขอใหม่`,
         );
       const items = await this.repo.selectSPRItemsTx(conn, sprId);
       const sprObj = this.toObj({ ...spr!, items });
@@ -152,7 +152,7 @@ export class SparePartRequestService {
         conn,
         spr.task_no,
         spr.repair_request_id,
-        `spare part request-${SparePartRequestStatus.READY}`,
+        `สถานะคำขอเบิกอะไหล่: พร้อมเบิก`,
       );
       const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
       const itemsWithPart = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
@@ -200,7 +200,7 @@ export class SparePartRequestService {
         conn,
         spr.task_no,
         spr.repair_request_id,
-        `spare part request-${SparePartRequestStatus.APPROVED}`,
+        `สถานะคำขอเบิกอะไหล่: อนุมัติแล้ว`,
       );
       const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
       const itemsWithPart = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
@@ -217,7 +217,7 @@ export class SparePartRequestService {
       await this.repo.insertStatusLog(
         spr.task_no,
         spr.repair_request_id,
-        `spare part request-${SparePartRequestStatus.REJECTED}`,
+        `สถานะคำขอเบิกอะไหล่: ไม่อนุมัติ`,
         dto.rejectedReason
       );
     } else {
@@ -262,6 +262,34 @@ export class SparePartRequestService {
     });
   }
 
+  // คลังเปลี่ยนสถานะใบขออะไหล่เป็น READY (พร้อมเบิก)
+  async markInProgress(sparePartRequestId: number, storageUserId: string) {
+    return withTx(this.db, async (conn) => {
+      const spr = await this.repo.selectSPRForUpdateTx(conn, sparePartRequestId);
+      if (!spr) throw new NotFoundException('SparePartRequest not found');
+
+      if (spr.status !== SparePartRequestStatus.APPROVED) {
+        throw new BadRequestException('SparePartRequest must be APPROVED before marking READY');
+      }
+
+      // ✅ อัปเดตสถานะใบขออะไหล่เป็น READY
+      await this.repo.setSPRInProgressTx(conn, spr.spare_part_request_id, storageUserId);
+
+      // ✅ เพิ่ม log สถานะ
+      await this.repo.insertStatusLogTx(
+        conn,
+        spr.task_no,
+        spr.repair_request_id,
+        `สถานะคำขออะไหล่: พร้อมเบิก (READY)`,
+      );
+
+      const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
+      const items = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
+      return this.toObj({ ...updated!, items });
+    });
+  }
+
+
   //ช่างรับของ ปิดใบขอ และปล่อยสถานะ task
   async receive(sparePartRequestId: number, technicianUserId: string) {
     return withTx(this.db, async (conn) => {
@@ -278,7 +306,7 @@ export class SparePartRequestService {
         conn,
         spr.task_no,
         spr.repair_request_id,
-        `spare part request-${SparePartRequestStatus.DONE}`,
+        `สถานะคำขอเบิกอะไหล่: เบิกเรียบร้อยแล้ว`,
       );
       const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
       const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);

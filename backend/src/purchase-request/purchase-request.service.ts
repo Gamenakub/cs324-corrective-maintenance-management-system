@@ -120,13 +120,13 @@ export class PurchaseRequestService {
         conn,
         pr.task_no,
         pr.repair_request_id,
-        `spare part request-${SparePartRequestStatus.APPROVED}`,
+        `สถานะคำขอเบิกอะไหล่: อนุมัติแล้ว`,
       );
       await this.repo.insertStatusLogTx(
         conn,
         pr.task_no,
         pr.repair_request_id,
-        `purchase request-${PurchaseRequestStatus.APPROVED}`,
+        `สถานะคำขอซื้ออะไหล่: อนุมัติแล้ว`,
       );
       const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
       return this.toObj(updated!);
@@ -141,13 +141,13 @@ export class PurchaseRequestService {
     await this.repo.insertStatusLog(
       pr.task_no,
       pr.repair_request_id,
-      `spare part request-${PurchaseRequestStatus.REJECTED}`,
+      `สถานะคำขอเบิกอะไหล่: ไม่อนุมัติ`,
       dto.rejectedReason
     );
     await this.repo.insertStatusLog(
       pr.task_no,
       pr.repair_request_id,
-      `purchase request-${PurchaseRequestStatus.REJECTED}`,
+      `สถานะคำขอซื้ออะไหล่: ไม่อนุมัติ`,
       dto.rejectedReason
     );
     const updated = await this.repo.findById(pr.purchase_request_id);
@@ -161,10 +161,11 @@ export class PurchaseRequestService {
       throw new BadRequestException('PR must be approved');
 
     await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.IN_PROGRESS, pr.considered_by, null);
+    await this.repo.updateSPRStatus(pr.spare_part_request_id,SparePartRequestStatus.IN_PROGRESS);
     await this.repo.insertStatusLog(
       pr.task_no,
       pr.repair_request_id,
-      `purchase request-${PurchaseRequestStatus.IN_PROGRESS}`,
+      `สถานะคำขอซื้ออะไหล่: อยู่ระหว่างจัดซื้อ`,
     );
 
     const updated = await this.repo.findById(pr.purchase_request_id);
@@ -188,7 +189,7 @@ export class PurchaseRequestService {
         conn,
         pr.task_no,
         pr.repair_request_id,
-        `purchase request-${PurchaseRequestStatus.DONE}`,
+        `สถานะคำขอซื้ออะไหล่: เสร็จสิ้น`,
       );
       const updated = await this.repo.findByIdTx(conn, pr.purchase_request_id);
       return this.toObj(updated!);
@@ -203,7 +204,7 @@ export class PurchaseRequestService {
     await this.repo.insertStatusLog(
       pr.task_no,
       pr.repair_request_id,
-      `purchase request-${PurchaseRequestStatus.WAITING_FOR_APPROVAL}`,
+      `สถานะคำขอซื้ออะไหล่: รอการอนุมัติ`,
       comment
     );
     const updated = await this.repo.findById(id);

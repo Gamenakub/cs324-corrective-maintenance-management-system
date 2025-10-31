@@ -285,6 +285,17 @@ export class SparePartRequestRepository {
     );
   }
 
+  async setSPRInProgressTx(conn: any, id: number, by: string) {
+    return execTx(
+      conn,
+      `UPDATE spare_part_request 
+      SET status = ?, considered_by = ?
+      WHERE spare_part_request_id = ?`,
+      [SparePartRequestStatus.IN_PROGRESS, by, id],
+    );
+  }
+
+
   async setSPRPendingTx(conn: any, id: number, by: string) {
     return execTx(
       conn,
@@ -300,7 +311,6 @@ export class SparePartRequestRepository {
       [SparePartRequestStatus.DONE, id],
     );
   }
-
   async selectSPRByIdTx(conn: any, id: number): Promise<SPRRow | null> {
     const rows = await queryRowsTx<SPRRow>(
       conn,

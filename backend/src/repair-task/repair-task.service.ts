@@ -83,7 +83,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
         conn,
           taskNo,
           dto.repairRequestId,
-          `repair task-${RepairTaskStatus.NEW}`,
+          `สถานะงานซ่อม: งานใหม่`,
         );
       }
 
@@ -107,7 +107,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
           await this.repo.insertStatusLog(
           taskNo,
           task.repair_request_id,
-          `repair task-${RepairTaskStatus.IN_PROGRESS}`,
+          `สถานะงานซ่อม: กำลังดำเนินการ`,
         );
     const updated = await this.repo.findTask(taskNo);
     return this.toObj(updated!);
@@ -134,7 +134,7 @@ private toObj = (t: any): RepairTaskResponseDto => {
       await this.repo.insertStatusLog(
         taskNo,
           task.repair_request_id,
-          `repair task-${RepairTaskStatus.DONE}`,
+          `สถานะงานซ่อม: ทำงานเสร็จแล้ว(รอตรวจสอบ)`,
         );
   const updated = await this.repo.findTask(taskNo);
   return this.toObj(updated!);
