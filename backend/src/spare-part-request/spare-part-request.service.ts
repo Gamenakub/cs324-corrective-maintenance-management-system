@@ -134,7 +134,7 @@ export class SparePartRequestService {
     return withTx(this.db, async (conn) => {
       const spr = await this.repo.selectSPRForUpdateTx(conn, sparePartRequestId);
       if (!spr) throw new NotFoundException('SparePartRequest not found');
-      if (spr.status !== SparePartRequestStatus.APPROVED) {
+      if (spr.status !== SparePartRequestStatus.IN_PROGRESS) {
         throw new BadRequestException('Request must be APPROVED');
       }
       const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);
