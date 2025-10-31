@@ -159,17 +159,6 @@ export class RequestService {
         notCompleted,
         newStatus,
       );
-
-      const newMachineStatus =
-        notCompleted.length > 0
-          ? MachineStatus.REPAIRING
-          : MachineStatus.ACTIVE;
-
-      await this.repo.updateMachinesStatusByRequestTx(
-        conn,
-        repairRequestId,
-        newMachineStatus,
-      );
     });
 
     await this.repo.updateMachinesStatusByRequest(repairRequestId, MachineStatus.ACTIVE)

@@ -152,7 +152,7 @@ export class SparePartRequestService {
         conn,
         spr.task_no,
         spr.repair_request_id,
-        `spare part request-${SparePartRequestStatus.PENDING_RECEIPT}`,
+        `spare part request-${SparePartRequestStatus.READY}`,
       );
       const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
       const itemsWithPart = await this.repo.selectSPRItemsWithPartTx(conn, spr.spare_part_request_id);
@@ -268,7 +268,7 @@ export class SparePartRequestService {
       const spr = await this.repo.selectSPRForUpdateTx(conn, sparePartRequestId);
       if (!spr) throw new NotFoundException('SparePartRequest not found');
       if (spr.requested_by !== technicianUserId) throw new ForbiddenException('Only the requester technician can receive parts');
-      if (spr.status !== SparePartRequestStatus.PENDING_RECEIPT) {
+      if (spr.status !== SparePartRequestStatus.READY) {
         throw new BadRequestException('Request must be approved by storage before receiving');
       }
 

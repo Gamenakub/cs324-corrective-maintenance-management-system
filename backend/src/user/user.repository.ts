@@ -28,7 +28,7 @@ export class UserRepository {
 
   async findByUserId(userId: string): Promise<UserRow | null> {
     const rows = await this.db.queryRows<UserRow>(
-      `SELECT user_id, name, password, role, status, sign_path
+      `SELECT user_id, name, password, role, status
        FROM user
        WHERE user_id = ? AND status = ?
        LIMIT 1`,

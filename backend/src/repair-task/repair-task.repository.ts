@@ -43,15 +43,14 @@ export class RepairTaskRepository {
       repairRequestId: number;
       technicianId: string;
       status: string;
-      startDate: Date; // end_date = NULL
     },
   ) {
     return execTx(
       conn,
       `INSERT INTO repair_task
          (repair_request_id, technician_id, task_status, start_date, end_date)
-       VALUES (?, ?, ?, ?, NULL)`,
-      [payload.repairRequestId, payload.technicianId, payload.status, payload.startDate],
+       VALUES (?, ?, ?, NULL, NULL)`,
+      [payload.repairRequestId, payload.technicianId, payload.status],
     );
   }
 

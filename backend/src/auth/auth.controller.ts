@@ -21,7 +21,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
 
-    const { access_token, user } = await this.authService.signIn(signInDto.userId, signInDto.password);
+    const { access_token, user } = await this.authService.login(signInDto.userId, signInDto.password);
 
     res.cookie('access_token', access_token, {
       httpOnly: true,
@@ -46,7 +46,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
 
-    const { access_token, user } = await this.authService.signIn(signInDto.userId, signInDto.password);
+    const { access_token, user } = await this.authService.login(signInDto.userId, signInDto.password);
 
     res.cookie('access_token', access_token, {
       httpOnly: true,

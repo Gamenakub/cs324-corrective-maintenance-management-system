@@ -19,7 +19,7 @@ export function useRepairRequestActions() {
   async function performRepairAction(
     action: RepairRequestAction,
     repairRequestId: number,
-    payload?: any,
+    payload?: any
   ) {
     if (!repairRequestId) throw new Error('repairRequestId is required');
     setLoading(true);
@@ -27,7 +27,17 @@ export function useRepairRequestActions() {
     setSuccess(false);
 
     try {
-      if (action === 'dispatch') {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+      if (!baseUrl) throw new Error('API URL is not defined in environment');
+
+      let url = '';
+      let method: 'PATCH' | 'POST' = 'PATCH';
+      let body: any = null;
+
+      if (action === 'accept-request') {
+        url = `${baseUrl}/repair-request/accept-request/${repairRequestId}`;
+      } 
+      else if (action === 'dispatch') {
         if (!payload || !payload.items?.length) {
           throw new Error('ต้องเลือกช่างและระบุงานก่อนแจกจ่าย');
         }
@@ -35,17 +45,27 @@ export function useRepairRequestActions() {
           repairRequestId,
           items: payload.items,
         });
+        url = `${baseUrl}/repair-request/dispatch/${repairRequestId}`;
+      } 
+      else if (action === 'complete') {
+        url = `${baseUrl}/repair-request/complete/${repairRequestId}`;
+        body = JSON.stringify({
+          completed: payload?.completed ?? [],
+          notCompleted: payload?.notCompleted ?? [],
+        });
+      } 
+      else if (action === 'accept-result') {
+        url = `${baseUrl}/repair-request/accept-result/${repairRequestId}`;
+      } 
+      else if (action === 'reject-result') {
+        url = `${baseUrl}/repair-request/reject-result/${repairRequestId}`;
       }
 
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-      if (!baseUrl) throw new Error('API URL is not defined in environment');
-
-      const url = `${baseUrl}/repair-request/${action}/${repairRequestId}`;
-
       const res = await fetch(url, {
-        method: 'PATCH',
+        method,
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
+        body,
       });
 
       if (!res.ok) {

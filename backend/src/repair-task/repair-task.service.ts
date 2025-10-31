@@ -64,7 +64,6 @@ private toObj = (t: any): RepairTaskResponseDto => {
           repairRequestId: dto.repairRequestId,
           technicianId: String(it.userId),
           status: RepairTaskStatus.NEW,
-          startDate: it.startTime ? new Date(it.startTime) : now,
         });
 
         const taskNo = await this.repo.getLastInsertIdTx(conn);

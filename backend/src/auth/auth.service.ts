@@ -10,7 +10,7 @@ export class AuthService {
     private jwtService: JwtService,
   ) { }
 
-  async signIn(
+  async login(
     userId: string,
     password: string,
   ): Promise<{ access_token: string; user: any }> {

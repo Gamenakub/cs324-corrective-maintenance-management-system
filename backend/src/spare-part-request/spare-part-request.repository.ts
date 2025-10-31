@@ -289,7 +289,7 @@ export class SparePartRequestRepository {
     return execTx(
       conn,
       `UPDATE spare_part_request SET status = ?, considered_by = ? WHERE spare_part_request_id = ?`,
-      [SparePartRequestStatus.PENDING_RECEIPT, by, id],
+      [SparePartRequestStatus.READY, by, id],
     );
   }
 
