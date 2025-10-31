@@ -20,7 +20,7 @@ export const sparePartRequestStatusMap: Record<SparePartRequestStatus, { label: 
   [SparePartRequestStatus.NEW]: { label: "New", color: "bg-gray-100 text-gray-700" },
   [SparePartRequestStatus.APPROVED]: { label: "Approved", color: "bg-green-100 text-green-700" },
   [SparePartRequestStatus.REJECTED]: { label: "Rejected", color: "bg-red-100 text-red-700" },
-  [SparePartRequestStatus.PENDING_RECEIPT]: { label: "Pending Receipt", color: "bg-fuchsia-100 text-fuchsia-700" },
+  [SparePartRequestStatus.READY]: { label: "Ready", color: "bg-fuchsia-100 text-fuchsia-700" },
   [SparePartRequestStatus.DONE]: { label: "Done", color: "bg-emerald-100 text-emerald-700" },
 };
 
