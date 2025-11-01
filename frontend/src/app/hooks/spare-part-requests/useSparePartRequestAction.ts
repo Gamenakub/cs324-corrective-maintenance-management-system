@@ -63,7 +63,7 @@ export function useSparePartRequestAction() {
           url = `${baseUrl}/spare-part-request/${sparePartRequestId}/operate`;
           break;
 
-        case 'marked-spare-part-request': // ✅ กรณีใหม่
+        case 'marked-spare-part-request':
           url = `${baseUrl}/spare-part-request/${sparePartRequestId}/marked`;
           break;
 

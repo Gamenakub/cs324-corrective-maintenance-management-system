@@ -9,11 +9,12 @@ type PurchaseOrderProps = {
 };
 
 export default function PurchaseOrder({ request }: PurchaseOrderProps) {
+  console.log("Rendering PurchaseOrder with request:", request);
   return (
     <div className="bg-white shadow-lg w-[210mm] min-h-[297mm] p-8 text-gray-900 print:p-4 print:shadow-none">
       {/* Header */}
       <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold">ใบจัดซื้ออะไหล่</h1>
+        <h1 className="text-2xl font-bold">ใบขอซื้ออะไหล่</h1>
         <p className="text-sm">บริษัท ตัวอย่าง จำกัด</p>
       </div>
 
@@ -21,7 +22,7 @@ export default function PurchaseOrder({ request }: PurchaseOrderProps) {
       <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
         <div>
           <p><b>เลขที่ใบจัดซื้อ:</b> {request.purchaseRequestId}</p>
-          <p><b>ผู้จัดซื้อ:</b> {request.requestedBy}</p>
+          <p><b>ผู้ขอซื้อ:</b> {request.requestedBy}</p>
           <p><b>เลขที่งานซ่อม:</b> {request.taskNo ?? "-"}</p>
         </div>
         <div>
@@ -87,11 +88,11 @@ export default function PurchaseOrder({ request }: PurchaseOrderProps) {
       {/* Signatures */}
       <div className="grid grid-cols-2 gap-20 mt-12">
         <div className="text-center">
-          <p>........................................</p>
-          <p className="text-sm">ผู้จัดซื้อ</p>
+          <p>{request.requestedBy}</p>
+          <p className="text-sm">ผู้ขอซื้อ</p>
         </div>
         <div className="text-center">
-          <p>........................................</p>
+          <p>{request.consideredBy}</p>
           <p className="text-sm">ผู้อนุมัติ</p>
         </div>
       </div>

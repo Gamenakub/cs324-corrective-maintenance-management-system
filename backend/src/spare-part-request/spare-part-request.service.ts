@@ -44,7 +44,7 @@ export class SparePartRequestService {
     requestDate: spr.request_date,
     status: spr.status,
     requestedBy: spr.requested_by,
-    approvedBy: spr.approved_by ?? null,
+    consideredBy: spr.considered_by ?? null,
     taskNo: spr.task_no,
     repairRequestId: spr.repair_request_id,
     parts: spr.items ? spr.items.map(this.toItemObj) : undefined,
@@ -134,7 +134,7 @@ export class SparePartRequestService {
     return withTx(this.db, async (conn) => {
       const spr = await this.repo.selectSPRForUpdateTx(conn, sparePartRequestId);
       if (!spr) throw new NotFoundException('SparePartRequest not found');
-      if (spr.status !== SparePartRequestStatus.APPROVED) {
+      if (spr.status !== SparePartRequestStatus.IN_PROGRESS) {
         throw new BadRequestException('Request must be APPROVED');
       }
       const items = await this.repo.selectSPRItemsTx(conn, spr.spare_part_request_id);

@@ -13,7 +13,7 @@ export interface SparePartRequest {
   requestDate: Date | string;
   status: string;
   requestedBy: string;
-  approvedBy: string | null;
+  consideredBy: string | null;
   taskNo: number;
   repairRequestId: number;
   parts?: SparePartItem[];
@@ -46,7 +46,7 @@ export default function RequisitionForm({ request }: RequisitionFormProps) {
         <div>
           <p><b>วันที่ขอเบิก:</b> {new Date(request.requestDate).toLocaleDateString()}</p>
           <p><b>สถานะ:</b> {request.status}</p>
-          <p><b>ผู้อนุมัติ:</b> {request.approvedBy || "-"}</p>
+          <p><b>ผู้อนุมัติ:</b> {request.consideredBy || "-"}</p>
         </div>
       </div>
 
@@ -80,11 +80,11 @@ export default function RequisitionForm({ request }: RequisitionFormProps) {
       {/* Signatures */}
       <div className="grid grid-cols-2 gap-20 mt-12">
         <div className="text-center">
-          <p>........................................</p>
+          <p>{request.requestedBy}</p>
           <p className="text-sm">ผู้ขอเบิก</p>
         </div>
         <div className="text-center">
-          <p>........................................</p>
+          <p>{request.consideredBy}</p>
           <p className="text-sm">ผู้อนุมัติ</p>
         </div>
       </div>

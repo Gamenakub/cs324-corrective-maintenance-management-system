@@ -8,7 +8,7 @@ import { PageHeader } from "@/app/components/ui/page-header";
 export default function RequisitionFormPage() {
   const { sparePartRequestId } = useParams<{ sparePartRequestId: string }>();
   const { detail: sparePartRequest, loading } = useSparePartRequestDetail(sparePartRequestId);
-
+  console.log("Spare Part Request Detail:", sparePartRequest);
   if (loading) {
     return (
       <div className="min-h-screen flex justify-center items-center bg-gray-100 text-gray-700">

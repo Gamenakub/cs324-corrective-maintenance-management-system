@@ -40,7 +40,7 @@ export class PurchaseRequestRepository {
       `SELECT 
       purchase_request_id, 
        (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
-       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS request_to,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
       request_date, 
       status, 
       rejected_reason, 
@@ -57,7 +57,7 @@ export class PurchaseRequestRepository {
     const rows = await this.db.queryRows<PRRow>(
       `SELECT purchase_request_id, 
        (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
-       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS request_to,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
       request_date, 
       status, 
       rejected_reason, 
@@ -79,7 +79,7 @@ export class PurchaseRequestRepository {
       `SELECT 
       purchase_request_id, 
        (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
-       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS request_to,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
       request_date, 
       status, 
       rejected_reason, 
@@ -138,15 +138,15 @@ export class PurchaseRequestRepository {
     );
   }
 
-  async updateSPRStatusTx(conn: any, sparePartRequestId: number, status: string) {
+  async updateSPRStatusTx(conn: any, sparePartRequestId: number, status: string, approvedBy?: string | null, rejectedReason?: string | null) {
     return execTx(
       conn,
       `
       UPDATE spare_part_request
-      SET status = ?
+      SET status = ?, considered_by = ?, rejected_reason = ?
       WHERE spare_part_request_id = ?
       `,
-      [status, sparePartRequestId],
+      [status, sparePartRequestId, approvedBy ?? null, rejectedReason ?? null],
     );
   }
 

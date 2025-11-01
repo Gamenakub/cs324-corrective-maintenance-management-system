@@ -78,7 +78,7 @@ export class PurchaseRequestService {
             requestDate: s.request_date,
             status: s.status,
             requestedBy: s.requested_by,
-            approvedBy: s.considered_by,
+            consideredBy: s.considered_by,
             taskNo: s.task_no,
             repairRequestId: s.repair_request_id,
             parts: sprItems.map((it: any) => ({
@@ -231,7 +231,7 @@ export class PurchaseRequestService {
   async getDetail(id: number): Promise<PurchaseRequest | null> {
     const pr = await this.repo.findById(id);
     if (!pr) return null;
-
+    console.log("PurchaseRequestService.getDetail: PR found:", pr);
     const items = await this.repo.findItemsByPRId(id);
     const sprRows = await this.repo.findSPRById(pr.spare_part_request_id);
     let spr: SparePartRequest | null = null;
@@ -245,7 +245,7 @@ export class PurchaseRequestService {
         requestDate: s.request_date,
         status: s.status,
         requestedBy: s.requested_by,
-        approvedBy: s.considered_by,
+        consideredBy: s.considered_by,
         taskNo: s.task_no,
         repairRequestId: s.repair_request_id,
         parts: sprItems.map((it: any) => ({
@@ -255,7 +255,7 @@ export class PurchaseRequestService {
         })),
       };
     }
-
+    console.log("PurchaseRequestService.getDetail:", pr);
     return this.toObj({
       ...pr,
       items: items.map((i) => this.toItemObj(i)),
