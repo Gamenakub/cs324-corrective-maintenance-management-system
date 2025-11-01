@@ -65,6 +65,7 @@ export default function CreateMachinePage() {
           typesError={error}
           onChange={handleChange}
           onSubmit={handleSubmit}
+          onDeactivate={() => {}}
           submitting={creating}
         />
       </div>

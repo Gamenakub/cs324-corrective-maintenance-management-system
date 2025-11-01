@@ -50,9 +50,9 @@ export default function TechnicianForm({ userId }: TechnicianFormProps) {
     const ok = await deleteUser(userId);
     if (ok) {
       alert('ปิดการใช้งานผู้ใช้เรียบร้อยแล้ว');
-      router.push('/role-page/maintenance-manager/technician-dashboard');
+      router.push('/role-page/maintenance-manager/technician');
     }
-  };
+  };    
 
   return (
     <div className="border border-gray-300 bg-white rounded-lg p-6 shadow-sm space-y-4">
