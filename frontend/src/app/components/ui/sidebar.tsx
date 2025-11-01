@@ -34,7 +34,7 @@ export default function Sidebar() {
 
   const handleLogout = async () => {
     await logout();
-    router.push('/role-selection');
+    router.push('/');
   };
 
   const role = user?.role as Role;

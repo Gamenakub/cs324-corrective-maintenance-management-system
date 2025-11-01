@@ -34,8 +34,12 @@ export default function PartManageForm({
   }
 
   const handleQuantityChange = (value: string) => {
-    onChange('quantity', value);
-    onChange('available', value);
+    // อนุญาตเฉพาะจำนวนเต็มบวกเท่านั้น
+    const num = Number(value);
+    if (Number.isInteger(num) && num >= 0) {
+      onChange('quantity', value);
+      onChange('available', value);
+    }
   };
 
   return (

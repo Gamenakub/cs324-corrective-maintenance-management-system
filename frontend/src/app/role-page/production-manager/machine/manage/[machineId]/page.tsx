@@ -7,7 +7,8 @@ import { PageHeader } from '@/app/components/ui/page-header';
 import { useMachineTypeList } from '@/app/hooks/machine-types/useMachineTypeList';
 import { useFetchMachineDetail } from '@/app/hooks/machines/useMachineDetail';
 import { useUpdateMachine } from '@/app/hooks/machines/useUpdateMachine';
-import { useDeactivateMachine } from '@/app/hooks/machines/useDeactiveMachine'; 
+import { useDeactivateMachine } from '@/app/hooks/machines/useDeactiveMachine';
+import { MachineStatus } from '@/app/enum/machine-status.enum';
 
 export default function EditMachinePage() {
   const { machineId } = useParams<{ machineId: string }>();
@@ -47,6 +48,12 @@ export default function EditMachinePage() {
       return;
     }
 
+    // ✅ ตรวจสอบว่ากรอกครบทุกช่อง
+    if (!form.serialNo || !form.name || !form.description || !form.machineType) {
+      alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
+      return;
+    }
+
     const selectedType = machineTypes.find(
       (t) => t.machineType === form.machineType
     );
@@ -57,18 +64,27 @@ export default function EditMachinePage() {
     }
 
     const payload = {
-      machineName: form.name,
-      description: form.description,
+      machineName: form.name.trim(),
+      description: form.description.trim(),
       machineTypeId: selectedType.machineTypeId,
       status: form.status,
     };
 
-    const ok = await updateMachine(Number(machineId), payload);
-    if (ok) alert('บันทึกการแก้ไขสำเร็จ');
+    try {
+      const ok = await updateMachine(Number(machineId), payload);
+      if (ok) {
+        alert(`บันทึกการแก้ไขสำเร็จสำหรับเครื่องจักร: ${payload.machineName}`);
+      }
+    } catch (err: any) {
+      alert(err.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+    }
   };
 
   const handleDeactivate = async () => {
     if (!machineId) return alert('ไม่พบ Machine ID');
+    if (machine?.machineStatus === MachineStatus.REPAIRING) {
+      return alert('ไม่สามารถปิดการใช้งานเครื่องจักรที่อยู่ในสถานะซ่อมบำรุงได้');
+    }
     if (!confirm('คุณแน่ใจหรือไม่ว่าต้องการปิดการใช้งานเครื่องจักรนี้?')) return;
 
     const ok = await deactivateMachine(Number(machineId));
