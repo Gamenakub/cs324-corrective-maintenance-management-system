@@ -18,7 +18,7 @@ interface MachineFormProps {
   typesError?: string | null;
   onChange: (field: string, value: string) => void;
   onSubmit: () => void;
-  onDeactivate: () => void;
+  onDeactivate?: () => void;
   submitting?: boolean;
 }
 

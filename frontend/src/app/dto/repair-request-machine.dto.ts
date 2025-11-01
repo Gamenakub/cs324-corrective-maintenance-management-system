@@ -1,4 +1,4 @@
-import { MachineRepairStatus, MachineStatus } from "../enum/machine-status.enum";
+import {MachineStatus } from "../enum/machine-status.enum";
 
 export interface RepairRequestMachine {
   serialNo: string;
@@ -6,7 +6,6 @@ export interface RepairRequestMachine {
   expectedDate: string;
   machineName: string,
   machineStatus: MachineStatus,
-  repairStatus: MachineRepairStatus,
   machineType: string,
   machineDescription: string
 };

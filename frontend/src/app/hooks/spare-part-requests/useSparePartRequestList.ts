@@ -25,7 +25,7 @@ export function useSparePartRequestList() {
           requestDate: s.request_date ?? s.requestDate,
           status: s.status,
           requestedBy: s.requested_by ?? s.requestedBy,
-          approvedBy: s.considered_by ?? s.approvedBy ?? null,
+          consideredBy: s.considered_by ?? s.consideredBy ?? null,
           taskNo: s.task_no ?? s.taskNo,
           repairRequestId: s.repair_request_id ?? s.repairRequestId,
           parts: (s.parts ?? []).map((i: any) => ({
