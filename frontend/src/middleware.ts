@@ -23,33 +23,58 @@ const roleConfigs: Record<string, { role: string; root: string; default: string 
   },
 };
 
+const roleDefaultPaths: Record<string, string> = {
+  MM: '/role-page/maintenance-manager',
+  MT: '/role-page/maintenance-technician',
+  PM: '/role-page/production-manager',
+  ST: '/role-page/storage',
+};
+
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
-  // หา role จาก path
   const matched = Object.values(roleConfigs).find((cfg) =>
     path.startsWith(cfg.root)
   );
-  if (!matched) return NextResponse.next();
 
-  const res = await fetch('http://localhost:3001/auth/check', {
-    headers: {
-      Cookie: req.headers.get('cookie') || '',
-    },
-  });
+  if (matched) {
+    const res = await fetch('http://localhost:3001/auth/check', {
+      headers: {
+        Cookie: req.headers.get('cookie') || '',
+      },
+    });
 
-  if (res.status === 401) {
-    return NextResponse.redirect(new URL('/', req.url));
+    if (res.status === 401) {
+      return NextResponse.redirect(new URL('/', req.url));
+    }
+
+    const data = await res.json();
+
+    if (data.role !== matched.role) {
+      return NextResponse.redirect(new URL('/unauthorized', req.url));
+    }
+
+    if (path === matched.root && matched.root !== matched.default) {
+      return NextResponse.redirect(new URL(matched.default, req.url));
+    }
+
+    return NextResponse.next();
   }
 
-  const data = await res.json();
+  if (path === '/') {
+    const res = await fetch('http://localhost:3001/auth/check', {
+      headers: {
+        Cookie: req.headers.get('cookie') || '',
+      },
+    });
 
-  if (data.role !== matched.role) {
-    return NextResponse.redirect(new URL('/unauthorized', req.url));
-  }
-
-  if (path === matched.root && matched.root !== matched.default) {
-    return NextResponse.redirect(new URL(matched.default, req.url));
+    if (res.ok) {
+      const data = await res.json();
+      const redirectPath = roleDefaultPaths[data?.role];
+      if (redirectPath) {
+        return NextResponse.redirect(new URL(redirectPath, req.url));
+      }
+    }
   }
 
   return NextResponse.next();
@@ -57,6 +82,7 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    '/',
     '/role-page/maintenance-manager/:path*',
     '/role-page/maintenance-technician/:path*',
     '/role-page/production-manager/:path*',
