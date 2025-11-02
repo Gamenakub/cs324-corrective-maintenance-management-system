@@ -11,6 +11,7 @@ export type SPRRow = {
   considered_by: string | null;
   task_no: number;
   repair_request_id: number;
+  rejected_reason: string | null;
 };
 
 export type SPRItemRow = {
@@ -105,6 +106,7 @@ export class SparePartRequestRepository {
       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
       r.task_no,
       r.repair_request_id,
+      r.rejected_reason,
       (
         SELECT p.purchase_request_id 
         FROM spare_part_purchase p

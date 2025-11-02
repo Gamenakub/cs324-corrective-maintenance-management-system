@@ -36,6 +36,7 @@ export default function PartRequestDetailPage() {
           parts={parts}
           mode="request"
           role={UserRole.Storage}
+          rejectedReason={detail.rejectedReason}
         />
       </div>
     </div>

@@ -137,7 +137,7 @@ export class PurchaseRequestService {
   async reject(purchaseRequestId: number, dto: DecidePurchaseRequestDto, approverUserId: string): Promise<PurchaseRequest> {
     const pr = await this.repo.findById(purchaseRequestId);
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
-    await this.repo.updateSPRStatus(pr.spare_part_request_id, SparePartRequestStatus.REJECTED);
+    await this.repo.updateSPRStatus(pr.spare_part_request_id, SparePartRequestStatus.REJECTED, approverUserId, dto.rejectedReason ?? null);
     await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.REJECTED, approverUserId, dto.rejectedReason ?? null);
     await this.repo.updateTaskStatus(pr.task_no, RepairTaskStatus.IN_PROGRESS);
     await this.repo.insertStatusLog(

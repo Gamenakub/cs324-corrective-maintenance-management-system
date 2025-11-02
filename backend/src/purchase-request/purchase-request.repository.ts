@@ -133,7 +133,6 @@ export class PurchaseRequestRepository {
         [status, rejectedReason ?? null, id],
       );
     }
-
   }
 
   async updateStatusTx(conn: any, id: number, status: string, approvedBy?: string | null, rejectedReason?: string | null) {
@@ -146,15 +145,26 @@ export class PurchaseRequestRepository {
     );
   }
 
-  async updateSPRStatus(sparePartRequestId: number, status: string) {
+  async updateSPRStatus(sparePartRequestId: number, status: string, approvedBy?: string | null, rejectedReason?: string | null) {
+    if (approvedBy) {
     return this.db.exec(
       `
       UPDATE spare_part_request
-      SET status = ?
+      SET status = ? , considered_by = ?, rejected_reason = ?
       WHERE spare_part_request_id = ?
       `,
-      [status, sparePartRequestId],
+      [status, approvedBy ?? null, rejectedReason ?? null, sparePartRequestId],
     );
+  } else {
+      return this.db.exec(
+        `
+      UPDATE spare_part_request
+      SET status = ? , rejected_reason = ?
+      WHERE spare_part_request_id = ?
+      `,
+        [status, rejectedReason ?? null, sparePartRequestId],
+      );
+    }
   }
 
   async updateSPRStatusTx(conn: any, sparePartRequestId: number, status: string, approvedBy?: string | null, rejectedReason?: string | null) {

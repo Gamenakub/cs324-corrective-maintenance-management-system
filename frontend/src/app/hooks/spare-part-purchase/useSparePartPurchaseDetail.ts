@@ -33,7 +33,7 @@ export function useSparePartPurchaseDetail(purchaseRequestId?: string) {
           taskNo: p.task_no ?? p.taskNo ?? null,
           status: p.status,
           consideredBy: p.considered_by ?? p.consideredBy ?? null,
-          rejectedReason: p.rejected_reason ?? p.rejectedReason ?? null,
+          rejectedReason: p.rejected_reason ?? p.rejectedReason,
           requestDate: p.request_date ?? p.requestDate,
           parts: (p.parts ?? p.items ?? []).map((it: any) => ({
             partId: it.part_id ?? it.partId,

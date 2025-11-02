@@ -9,6 +9,7 @@ export interface SparePartRequest {
   consideredBy: string | null;
   taskNo: number;
   repairRequestId: number;
+  rejectedReason?: string;
   parts?: SparePartItem[];
   purchaseRequests?: PurchaseRequest[];
 }

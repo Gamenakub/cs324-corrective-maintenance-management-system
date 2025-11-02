@@ -64,6 +64,7 @@ export default function PartRequestDetailPage() {
                 mode="purchase"
                 role={UserRole.MaintenanceManager}
                 remark={purchaseDetail.remark}
+                rejectedReason={purchaseDetail.rejectedReason}
               />
         </div>
       </div>

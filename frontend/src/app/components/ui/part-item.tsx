@@ -26,6 +26,7 @@ type PartItemProps = {
   className?: string;
   purchaseRequestId?: number;
   remark?: string;
+  rejectedReason?: string;
 } & (
   | { mode: "request"; status: SparePartRequestStatus | string }
   | { mode: "purchase"; status: SparePartPurchaseStatus | string }
@@ -42,6 +43,7 @@ export function PartItem(props: PartItemProps) {
     className,
     purchaseRequestId,
     remark,
+    rejectedReason
   } = props;
 
   const router = useRouter(); // ✅ top-level hook
@@ -157,10 +159,20 @@ export function PartItem(props: PartItemProps) {
         )}
 
         {/* Remark */}
-        {mode === "purchase" && remark && (
+        {remark && (
           <div className="mt-3 p-3 bg-gray-50 border rounded">
             <h4 className="font-medium text-gray-700 mb-1">หมายเหตุ:</h4>
             <p className="text-sm text-gray-600 whitespace-pre-wrap">{remark}</p>
+          </div>
+        )}
+
+        {/* Rejected Reason */}
+        {(status === SparePartPurchaseStatus.REJECTED || status === SparePartRequestStatus.REJECTED) && rejectedReason && (
+          <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded">
+            <h4 className="font-medium text-red-700 mb-1">เหตุผลที่ถูกปฏิเสธ:</h4>
+            <p className="text-sm text-red-600 whitespace-pre-wrap">
+              {rejectedReason}
+            </p>
           </div>
         )}
       </div>

@@ -13,7 +13,7 @@ export interface PurchaseRequest {
   taskNo: number | null;
   status: SparePartPurchaseStatus | string;
   consideredBy: string | null;
-  rejectedReason: string | null;
+  rejectedReason?: string;
   requestDate: Date;
   parts?: PurchaseRequestItem[];
   sparePartRequest?: SparePartRequest;

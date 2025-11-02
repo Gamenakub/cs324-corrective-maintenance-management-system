@@ -15,6 +15,7 @@ export type SparePartRequest = {
   consideredBy: string | null;
   taskNo: number;
   repairRequestId: number;
+  rejectedReason?: string;
   parts?: SparePartRequestItem[];
   purchaseRequestId?: number;
 };

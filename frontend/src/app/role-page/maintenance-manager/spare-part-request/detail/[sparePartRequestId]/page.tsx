@@ -37,6 +37,7 @@ export default function PartRequestDetailPage() {
           parts={parts}
           mode="request"
           role={UserRole.MaintenanceManager}
+          rejectedReason={detail.rejectedReason}
         />
       </div>
     </div>

@@ -33,6 +33,7 @@ export function useSparePartRequestDetail(sparePartRequestId?: string) {
           status: s.status,
           requestedBy: s.requested_by ?? s.requestedBy,
           consideredBy: s.considered_by ?? s.consideredBy ?? null,
+          rejectedReason: s.rejected_reason ?? s.rejectedReason,
           taskNo: s.task_no ?? s.taskNo,
           repairRequestId: s.repair_request_id ?? s.repairRequestId,
           parts: (s.parts ?? []).map((i: any) => ({
