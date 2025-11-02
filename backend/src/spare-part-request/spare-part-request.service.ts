@@ -108,7 +108,7 @@ export class SparePartRequestService {
             conn,
             dto.taskNo,
             prRow.repair_request_id,
-            `สถานะคำขอเบิกอะไหล่: คำขอใหม่`,
+            `สถานะคำขอซื้ออะไหล่: คำขอใหม่`,
           );
         const prItems = await this.repo.selectPRItemsTx(conn, prId);
         prObj = this.toPRObj({ ...prRow!, items: prItems });
