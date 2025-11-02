@@ -7,7 +7,7 @@ services:
     ports:
       - '3001:3000'
     environment:
-      DB_HOST: mariadb
+      DB_HOST: cmmsdb.cxygw4kumojk.ap-southeast-7.rds.amazonaws.com
       DB_PORT: 3306
       DB_USER: root
       DB_PASS: password
@@ -45,7 +45,7 @@ services:
     container_name: phpmyadmin
     restart: unless-stopped
     environment:
-      PMA_HOST: mariadb
+      PMA_HOST: cmmsdb.cxygw4kumojk.ap-southeast-7.rds.amazonaws.com
       PMA_PORT: 3306
       MYSQL_ROOT_PASSWORD: password
       UPLOAD_LIMIT: 128M
