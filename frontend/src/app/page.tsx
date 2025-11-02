@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 
@@ -67,28 +67,11 @@ export default function LoginPage() {
     setCaptchaToken(token);
   };
 
-  useEffect(() => {
-    async function checkAuth() {
-      try {
-        const res = await fetch(`${process.env.API_URL}/auth/check`, {
-          method: 'GET',
-          credentials: 'include',
-        });
-        const data = await res.json();
-        if (res.ok && data?.role) {
-          redirectToFirstPage(data?.role);
-        }
-      } catch {}
-    }
-    checkAuth();
-  }, [router]);
-
   return (
     <main
       className="flex min-h-screen items-center justify-center bg-cover bg-center"
       style={{ backgroundImage: `url('/background-cmms.jpg')` }}
-    > 
-      {/* ปุ่มด้านขวาบน */}
+    >
       <button
         onClick={() => router.push('/role-selection')}
         className="absolute top-4 right-4 bg-gray-800 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-700 transition"
@@ -101,7 +84,6 @@ export default function LoginPage() {
           เข้าสู่ระบบ
         </h1>
 
-        {/* Email */}
         <div className="mb-4">
           <label htmlFor="userId" className="block text-sm font-medium text-gray-700">
             อีเมล
@@ -116,7 +98,6 @@ export default function LoginPage() {
           />
         </div>
 
-        {/* Password */}
         <div className="mb-4">
           <label htmlFor="password" className="block text-sm font-medium text-gray-700">
             รหัสผ่าน
@@ -145,11 +126,7 @@ export default function LoginPage() {
 
         <button
           onClick={handleLogin}
-          disabled={
-            loading ||
-            !userId ||
-            !password
-          }
+          disabled={loading || !userId || !password}
           className="w-full rounded-lg bg-blue-600 px-4 py-3 text-center text-white font-semibold shadow-md hover:bg-blue-500 transition disabled:opacity-50"
         >
           {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
