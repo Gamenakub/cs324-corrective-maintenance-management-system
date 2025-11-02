@@ -156,6 +156,24 @@ export class RequestService {
         notCompleted,
         newStatus,
       );
+
+        for (const taskNo of completed) {
+        await this.repo.insertStatusLogTx(
+          conn,
+          taskNo,
+          repairRequestId,
+          'สถานะงานซ่อม: สมบูรณ์'
+        );
+      }
+
+      for (const taskNo of notCompleted) {
+        await this.repo.insertStatusLogTx(
+          conn,
+          taskNo,
+          repairRequestId,
+          'สถานะงานซ่อม: ไม่สมบูรณ์'
+        );
+      }
     });
 
     await this.repo.updateMachinesStatusByRequest(repairRequestId, MachineStatus.ACTIVE)

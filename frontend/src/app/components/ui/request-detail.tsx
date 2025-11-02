@@ -172,12 +172,14 @@ export function RequestDetail({
                   className="flex justify-between items-center border rounded-lg p-3 hover:bg-gray-50"
                 >
                   <div>
-                    <p className="font-medium text-gray-800">
-                      งานย่อย #{task.taskNo}
-                    </p>
-                    <p className="font-medium text-gray-800">
-                      สถานะ: {task.taskStatus}
-                    </p>
+                    <div className="flex justify-between items-center mb-2">
+                      <p className="font-medium text-gray-800">
+                        งานย่อย #{task.taskNo}
+                      </p>
+                      <div className="ml-4">
+                        <StatusBadge type="task" status={task.taskStatus} />
+                      </div>
+                    </div>
                     <p className="text-sm text-gray-600">
                       เครื่องจักร: {task.machine?.machineName}
                     </p>

@@ -92,6 +92,15 @@ export class RequestRepository {
     );
   }
 
+  async insertStatusLogTx(conn: any, taskNo: number, repairRequestId: number, status: string) {
+    return queryRowsTx(
+      conn,
+      `INSERT INTO status_log (task_no, repair_request_id, status, datetime)
+       VALUES (?, ?, ?, NOW())`,
+      [taskNo, repairRequestId, status],
+    );
+  }
+
   async findMachinesByIdsTx(conn: any, ids: number[]) {
     if (!ids.length) return [];
     const placeholders = ids.map(() => '?').join(',');
