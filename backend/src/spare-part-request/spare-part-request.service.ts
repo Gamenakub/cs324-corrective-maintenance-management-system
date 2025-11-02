@@ -121,7 +121,7 @@ export class SparePartRequestService {
           conn,
           dto.taskNo,
           spr.repair_request_id,
-          `สถานะคำขออะไหล่: คำขอใหม่`,
+          `สถานะคำขอเบิกอะไหล่: คำขอใหม่`,
         );
       const items = await this.repo.selectSPRItemsTx(conn, sprId);
       const sprObj = this.toObj({ ...spr!, items });
@@ -280,7 +280,7 @@ export class SparePartRequestService {
         conn,
         spr.task_no,
         spr.repair_request_id,
-        `สถานะคำขออะไหล่: พร้อมเบิก (READY)`,
+        `สถานะคำขอเบิกอะไหล่: พร้อมเบิก`,
       );
 
       const updated = await this.repo.selectSPRByIdTx(conn, spr.spare_part_request_id);
