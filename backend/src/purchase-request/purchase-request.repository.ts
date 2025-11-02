@@ -151,7 +151,7 @@ export class PurchaseRequestRepository {
       SET status = ?, considered_by = ?, rejected_reason = ?
       WHERE spare_part_request_id = ?
       `,
-      [status, sparePartRequestId, approvedBy ?? null, rejectedReason ?? null],
+      [status, approvedBy ?? null, rejectedReason ?? null, sparePartRequestId],
     );
   }
 

@@ -114,8 +114,8 @@ export class PurchaseRequestService {
       }
 
       await this.repo.updateStatusTx(conn, pr.purchase_request_id, PurchaseRequestStatus.APPROVED, approverUserId, null);
-
-      await this.repo.updateSPRStatusTx(conn, pr.spare_part_request_id, SparePartRequestStatus.APPROVED);
+      console.log('ApproverUserId in service:', approverUserId);
+      await this.repo.updateSPRStatusTx(conn, pr.spare_part_request_id, SparePartRequestStatus.APPROVED, approverUserId, null);
       await this.repo.insertStatusLogTx(
         conn,
         pr.task_no,

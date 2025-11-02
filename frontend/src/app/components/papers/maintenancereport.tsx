@@ -99,8 +99,33 @@ export default function MaintenanceReport({ repairRequest, tasks }: MaintenanceR
                 </h3>
                 <p className="text-sm mb-1"><b>ช่างผู้ซ่อม:</b> {task.technicianId}</p>
                 <p className="text-sm mb-1"><b>สถานะงาน:</b> {task.taskStatus}</p>
-                <p className="text-sm mb-1"><b>เวลาเริ่ม:</b> {task.startTime || "-"}</p>
-                <p className="text-sm mb-3"><b>เวลาสิ้นสุด:</b> {task.endTime || "-"}</p>
+                <p className="text-sm mb-1">
+                  <b>เวลาเริ่ม:</b>{" "}
+                  {task.startTime
+                    ? new Date(task.startTime).toLocaleString("en-US", {
+                        year: "numeric",
+                        month: "2-digit",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: false,
+                      }).replace(",", "")
+                    : "-"}
+                </p>
+
+                <p className="text-sm mb-3">
+                  <b>เวลาสิ้นสุด:</b>{" "}
+                  {task.endTime
+                    ? new Date(task.endTime).toLocaleString("en-US", {
+                        year: "numeric",
+                        month: "2-digit",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: false,
+                      }).replace(",", "")
+                    : "-"}
+                </p>
 
                 {task.machine && (
                   <div className="text-sm mb-3">
