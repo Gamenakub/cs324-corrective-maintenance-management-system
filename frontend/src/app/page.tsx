@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
+import { useAuth } from '@/app/context/AuthContext';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,12 +15,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const { login } = useAuth();
 
   const roleRoutes: Record<string, string> = {
     MT: '/role-page/maintenance-technician',
     MM: '/role-page/maintenance-manager',
     PM: '/role-page/production-manager',
-    S: '/role-page/storage',
+    ST: '/role-page/storage',
   };
 
   const redirectToFirstPage = (role: string) => {
@@ -28,7 +30,7 @@ export default function LoginPage() {
     else router.replace('/');
   };
 
-  const handleLogin = async () => {
+  const handleLogin = async () => { 
     setError(null);
     setLoading(true);
     setSuccess(false);
@@ -54,6 +56,13 @@ export default function LoginPage() {
         return;
       }
 
+      const checkRes = await fetch(`${process.env.API_URL}/auth/check`, {
+        method: 'GET',
+        credentials: 'include',
+      });
+      const userData = await checkRes.json();
+
+      login(userData);
       setSuccess(true);
       redirectToFirstPage(data?.user?.role);
     } catch (err) {
@@ -101,18 +110,18 @@ export default function LoginPage() {
           เข้าสู่ระบบ
         </h1>
 
-        {/* Email */}
+        {/* UserId */}
         <div className="mb-4">
           <label htmlFor="userId" className="block text-sm font-medium text-gray-700">
-            อีเมล
+            ไอดี
           </label>
           <input
-            type="email"
+            type="text"
             id="userId"
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
             className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            placeholder="your@example.com"
+            placeholder="your-userId"
           />
         </div>
 
