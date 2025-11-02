@@ -142,10 +142,13 @@ export default function NewRequestPage() {
                 <input
                   type="datetime-local"
                   value={req.deadline}
-                  onChange={(e) =>
-                    handleChange(index, "deadline", e.target.value)
-                  }
+                  onChange={(e) => handleChange(index, "deadline", e.target.value)}
+                  onKeyDown={(e) => e.preventDefault()}
                   className="w-full border border-gray-300 rounded px-3 py-2"
+                  min={new Date().toISOString().slice(0, 16)}
+                  max={new Date(new Date().setFullYear(new Date().getFullYear() + 30))
+                    .toISOString()
+                    .slice(0, 16)}
                 />
               </div>
             </div>
