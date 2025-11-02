@@ -83,7 +83,7 @@ export default function LoginPage() {
     >
       <button
         onClick={() => router.push('/role-selection')}
-        className="absolute top-4 right-4 bg-gray-800 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-700 transition"
+        className="absolute top-4 right-4 bg-gray-800 text-white px-4 py-2 rounded-lg shadow hover:bg-gray-700 transition invisible"
       >
         เลือก Role
       </button>
@@ -96,7 +96,7 @@ export default function LoginPage() {
         {/* UserId */}
         <div className="mb-4">
           <label htmlFor="userId" className="block text-sm font-medium text-gray-700">
-            ไอดี
+            รหัสผู้ใช้
           </label>
           <input
             type="text"

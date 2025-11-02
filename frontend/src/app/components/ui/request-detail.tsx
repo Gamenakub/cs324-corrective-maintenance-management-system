@@ -78,6 +78,7 @@ export function RequestDetail({
     try {
       await performRepairAction(action, reqId, payload);
       setStatus(nextStatus);
+      window.location.reload();
       alert(successMsg);
     } catch (err) {
       console.error(`Action "${action}" failed:`, err);

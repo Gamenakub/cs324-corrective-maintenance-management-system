@@ -7,6 +7,7 @@ import { withTx } from '../db/tx';
 import { DecidePurchaseRequestDto } from './dto/decide-purchase-request.dto';
 import { SparePartRequest } from 'src/spare-part-request/dto/spr-response.dto';
 import { SparePartRequestStatus } from 'src/spare-part-request/enums/spare-part-request-status.enum';
+import { RepairTaskStatus } from 'src/repair-task/enums/repair-task-status.enum';
 
 type PurchaseRequestItem = {
   partId: number;
@@ -138,6 +139,7 @@ export class PurchaseRequestService {
     if (!pr) throw new NotFoundException('PurchaseRequest not found');
     await this.repo.updateSPRStatus(pr.spare_part_request_id, SparePartRequestStatus.REJECTED);
     await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.REJECTED, approverUserId, dto.rejectedReason ?? null);
+    await this.repo.updateTaskStatus(pr.task_no, RepairTaskStatus.IN_PROGRESS);
     await this.repo.insertStatusLog(
       pr.task_no,
       pr.repair_request_id,
@@ -160,7 +162,7 @@ export class PurchaseRequestService {
     if (pr.status !== PurchaseRequestStatus.APPROVED)
       throw new BadRequestException('PR must be approved');
 
-    await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.IN_PROGRESS, pr.considered_by, null);
+    await this.repo.updateStatus(pr.purchase_request_id, PurchaseRequestStatus.IN_PROGRESS);
     await this.repo.updateSPRStatus(pr.spare_part_request_id,SparePartRequestStatus.IN_PROGRESS);
     await this.repo.insertStatusLog(
       pr.task_no,

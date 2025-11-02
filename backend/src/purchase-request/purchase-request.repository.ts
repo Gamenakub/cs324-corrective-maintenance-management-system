@@ -113,13 +113,27 @@ export class PurchaseRequestRepository {
     return rows[0] ?? null;
   }
 
+  async updateTaskStatus(taskNo: number, newStatus: string) {
+    return this.db.exec(`UPDATE repair_task SET task_status = ? WHERE task_no = ?`, [newStatus, taskNo]);
+  }
+
   async updateStatus(id: number, status: string, approvedBy?: string | null, rejectedReason?: string | null) {
+    if(approvedBy) {
     return this.db.exec(
       `UPDATE spare_part_purchase
          SET status = ?, considered_by = ?, rejected_reason = ?
        WHERE purchase_request_id = ?`,
-      [status, approvedBy ?? null, rejectedReason ?? null, id],
+      [status, approvedBy, rejectedReason ?? null, id],
     );
+    } else {
+      return this.db.exec(
+        `UPDATE spare_part_purchase
+           SET status = ?, rejected_reason = ?
+         WHERE purchase_request_id = ?`,
+        [status, rejectedReason ?? null, id],
+      );
+    }
+
   }
 
   async updateStatusTx(conn: any, id: number, status: string, approvedBy?: string | null, rejectedReason?: string | null) {

@@ -229,6 +229,10 @@ export class SparePartRequestRepository {
     );
   }
 
+  async updateTaskStatus(taskNo: number, newStatus: string) {
+    return this.db.exec(`UPDATE repair_task SET task_status = ? WHERE task_no = ?`, [newStatus, taskNo]);
+  }
+
   async updateTaskStatusTx(conn: any, taskNo: number, newStatus: string) {
     return execTx(conn, `UPDATE repair_task SET task_status = ? WHERE task_no = ?`, [newStatus, taskNo]);
   }
