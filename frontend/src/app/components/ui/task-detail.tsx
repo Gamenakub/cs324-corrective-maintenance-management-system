@@ -53,12 +53,23 @@ export function TaskDetail({
       quantity: p.quantity,
     }));
 
+    // ✅ Check if any requested quantity exceeds available stock
+    const hasPurchase = selectedParts.some((p) => p.quantity > p.available);
+
     try {
       await performTaskAction("request-spare-part", taskNo, {
         repairRequestId,
         items,
       });
-      alert("✅ ส่งคำขอเบิกอะไหล่เรียบร้อย");
+
+      if (hasPurchase) {
+        // ✅ Alert for combined request and purchase
+        alert("ส่งคำขอเบิกอะไหล่และคำขอซื้ออะไหล่เรียบร้อย");
+        setStatus(RepairTaskStatus.WAITING_FOR_PURCHASE);
+      } else {
+        alert("ส่งคำขอเบิกอะไหล่เรียบร้อย");
+        setStatus(RepairTaskStatus.WAITING_FOR_REQUEST);
+      }
     } catch (err) {
       console.error("❌ Request spare parts error:", err);
     }
