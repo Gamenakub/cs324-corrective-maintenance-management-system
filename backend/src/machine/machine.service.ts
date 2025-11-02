@@ -28,13 +28,13 @@ export class MachineService {
 
   private async getAny(machineId: number): Promise<MachineResponseDto> {
     const m = await this.repo.findById(machineId);
-    if (!m) throw new NotFoundException('Machine not found');
+    if (!m) throw new NotFoundException('ไม่พบเครื่องจักร');
     return this.toResponse(m);
   }
 
   async get(machineId: number): Promise<MachineResponseDto> {
     const m = await this.repo.findActiveById(machineId);
-    if (!m) throw new NotFoundException('Machine not found');
+    if (!m) throw new NotFoundException('ไม่พบเครื่องจักร');
     return this.toResponse(m);
   }
 
@@ -47,7 +47,7 @@ async create(dto: CreateMachineDto): Promise<MachineResponseDto> {
     return this.get(insertedId);
   } catch (e: any) {
     if (e?.errno === 1062) {
-      throw new ConflictException('Machine with this serialNo already exists');
+      throw new ConflictException('มีเครื่องจักรที่ใช้ Serial number นี้อยู่แล้ว');
     }
     throw e;
   }
@@ -55,7 +55,7 @@ async create(dto: CreateMachineDto): Promise<MachineResponseDto> {
 
   async update(machineId: number, dto: UpdateMachineDto): Promise<MachineResponseDto> {
     const exists = await this.repo.existsById(machineId);
-    if (!exists) throw new NotFoundException('Machine not found');
+    if (!exists) throw new NotFoundException('ไม่พบเครื่องจักร');
     try {
       await this.repo.updateFields(machineId, dto as any);
     } catch (e: any) {
@@ -70,7 +70,7 @@ async create(dto: CreateMachineDto): Promise<MachineResponseDto> {
   async remove(machineId: number) {
     const machine = await this.repo.findById(machineId);
     if (!machine) { 
-      throw new NotFoundException('Machine not found');
+      throw new NotFoundException('ไม่พบเครื่องจักร');
     }
   if (machine.machine_status === MachineStatus.REPAIRING) {
     throw new BadRequestException('ไม่สามารถปิดการใช้งานเครื่องจักรที่กำลังซ่อมอยู่ได้');

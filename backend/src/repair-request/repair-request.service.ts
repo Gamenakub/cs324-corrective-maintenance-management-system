@@ -112,9 +112,9 @@ export class RequestService {
 
   async acceptRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
-    if (!req) throw new NotFoundException('Repair request not found');
+    if (!req) throw new NotFoundException('ไม่พบคำขอแจ้งซ่อม');
     if (![RequestStatus.NEW].includes(req.status as RequestStatus))
-      throw new BadRequestException('Only pending requests can be accepted');
+      throw new BadRequestException('ไม่สามารถรับคำขอแจ้งซ่อมได้เนื่องจากไม่อยู่ในสถานะ New');
 
     await this.repo.updateRequestStatus(repairRequestId, RequestStatus.ACCEPTED);
     const updated = await this.repo.findById(repairRequestId);
@@ -123,10 +123,10 @@ export class RequestService {
 
   async dispatchRequest(repairRequestId: number): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
-    if (!req) throw new NotFoundException('Repair request not found');
+    if (!req) throw new NotFoundException('ไม่พบคำขอแจ้งซ่อม');
 
     if (req.status !== RequestStatus.ACCEPTED) {
-      throw new BadRequestException('Only accepted requests can be dispatched');
+      throw new BadRequestException('ไม่สามารถแจกจ่ายงานย่อยได้เนื่องจากไม่อยู่ในสถานะ Accepted');
     }
 
     await this.repo.updateRequestStatus(repairRequestId, RequestStatus.IN_PROGRESS);
@@ -137,12 +137,12 @@ export class RequestService {
 
   async completeRequest(repairRequestId: number, body: { completed: number[]; notCompleted: number[] },): Promise<RepairRequestResponseDto> {
     const req = await this.repo.findById(repairRequestId);
-    if (!req) throw new NotFoundException('Repair request not found');
+    if (!req) throw new NotFoundException('ไม่พบคำขอแจ้งซ่อม');
 
     const agg = await this.repo.getTaskAggregate(repairRequestId);
-    if (!agg || agg.total === 0) throw new BadRequestException('This request has no tasks to complete');
+    if (!agg || agg.total === 0) throw new BadRequestException('คำขอแจ้งซ่อมนี้ยังไม่ได้มีการแจกจ่ายงาน');
     if (agg.pending > 0)
-      throw new BadRequestException('All subtasks must be COMPLETE before finishing the request');
+      throw new BadRequestException('งานย่อยทั้งหมดต้องเสร็จก่อนที่จะปิดคำขอแจ้งซ่อม');
 
     const { completed = [], notCompleted = [] } = body;
 
@@ -165,7 +165,7 @@ export class RequestService {
 
   async getMachineReqByReqId(repairRequestId: number): Promise<RepairRequestMachineDto[]> {
     const req = await this.repo.findById(repairRequestId);
-    if (!req) throw new NotFoundException('Repair request not found');
+    if (!req) throw new NotFoundException('ไม่พบคำขอแจ้งซ่อม');
 
     const rows = await this.repo.findMachineReqByReqId(repairRequestId);
     if (!rows?.length)

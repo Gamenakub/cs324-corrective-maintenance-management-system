@@ -16,12 +16,12 @@ export class AuthService {
   ): Promise<{ access_token: string; user: any }> {
     const user = await this.usersService.findByUserId(userId);
     if (!user) {
-      throw new UnauthorizedException('User not found');
+      throw new UnauthorizedException('ไม่พบผู้ใช้งาน');
     }
 
     const isPasswordMatching = await bcrypt.compare(password, user.password);
     if (!isPasswordMatching) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('รหัสผ่านไม่ถูกต้อง');
     }
 
     const payload = { id: user.userId, name: user.name, role: user.role };

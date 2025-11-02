@@ -49,7 +49,12 @@ export class PurchaseRequestRepository {
       remark,
       spare_part_request_id
      FROM spare_part_purchase r
-     ORDER BY purchase_request_id DESC`
+     ORDER BY 
+     CASE
+       WHEN r.status = 'new' THEN 0
+       ELSE 1
+     END,
+     purchase_request_id DESC`
     );
   }
 
@@ -229,7 +234,12 @@ export class PurchaseRequestRepository {
       spare_part_request_id
        FROM spare_part_purchase r
        WHERE task_no = ?
-       ORDER BY purchase_request_id DESC`,
+       ORDER BY 
+       CASE
+       WHEN r.status = 'new' THEN 0
+       ELSE 1
+       END,
+       purchase_request_id DESC`,
       [taskNo],
     );
   }

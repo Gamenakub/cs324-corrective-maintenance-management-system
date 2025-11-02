@@ -137,27 +137,32 @@ async findAll(status?: string) {
   if (status) {
     return this.db.queryRows<RRRow>(
       `SELECT 
-      repair_request_id, 
-      request_date, 
-       (SELECT u.name FROM user u WHERE u.user_id = rr.requested_by) AS requested_by,
-       (SELECT u.name FROM user u WHERE u.user_id = rr.request_to) AS request_to,
-      status
-       FROM repair_request rr
-       WHERE status = ?
-       ORDER BY repair_request_id ASC`,
+  repair_request_id, 
+  request_date, 
+  (SELECT u.name FROM user u WHERE u.user_id = rr.requested_by) AS requested_by,
+  (SELECT u.name FROM user u WHERE u.user_id = rr.request_to) AS request_to,
+  status
+FROM repair_request rr
+WHERE status = ?
+ORDER BY repair_request_id DESC;`,
       [status],
     );
   }
 
   return this.db.queryRows<RRRow>(
     `SELECT 
-    repair_request_id, 
-    request_date, 
-       (SELECT u.name FROM user u WHERE u.user_id = rr.requested_by) AS requested_by,
-       (SELECT u.name FROM user u WHERE u.user_id = rr.request_to) AS request_to,
-    status
-     FROM repair_request rr
-     ORDER BY repair_request_id ASC`,
+  repair_request_id, 
+  request_date, 
+  (SELECT u.name FROM user u WHERE u.user_id = rr.requested_by) AS requested_by,
+  (SELECT u.name FROM user u WHERE u.user_id = rr.request_to) AS request_to,
+  status
+FROM repair_request rr
+ORDER BY 
+  CASE 
+    WHEN status = 'new' THEN 0 
+    ELSE 1 
+  END,
+  repair_request_id DESC;`,
   );
 }
 

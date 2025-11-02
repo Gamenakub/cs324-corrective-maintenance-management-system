@@ -162,7 +162,12 @@ export class RepairTaskRepository {
      LEFT JOIN machine mc 
        ON mtl.machine_id = mc.machine_id
      WHERE rt.repair_request_id = ?
-     ORDER BY rt.task_no ASC`,
+     ORDER BY
+      CASE
+       WHEN rt.task_status = 'new' THEN 0
+       ELSE 1
+     END,
+     rt.task_no DESC`,
     [repairRequestId],
   );
   }
@@ -196,7 +201,12 @@ async myTasks(technicianUserId: string, status?: string): Promise<any[]> {
      LEFT JOIN machine mc 
        ON mtl.machine_id = mc.machine_id
      ${where}
-     ORDER BY rt.task_no ASC`,
+     ORDER BY 
+     CASE
+       WHEN rt.task_status = 'new' THEN 0
+       ELSE 1
+     END,
+     rt.task_no DESC`,
     params,
   );
 }

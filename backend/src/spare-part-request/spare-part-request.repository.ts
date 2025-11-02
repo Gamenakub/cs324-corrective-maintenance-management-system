@@ -69,7 +69,12 @@ export class SparePartRequestRepository {
       task_no, 
       repair_request_id
      FROM spare_part_request r
-     ORDER BY spare_part_request_id DESC`
+     ORDER BY 
+     CASE
+       WHEN r.status = 'new' THEN 0
+       ELSE 1
+     END,
+     spare_part_request_id DESC`
     );
   }
 
@@ -143,7 +148,12 @@ export class SparePartRequestRepository {
        repair_request_id
        FROM spare_part_request r
        WHERE task_no = ?
-       ORDER BY spare_part_request_id DESC`,
+       ORDER BY 
+       CASE
+         WHEN r.status = 'new' THEN 0
+         ELSE 1
+       END,
+       spare_part_request_id DESC`,
       [taskNo],
     );
   }

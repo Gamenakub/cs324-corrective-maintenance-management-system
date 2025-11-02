@@ -45,7 +45,7 @@ export class MachineTypeService {
 async getDetail(machineTypeId: number): Promise<MachineTypeResponseDto> {
   const rows = await this.repo.findById(machineTypeId);
   if (!rows || rows.length === 0)
-    throw new NotFoundException('Machine type not found');
+    throw new NotFoundException('ไม่พบประเภทเครื่องจักร');
 
   const base = rows[0];
   const parts = rows
@@ -75,7 +75,7 @@ async getDetail(machineTypeId: number): Promise<MachineTypeResponseDto> {
       return this.getDetail(insertedId!);
     } catch (e: any) {
       if (e?.errno === 1062) {
-        throw new ConflictException('Machine type already exists');
+        throw new ConflictException('มีประเภทเครื่องจักรนี้อยู่แล้ว');
       }
       throw e;
     }
@@ -83,7 +83,7 @@ async getDetail(machineTypeId: number): Promise<MachineTypeResponseDto> {
 
   async update(machineTypeId: number, dto: UpdateMachineTypeDto): Promise<MachineTypeResponseDto> {
     const exists = await this.repo.existsById(machineTypeId);
-    if (!exists) throw new NotFoundException('Machine type not found');
+    if (!exists) throw new NotFoundException('ไม่พบประเภทเครื่องจักร');
 
     await withTx(this.db, async (conn) => {
       await this.repo.updateMachineTypeTx(conn, machineTypeId, dto);
