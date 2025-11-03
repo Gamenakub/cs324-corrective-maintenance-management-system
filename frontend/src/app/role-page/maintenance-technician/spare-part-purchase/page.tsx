@@ -6,10 +6,9 @@ import { DataTable } from "@/app/components/ui/data-table";
 import { SummaryCards } from "@/app/components/ui/summary-card";
 import { sparePartPurchaseStatusMap } from "@/app/utils/status-map";
 import { useSparePartPurchaseList } from "@/app/hooks/spare-part-purchase/useSparePartPurchaseList";
-import { SparePartPurchaseStatus } from "@/app/enum/spare-part-purchase-status.enum";
 
 export default function PartRequestDashboard() {
-  const { purchases, loading } = useSparePartPurchaseList();
+  const { purchases, loading } = useSparePartPurchaseList(true);
   console.log("purchase list:",purchases)
   return (
     <div className="min-h-screen flex relative">
@@ -23,13 +22,11 @@ export default function PartRequestDashboard() {
           )}
         </div>
 
-        {/* ✅ Summary cards */}
         <SummaryCards
           data={purchases.map((r) => ({ ...r, status: r.status }))}
           statusMap={sparePartPurchaseStatusMap}
         />
 
-        {/* ✅ Data table */}
         {!loading && (
           <DataTable  
             type="partPurchase"

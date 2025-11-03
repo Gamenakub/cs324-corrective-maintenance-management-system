@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SparePartRequest } from "@/app/dto/spare-part-request.dto";
 
-export function useSparePartRequestList() {
+export function useSparePartRequestList(myOnly: boolean = false) {
   const [requests, setRequests] = useState<SparePartRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -11,7 +11,14 @@ export function useSparePartRequestList() {
     async function fetchRequests() {
       try {
         setLoading(true);
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/spare-part-request`, {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+        if (!baseUrl) throw new Error("API URL is not defined");
+
+        const url = myOnly
+          ? `${baseUrl}/spare-part-request/my-spare-part-request`
+          : `${baseUrl}/spare-part-request`;
+
+        const res = await fetch(url, {
           method: "GET",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
@@ -19,7 +26,6 @@ export function useSparePartRequestList() {
         if (!res.ok) throw new Error(`โหลดใบขออะไหล่ล้มเหลว (${res.status})`);
 
         const data: any[] = await res.json();
-
         const normalized: SparePartRequest[] = data.map((s) => ({
           sparePartRequestId: s.spare_part_request_id ?? s.sparePartRequestId,
           requestDate: s.request_date ?? s.requestDate,
@@ -35,8 +41,6 @@ export function useSparePartRequestList() {
           })),
         }));
 
-        console.log(normalized)
-
         if (alive) setRequests(normalized);
       } catch (err) {
         console.error("โหลดรายการใบขออะไหล่ล้มเหลว:", err);
@@ -49,7 +53,7 @@ export function useSparePartRequestList() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [myOnly]);
 
   return { requests, loading };
 }

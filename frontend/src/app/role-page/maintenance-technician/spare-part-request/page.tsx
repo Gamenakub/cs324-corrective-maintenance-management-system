@@ -9,7 +9,7 @@ import { useSparePartRequestList } from "@/app/hooks/spare-part-requests/useSpar
 import { SparePartRequestStatus } from "@/app/enum/spare-part-request-status.enum";
 
 export default function PartRequestDashboard() {
-  const { requests, loading } = useSparePartRequestList();
+  const { requests, loading } = useSparePartRequestList(true);
 
   return (
     <div className="min-h-screen flex relative">
@@ -23,13 +23,11 @@ export default function PartRequestDashboard() {
           )}
         </div>
 
-        {/* ✅ Summary cards */}
         <SummaryCards
           data={requests.map((r) => ({ ...r, status: r.status }))}
           statusMap={sparePartRequestStatusMap}
         />
 
-        {/* ✅ Data table */}
         {!loading && (
           <DataTable
             type="partRequest"
@@ -41,7 +39,7 @@ export default function PartRequestDashboard() {
                   partName: item.partName,
                   quantity: item.quantity,
                 })) ?? [],
-              status: r.status
+              status: r.status,
             }))}
             actionHref={(row: { id: string | number }) =>
               `/role-page/maintenance-technician/spare-part-request/detail/${row.id}`

@@ -268,6 +268,31 @@ export class PurchaseRequestRepository {
     );
   }
 
+  async findByUserId(userId: number): Promise<PRRow[]> {
+    return this.db.queryRows<PRRow>(
+      `SELECT 
+      purchase_request_id, 
+       (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
+       request_date, 
+      status, 
+      rejected_reason, 
+      task_no, 
+      repair_request_id,
+      remark, 
+      spare_part_request_id
+       FROM spare_part_purchase r
+       WHERE requested_by = ?
+       ORDER BY 
+       CASE
+       WHEN r.status = 'new' THEN 0
+       ELSE 1
+       END,
+       purchase_request_id DESC`,
+      [userId],
+    );
+  }
+
   async findSPRById(id: number) {
     return this.db.queryRows<any>(
       `SELECT 

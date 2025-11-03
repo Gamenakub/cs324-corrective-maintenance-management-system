@@ -253,6 +253,16 @@ export class SparePartRequestService {
     return sprs.map(s => this.toObj({ ...s, items: grouped.get(s.spare_part_request_id) || [] }));
   }
 
+  async getMySPR(userId: number) {
+    const sprs = await this.repo.listSPRByUserId(userId);
+    if (!sprs.length) return [];
+    const ids = sprs.map(s => s.spare_part_request_id);
+    const allItems = await Promise.all(ids.map(id => this.repo.findSPRItems(id)));
+    const grouped = new Map<number, SPRItemRow[]>();
+    ids.forEach((id, i) => grouped.set(id, allItems[i]));
+    return sprs.map(s => this.toObj({ ...s, items: grouped.get(s.spare_part_request_id) || [] }));
+  }
+
   // รายละเอียดใบขออะไหล่
   async getDetail(id: number) {
     const spr = await this.repo.findSPRById(id);

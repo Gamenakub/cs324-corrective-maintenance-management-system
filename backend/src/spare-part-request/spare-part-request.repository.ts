@@ -160,6 +160,28 @@ export class SparePartRequestRepository {
     );
   }
 
+  async listSPRByUserId(userId: number): Promise<SPRRow[]> {
+    return this.db.queryRows<SPRRow>(
+      `SELECT spare_part_request_id,
+       request_date, 
+       status,
+       (SELECT u.name FROM user u WHERE u.user_id = r.requested_by) AS requested_by,
+       (SELECT u.name FROM user u WHERE u.user_id = r.considered_by) AS considered_by,
+       task_no,
+       repair_request_id
+       FROM spare_part_request r
+       WHERE requested_by = ?
+       ORDER BY 
+       CASE
+         WHEN r.status = 'new' THEN 0
+         ELSE 1
+       END,
+       spare_part_request_id DESC`,
+      [userId],
+    );
+  }
+
+
   async updateSPRStatus(id: number, status: SparePartRequestStatus, by: string, reason?: string | null) {
     return this.db.exec(
       `UPDATE spare_part_request

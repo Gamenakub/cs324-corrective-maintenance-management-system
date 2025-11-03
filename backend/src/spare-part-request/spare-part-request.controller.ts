@@ -28,6 +28,12 @@ export class SparePartRequestController {
     return this.service.list();
   }
 
+    @Get('my-spare-part-request')
+  mySparePartRequest(@Req() req: Request) {
+    const userId = (req.user as any).id;
+    return this.service.getMySPR(userId);
+  }
+  
   @Get(':sparePartRequestId')
   getDetail(@Param('sparePartRequestId', ParseIntPipe) sparePartRequestId: number) {
     return this.service.getDetail(sparePartRequestId);

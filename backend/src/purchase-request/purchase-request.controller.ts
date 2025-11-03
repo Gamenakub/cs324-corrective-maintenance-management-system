@@ -59,6 +59,11 @@ export class PurchaseRequestController {
     return this.service.listByTask(taskNo);
   }
 
+  @Get('my-purchase-request')
+  getMyRequest(@Request() req) {
+    return this.service.myRequest(req.user['id']);
+  }
+
   @Get(':id')
   getDetail(@Param('id', ParseIntPipe) id: number) {
     return this.service.getDetail(id);

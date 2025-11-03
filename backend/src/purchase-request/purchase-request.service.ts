@@ -230,6 +230,23 @@ export class PurchaseRequestService {
     );
   }
 
+  async myRequest(userId: number): Promise<PurchaseRequest[]> {
+    const prs = await this.repo.findByUserId(userId);
+    if (!prs.length) return [];
+
+    const ids = prs.map(p => p.purchase_request_id);
+    const allItems = await Promise.all(ids.map(id => this.repo.findItemsByPRId(id)));
+    const grouped = new Map<number, PRItemRow[]>();
+    ids.forEach((id, i) => grouped.set(id, allItems[i]));
+
+    return prs.map(pr =>
+      this.toObj({
+        ...pr,
+        items: (grouped.get(pr.purchase_request_id) || []).map(i => this.toItemObj(i)),
+      }),
+    );
+  }
+
   async getDetail(id: number): Promise<PurchaseRequest | null> {
     const pr = await this.repo.findById(id);
     if (!pr) return null;
