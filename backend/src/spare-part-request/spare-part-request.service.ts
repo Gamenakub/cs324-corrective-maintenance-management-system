@@ -213,8 +213,8 @@ export class SparePartRequestService {
 
   async reject(dto: DecideSparePartRequestDto, storageUserId: string) {
     await this.repo.updateSPRStatus(dto.sparePartRequestId, SparePartRequestStatus.REJECTED, storageUserId, dto.rejectedReason ?? null);
-    await this.repo.updateTaskStatus(dto.sparePartRequestId, RepairTaskStatus.IN_PROGRESS);
     const spr = await this.repo.findSPRById(dto.sparePartRequestId);
+    await this.repo.updateTaskStatus(spr!.task_no, RepairTaskStatus.IN_PROGRESS);
     if (spr?.task_no) {
       await this.repo.insertStatusLog(
         spr.task_no,

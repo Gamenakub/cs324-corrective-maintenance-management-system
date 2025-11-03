@@ -9,6 +9,7 @@ import { useRepairTaskList } from '@/app/hooks/repair-tasks/useRepairTaskList';
 
 export default function MaintenanceDashboard() {
   const { tasks, loading, error } = useRepairTaskList();
+  console.log("MaintenanceDashboard - tasks:", tasks, "loading:", loading, "error:", error);
   return (
     <div className="min-h-screen flex relative">
       <main className="flex-1">
@@ -28,7 +29,7 @@ export default function MaintenanceDashboard() {
         </div>
 
         {/* ✅ Summary Cards */}
-        <SummaryCards data={tasks} statusMap={repairTaskStatusMap} />
+        <SummaryCards data={tasks} statusMap={repairTaskStatusMap}statusKey="taskStatus" />
 
         {/* ✅ Data Table */}
         {!loading && (

@@ -22,12 +22,14 @@ export function SummaryCards<T>({
     if (typeof value === "string") return value.trim();
     return value?.toString?.() ?? "Unknown";
   };
+  
+  const normalize = (s?: string) =>
+    s?.toLowerCase().replace(/\s+/g, "_").trim() ?? "";
 
-  // ✅ Case-insensitive match (works for lowercase enums too)
   const countByStatus = (status: string) => {
     return data.filter((item) => {
       const v = getStatusValue(item);
-      return v?.toLowerCase() === status.toLowerCase();
+      return normalize(v) === normalize(status);
     }).length;
   };
 
